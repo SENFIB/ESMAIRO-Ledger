@@ -1,0 +1,213 @@
+name: Build ESMAIRO Party Admin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-admin-apps.yml'
+
+jobs:
+  windows:
+    name: Admin Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Icon tools
+        shell: bash
+        run: |
+          mkdir tools
+          cd tools
+          npm init -y >/dev/null
+          npm install sharp@0.33.5 png-to-ico@2.1.8
+          cat > fallback.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d77a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#12101c"/><circle cx="256" cy="256" r="150" fill="none" stroke="url(#g)" stroke-width="28"/><path d="M256 150l70 106-70 106-70-106z" fill="url(#g)"/></svg>
+          EOF
+          cat > mk.js <<'EOF'
+          const fs=require('fs'),path=require('path'),sharp=require('sharp');
+          const mode=process.argv[2],out=process.argv[3];
+          const pub=path.join(process.env.GITHUB_WORKSPACE,'public','admin-icon.svg');
+          const src=fs.existsSync(pub)?pub:path.join(__dirname,'fallback.svg');
+          const svg=fs.readFileSync(src);
+          const png=s=>sharp(svg,{density:512}).resize(s,s).png().toBuffer();
+          (async()=>{
+            if(mode==='win'){
+              const toIco=require('png-to-ico');
+              fs.writeFileSync(path.join(out,'icon.png'),await png(256));
+              const bufs=[];
+              for(const s of [256,128,64,48,32,16]) bufs.push(await png(s));
+              fs.writeFileSync(path.join(out,'icon.ico'),await toIco(bufs));
+            } else {
+              const d={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
+              for(const k in d){
+                const dir=path.join(out,'mipmap-'+k);
+                fs.mkdirSync(dir,{recursive:true});
+                const b=await png(d[k]);
+                fs.writeFileSync(path.join(dir,'ic_launcher.png'),b);
+                fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),b);
+              }
+            }
+            console.log('icons ok from',src);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+
+      - name: Write app files
+        shell: bash
+        run: |
+          mkdir adm
+          cd adm
+          cat > package.json <<'EOF'
+          {
+            "name": "esmairo-party-admin",
+            "version": "1.0.0",
+            "description": "ESMAIRO Party Admin",
+            "author": "ESMAIRO",
+            "main": "main.js",
+            "devDependencies": { "electron": "^31.0.0" }
+          }
+          EOF
+          cat > main.js <<'EOF'
+          const {app,BrowserWindow,shell,Menu}=require('electron');
+          const path=require('path');
+          const URL='https://senparty.efmfib-1373.workers.dev/admin';
+          const TITLE='ESMAIRO Party Admin';
+          let win=null;
+          function offline(){
+            const h=`<meta charset=utf-8><body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0b14;color:#fff;font:16px Tahoma,sans-serif;direction:rtl"><h2>اتصال برقرار نشد</h2><p>اینترنت را بررسی کنید.</p><button onclick='location.href=${JSON.stringify(URL)}' style="padding:10px 26px;border-radius:20px;border:1px solid #d4af37;background:#1b1628;color:#f5d77a;font:inherit;cursor:pointer">تلاش دوباره</button>`;
+            win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(h));
+          }
+          function create(){
+            win=new BrowserWindow({
+              width:1280,height:820,minWidth:420,minHeight:560,title:TITLE,
+              icon:path.join(__dirname,'icon.png'),backgroundColor:'#0b0b14',
+              autoHideMenuBar:true,
+              webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}
+            });
+            Menu.setApplicationMenu(null);
+            win.on('page-title-updated',e=>{e.preventDefault();win.setTitle(TITLE)});
+            win.webContents.setWindowOpenHandler(({url})=>{shell.openExternal(url);return {action:'deny'}});
+            win.webContents.on('did-fail-load',(e,code,desc,u,isMain)=>{if(isMain&&code!==-3)offline()});
+            win.loadURL(URL);
+          }
+          if(!app.requestSingleInstanceLock()){
+            app.quit();
+          }else{
+            app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
+            app.whenReady().then(create);
+            app.on('window-all-closed',()=>app.quit());
+          }
+          EOF
+          npm install
+
+      - name: Make icon
+        shell: bash
+        continue-on-error: true
+        run: node tools/mk.js win adm
+
+      - name: Package exe
+        shell: bash
+        run: |
+          cd adm
+          ICON=""
+          if [ -f icon.ico ]; then ICON="--icon=icon.ico"; fi
+          npx @electron/packager . "ESMAIRO Party Admin" --platform=win32 --arch=x64 --out=out --overwrite --asar $ICON
+          echo "### Admin Windows size" >> "$GITHUB_STEP_SUMMARY"
+          du -sh out/* >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ESMAIRO-Party-Admin-windows
+          path: adm/out
+          if-no-files-found: error
+          retention-days: 30
+
+  android:
+    name: Admin Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Icon tools
+        run: |
+          mkdir tools
+          cd tools
+          npm init -y >/dev/null
+          npm install sharp@0.33.5
+          cat > fallback.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d77a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#12101c"/><circle cx="256" cy="256" r="150" fill="none" stroke="url(#g)" stroke-width="28"/><path d="M256 150l70 106-70 106-70-106z" fill="url(#g)"/></svg>
+          EOF
+          cat > mk.js <<'EOF'
+          const fs=require('fs'),path=require('path'),sharp=require('sharp');
+          const out=process.argv[3];
+          const pub=path.join(process.env.GITHUB_WORKSPACE,'public','admin-icon.svg');
+          const src=fs.existsSync(pub)?pub:path.join(__dirname,'fallback.svg');
+          const svg=fs.readFileSync(src);
+          const png=s=>sharp(svg,{density:512}).resize(s,s).png().toBuffer();
+          (async()=>{
+            const d={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
+            for(const k in d){
+              const dir=path.join(out,'mipmap-'+k);
+              fs.mkdirSync(dir,{recursive:true});
+              const b=await png(d[k]);
+              fs.writeFileSync(path.join(dir,'ic_launcher.png'),b);
+              fs.writeFileSync(path.join(dir,'ic_launcher_round.png'),b);
+            }
+            console.log('icons ok from',src);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+
+      - name: Create Android app
+        run: |
+          mkdir -p admin-android/www
+          cd admin-android
+          npm init -y >/dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > www/index.html <<'EOF'
+          <!doctype html><meta charset="utf-8"><title>ESMAIRO Party Admin</title><body style="background:#0b0b14;color:#fff">ESMAIRO Party Admin</body>
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.sen.party.admin",
+            "appName": "ESMAIRO Party Admin",
+            "webDir": "www",
+            "server": {
+              "url": "https://senparty.efmfib-1373.workers.dev/admin",
+              "cleartext": false,
+              "allowNavigation": ["senparty.efmfib-1373.workers.dev"]
+            }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Make icons
+        continue-on-error: true
+        run: |
+          node tools/mk.js and admin-android/android/app/src/main/res
+          rm -f admin-android/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+
+      - name: Build APK
+        run: |
+          cd admin-android/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          echo "### Admin Android size" >> "$GITHUB_STEP_SUMMARY"
+          ls -l app/build/outputs/apk/debug/app-debug.apk >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ESMAIRO-Party-Admin-android
+          path: admin-android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
