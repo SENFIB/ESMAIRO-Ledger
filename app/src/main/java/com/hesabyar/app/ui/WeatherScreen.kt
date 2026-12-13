@@ -130,6 +130,10 @@ fun WeatherScreen(vm: MainViewModel, regionType: CalendarType) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // دکمه نمایش آب‌وهوا در هدر (پیش‌فرض خاموش)
+        item {
+            HeaderWeatherToggle()
+        }
         // کارت اصلی: وضعیت فعلی
         item {
             Card(modifier = Modifier.fillMaxWidth()) {

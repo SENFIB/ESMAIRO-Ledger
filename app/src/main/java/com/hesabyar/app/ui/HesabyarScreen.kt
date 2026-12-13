@@ -11,6 +11,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Settings
@@ -51,8 +52,8 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
     val deviceClock by vm.deviceClock.collectAsState()
     val tabsTop = ThemeStore.settings.tabsTop
 
-    // ۶ صفحه به ترتیب: ۰ حسابداری، ۱ آب‌وهوا، ۲ یادداشت‌ها، ۳ مرورگر، ۴ دانلود، ۵ تنظیمات
-    val pagerState = rememberPagerState(pageCount = { 6 })
+    // ۳ تب به ترتیب: ۰ حسابداری، ۱ ابزار (آب‌وهوا، مرورگر، دانلود، یادداشت‌ها)، ۲ تنظیمات
+    val pagerState = rememberPagerState(pageCount = { 3 })
     val scope = rememberCoroutineScope()
     var showManualCity by rememberSaveable { mutableStateOf(false) }
 
@@ -92,10 +93,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
                 ) { page ->
                     when (page) {
                         0 -> AccountingScreen(vm, regionType)
-                        1 -> WeatherScreen(vm, regionType)
-                        2 -> RemindersScreen(regionType)
-                        3 -> BrowserScreen()
-                        4 -> DownloadsScreen()
+                        1 -> ToolsScreen(vm, regionType)
                         else -> SettingsScreen(vm, regionType)
                     }
                 }
@@ -125,10 +123,7 @@ fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
     val on = onColorFor(base)
     val tabs = listOf(
         BarTab(stringResource(R.string.tab_ledger), Icons.Filled.Create, null),
-        BarTab(stringResource(R.string.tab_weather), Icons.Filled.LocationOn, null),
-        BarTab(tr("یادداشت‌ها", "Notes", "ملاحظات"), null, "🔔"),
-        BarTab(tr("مرورگر", "Browser", "المتصفح"), null, "🌐"),
-        BarTab(tr("دانلود", "Downloads", "التنزيلات"), null, "⬇"),
+        BarTab(stringResource(R.string.tab_tools), Icons.Filled.Build, null),
         BarTab(stringResource(R.string.tab_settings), Icons.Filled.Settings, null)
     )
     Row(
@@ -215,6 +210,8 @@ fun ClockHeader(regionType: CalendarType, deviceClock: Boolean) {
 
     val headerColor = partColor(ThemePart.HEADER, currentModeColors().primary)
     val onHeader = onColorFor(headerColor)
+    // نمایش آب‌وهوا در هدر: فقط با فعال شدن دکمه‌ی تنظیمات (پیش‌فرض خاموش)
+    val showWeatherInHeader = HeaderWeatherStore.enabled
     ThemePartScope(ThemePart.HEADER) {
         Box(
             modifier = Modifier
@@ -255,25 +252,27 @@ fun ClockHeader(regionType: CalendarType, deviceClock: Boolean) {
                         maxLines = 1
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = tempLabel,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = onHeader
-                        )
-                        Text(
-                            text = placeText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = onHeader,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 150.dp)
-                        )
+                if (showWeatherInHeader) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = tempLabel,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = onHeader
+                            )
+                            Text(
+                                text = placeText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = onHeader,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 150.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        WeatherGlyph(code = glyphCode, size = 40.dp)
                     }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    WeatherGlyph(code = glyphCode, size = 40.dp)
                 }
             }
         }

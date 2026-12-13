@@ -11,12 +11,16 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- زمان‌بندی دقیق یادآورها و چک‌ها (اعلان سرِ وقت حتی در حالت صرفه‌جویی باتری) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- باززمان‌بندی یادآورها بعد از ریستارت گوشی -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:label="@string/app_name"
         android:icon="@drawable/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Hesabyar">
+        android:theme="@style/Theme.Esmairo">
 
         <activity
             android:name=".MainActivity"
@@ -40,6 +44,20 @@
             android:name=".ui.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- گیرنده‌ی زنگ زمان‌بندی دقیق یادآورها و چک‌ها -->
+        <receiver
+            android:name=".ui.ExactAlarmReceiver"
+            android:exported="false" />
+
+        <!-- باززمان‌بندی بعد از ریستارت گوشی -->
+        <receiver
+            android:name=".ui.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

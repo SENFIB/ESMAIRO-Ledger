@@ -1,10 +1,12 @@
 package com.hesabyar.app.ui
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -17,12 +19,15 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,14 +44,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import com.hesabyar.app.MainActivity
-import java.util.concurrent.TimeUnit
+import java.util.Locale
 
 const val REM_DB_NAME = "hesabyar_reminders.db"
 private const val REM_DAY_MS = 86_400_000L
@@ -79,6 +80,13 @@ internal fun remPick(lang: String, fa: String, en: String, ar: String): String =
         "ar" -> ar
         else -> en
     }
+
+/** زبان برنامه بدون نیاز به Compose (برای زمان‌بندی بعد از ریستارت گوشی) */
+internal fun storedLang(): String {
+    val appLocales = AppCompatDelegate.getApplicationLocales()
+    val locale = if (appLocales.isEmpty) null else appLocales.get(0)
+    return (locale ?: Locale.getDefault()).language
+}
 
 data class RemItem(
     val id: Long,
@@ -157,11 +165,50 @@ object RemStore {
     }
 }
 
+// ================= صدای اعلان: پیش‌فرض‌ها یا آهنگ شخصی =================
+private const val PREFS_NOTIF = "hesabyar_prefs"
+private const val KEY_NOTIF_SOUND = "notif_sound"
+private const val KEY_NOTIF_SOUND_NAME = "notif_sound_name"
+private const val KEY_NOTIF_PERM_ASKED = "notif_perm_asked"
+
+/**
+ * مقدار صدای اعلان:
+ * "" یعنی پیش‌فرض (هر سطح صدای خودش را دارد)؛
+ * system_* یعنی یکی از صداهای پیش‌فرض گوشی برای همه سطح‌ها؛
+ * در غیر این صورت، URI آهنگ شخصی انتخاب‌شده از گوشی است.
+ */
+object SoundPref {
+    fun value(ctx: Context): String =
+        ctx.getSharedPreferences(PREFS_NOTIF, Context.MODE_PRIVATE).getString(KEY_NOTIF_SOUND, "") ?: ""
+
+    fun name(ctx: Context): String =
+        ctx.getSharedPreferences(PREFS_NOTIF, Context.MODE_PRIVATE).getString(KEY_NOTIF_SOUND_NAME, "") ?: ""
+
+    fun set(ctx: Context, value: String, name: String) {
+        ctx.getSharedPreferences(PREFS_NOTIF, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_NOTIF_SOUND, value)
+            .putString(KEY_NOTIF_SOUND_NAME, name)
+            .apply()
+        // کانال‌های اعلان با صدای تازه بازسازی می‌شوند
+        RemNotify.ensureChannels(ctx)
+    }
+}
+
 /** نمایش اعلان در سه سطح؛ صدا و رفتار هر سطح اینجا تعیین می‌شود */
 object RemNotify {
 
-    private fun soundOf(type: Int): Uri? =
+    private fun defaultOf(type: Int): Uri? =
         RingtoneManager.getDefaultUri(type) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+
+    // اگر کاربر صدایی انتخاب کرده باشد برای همه سطح‌ها همان است، وگرنه صدای پیش‌فرض هر سطح
+    private fun soundOf(ctx: Context, type: Int): Uri? = when (val v = SoundPref.value(ctx)) {
+        "" -> defaultOf(type)
+        "system_notification" -> defaultOf(RingtoneManager.TYPE_NOTIFICATION)
+        "system_ringtone" -> defaultOf(RingtoneManager.TYPE_RINGTONE)
+        "system_alarm" -> defaultOf(RingtoneManager.TYPE_ALARM)
+        else -> runCatching { Uri.parse(v) }.getOrNull() ?: defaultOf(type)
+    }
 
     private fun soundTypeFor(level: Int): Int = when (level) {
         1 -> RingtoneManager.TYPE_ALARM
@@ -184,7 +231,7 @@ object RemNotify {
         nm.createNotificationChannel(
             NotificationChannel(CH_L1, "یادآور سطح ۱ (صفحه کامل)", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "صفحه کامل با زنگ بلند تا بسته شدن"
-                setSound(soundOf(RingtoneManager.TYPE_ALARM), attrs(AudioAttributes.USAGE_ALARM))
+                setSound(soundOf(ctx, RingtoneManager.TYPE_ALARM), attrs(AudioAttributes.USAGE_ALARM))
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 800L, 500L, 800L, 500L, 800L)
             }
@@ -195,7 +242,7 @@ object RemNotify {
             NotificationChannel(CH_L2, "یادآور سطح ۲ (بنر بالا)", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "بنر بالای صفحه با صدای متوسط"
                 setSound(
-                    soundOf(RingtoneManager.TYPE_RINGTONE),
+                    soundOf(ctx, RingtoneManager.TYPE_RINGTONE),
                     attrs(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                 )
                 enableVibration(true)
@@ -207,7 +254,7 @@ object RemNotify {
         nm.createNotificationChannel(
             NotificationChannel(CH_L3, "یادآور سطح ۳ (مرکز اعلان)", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "فقط در مرکز اعلان با صدای کوتاه"
-                setSound(soundOf(RingtoneManager.TYPE_NOTIFICATION), attrs(AudioAttributes.USAGE_NOTIFICATION))
+                setSound(soundOf(ctx, RingtoneManager.TYPE_NOTIFICATION), attrs(AudioAttributes.USAGE_NOTIFICATION))
                 enableVibration(false)
             }
         )
@@ -294,7 +341,7 @@ object RemNotify {
         }
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            soundOf(soundTypeFor(lv))?.let { b.setSound(it) }
+            soundOf(ctx, soundTypeFor(lv))?.let { b.setSound(it) }
         }
 
         val n = b.build()
@@ -412,8 +459,37 @@ private fun AlertPage(
     }
 }
 
-/** زمان‌بندی یک‌باره با WorkManager؛ برای یادآورها و چک و سفته استفاده می‌شود */
+/**
+ * زمان‌بندی یک‌باره با AlarmManager (دقیق و حتی در حالت صرفه‌جویی باتری)؛
+ * برای یادآورها و چک و سفته استفاده می‌شود.
+ * اگر مجوز زمان‌بندی دقیق نباشد، به حالت تقریبی برمی‌گردد تا اعلان همیشه تنها یک بار فرستاده شود.
+ */
 object AlertWork {
+    private fun alarmPending(
+        ctx: Context,
+        name: String,
+        title: String,
+        text: String,
+        level: Int,
+        notifId: Int,
+        kind: String,
+        ref: Long
+    ): PendingIntent {
+        val intent = Intent(ctx, ExactAlarmReceiver::class.java)
+            .putExtra("title", title)
+            .putExtra("text", text)
+            .putExtra("level", level)
+            .putExtra("notif_id", notifId)
+            .putExtra("kind", kind)
+            .putExtra("ref", ref)
+        return PendingIntent.getBroadcast(
+            ctx,
+            name.hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     fun schedule(
         ctx: Context,
         name: String,
@@ -425,27 +501,58 @@ object AlertWork {
         kind: String,
         ref: Long
     ) {
-        val wm = WorkManager.getInstance(ctx)
-        wm.cancelUniqueWork(name)
-        val waitMs = maxOf(0L, fireAt - System.currentTimeMillis())
-        val req = OneTimeWorkRequestBuilder<ReminderWorker>()
-            .setInitialDelay(waitMs, TimeUnit.MILLISECONDS)
-            .setInputData(
-                workDataOf(
-                    "title" to title,
-                    "text" to text,
-                    "level" to level,
-                    "notif_id" to notifId,
-                    "kind" to kind,
-                    "ref" to ref
-                )
-            )
-            .build()
-        wm.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, req)
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val pi = alarmPending(ctx, name, title, text, level, notifId, kind, ref)
+        val at = maxOf(fireAt, System.currentTimeMillis())
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } else {
+                // بدون مجوز زمان‌بندی دقیق: حالت تقریبی (در دسترس‌ترین زمان ممکن)
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            }
+        } catch (e: SecurityException) {
+            runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+        }
     }
 
     fun cancel(ctx: Context, name: String) {
-        WorkManager.getInstance(ctx).cancelUniqueWork(name)
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val pi = PendingIntent.getBroadcast(
+            ctx,
+            name.hashCode(),
+            Intent(ctx, ExactAlarmReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        am.cancel(pi)
+        pi.cancel()
+    }
+}
+
+/** گیرنده‌ی زنگ زمان‌بندی دقیق: اعلان را در همان لحظه نشان می‌دهد */
+class ExactAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val title = intent.getStringExtra("title") ?: return
+        RemNotify.show(
+            ctx,
+            intent.getIntExtra("notif_id", 0),
+            title,
+            intent.getStringExtra("text") ?: "",
+            intent.getIntExtra("level", 2),
+            intent.getStringExtra("kind") ?: "",
+            intent.getLongExtra("ref", 0L)
+        )
+    }
+}
+
+/** بعد از ریستارت گوشی، یادآورها و چک‌های فعال دوباره زمان‌بندی می‌شوند */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        RemStore.all(ctx).forEach { r ->
+            if (!r.done) RemScheduler.schedule(ctx, r)
+        }
+        rescheduleAllCheques(ctx)
     }
 }
 
@@ -650,6 +757,106 @@ fun AlertTestCard() {
     }
 }
 
+/** نام نمایشی فایل صدا (برای نمایش آهنگ انتخابی کاربر) */
+private fun queryDisplayName(ctx: Context, uri: Uri): String = try {
+    ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+        if (c.moveToFirst()) c.getString(0) ?: "" else ""
+    } ?: ""
+} catch (e: Exception) {
+    ""
+}
+
+/**
+ * صدای اعلان: یکی از پیش‌فرض‌های گوشی یا آهنگ شخصی از پوشه‌های گوشی.
+ * انتخاب، بلافاصله روی کانال‌های اعلان اعمال می‌شود.
+ */
+@Composable
+fun NotifSoundCard() {
+    val ctx = LocalContext.current
+    val lang = currentLang()
+    fun p(fa: String, en: String, ar: String): String = remPick(lang, fa, en, ar)
+
+    var value by remember { mutableStateOf(SoundPref.value(ctx)) }
+    var name by remember { mutableStateOf(SoundPref.name(ctx)) }
+
+    val pickLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            // اجازه ماندگار تا بعد از ریستارت گوشی هم صدا در دسترس بماند
+            runCatching {
+                ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val display = queryDisplayName(ctx, uri)
+            value = uri.toString()
+            name = display.ifBlank { p("آهنگ انتخاب‌شده", "Selected song", "الأغنية المختارة") }
+            SoundPref.set(ctx, value, name)
+        }
+    }
+
+    fun choose(v: String, label: String) {
+        value = v
+        name = if (v.isEmpty() || v.startsWith("system_")) "" else label
+        SoundPref.set(ctx, value, name)
+    }
+
+    val options = listOf(
+        "" to p("پیش‌فرض (هر سطح صدای خودش)", "Default (each level's own)", "افتراضي (صوت كل مستوى)"),
+        "system_notification" to p("صدای اعلان گوشی", "Phone notification sound", "صوت إشعارات الهاتف"),
+        "system_ringtone" to p("زنگ گوشی", "Phone ringtone", "نغمة الهاتف"),
+        "system_alarm" to p("صدای زنگ هشدار", "Alarm sound", "صوت المنبه")
+    )
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(p("صدای اعلان", "Notification sound", "صوت الإشعار"), fontWeight = FontWeight.Bold)
+            Text(
+                p(
+                    "پیش‌فرض‌ها را انتخاب کنید یا آهنگ دلخواه را از پوشه‌های گوشی بگیرید.",
+                    "Pick a default, or choose a song from the phone folders.",
+                    "اختر صوتًا افتراضيًا أو اغنية من مجلدات الهاتف."
+                ),
+                style = MaterialTheme.typography.bodySmall
+            )
+            options.forEach { (v, label) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { choose(v, label) },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(selected = value == v, onClick = { choose(v, label) })
+                    Text(label, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (value.isNotEmpty() && !value.startsWith("system_")) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(selected = true, onClick = null)
+                    Text(
+                        text = "🎵 " + name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1
+                    )
+                    TextButton(onClick = { choose("", "") }) {
+                        Text(p("بازگشت به پیش‌فرض", "Use default", "إرجاع للافتراضي"))
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = { pickLauncher.launch(arrayOf("audio/*")) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(p("انتخاب آهنگ شخصی از گوشی…", "Pick a song from the phone…", "اختيار أغنية من الهاتف…"))
+            }
+        }
+    }
+}
+
 /** تبدیل نیازهای قدیمی (فقط برای سازگاری) و توابع اصلی صفحه یادداشت‌ها */
 @Composable
 fun RemindersScreen(regionType: CalendarType) {
@@ -670,9 +877,28 @@ fun RemindersScreen(regionType: CalendarType) {
     var error by remember { mutableStateOf("") }
     var showFinished by remember { mutableStateOf(false) }
     var canNotify by remember { mutableStateOf(RemNotify.canNotify(ctx)) }
+    var canScheduleExact by remember { mutableStateOf(true) }
+    val prefs = remember { ctx.getSharedPreferences(PREFS_NOTIF, Context.MODE_PRIVATE) }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         canNotify = granted && RemNotify.canNotify(ctx)
+    }
+
+    // مجوز اعلان یک بار به صورت خودکار پرسیده می‌شود تا یادآورها حتماً دیده شوند
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED &&
+            !prefs.getBoolean(KEY_NOTIF_PERM_ASKED, false)
+        ) {
+            prefs.edit().putBoolean(KEY_NOTIF_PERM_ASKED, true).apply()
+            MainActivity.skipAutoLock = true
+            permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            canScheduleExact = am?.canScheduleExactAlarms() ?: true
+        }
     }
 
     // متن‌ها در بدنه کامپوزیبل ساخته می‌شوند (نه داخل onClick)
@@ -732,6 +958,45 @@ fun RemindersScreen(regionType: CalendarType) {
                 }
             }
         }
+
+        // اجازه زمان‌بندی دقیق (اندروید ۱۲ به بعد): بدون آن، اعلان ممکن است دیر برسد
+        if (Build.VERSION.SDK_INT >= 31 && !canScheduleExact) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        p(
+                            "برای اینکه یادآورها دقیقاً سرِ وقت برسند، اجازه «زمان‌بندی دقیق» را بدهید.",
+                            "Allow “exact alarms” so reminders arrive right on time.",
+                            "امنح «الجدولة الدقيقة» لوصول التذكيرات في وقتها تماماً."
+                        )
+                    )
+                    Button(onClick = {
+                        MainActivity.skipAutoLock = true
+                        runCatching {
+                            ctx.startActivity(
+                                Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                                    .setData(Uri.parse("package:" + ctx.packageName))
+                            )
+                        }.onFailure {
+                            runCatching {
+                                ctx.startActivity(
+                                    Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        .setData(Uri.parse("package:" + ctx.packageName))
+                                )
+                            }
+                        }
+                    }) {
+                        Text(p("اجازه زمان‌بندی دقیق", "Allow exact alarms", "السماح بالجدولة الدقيقة"))
+                    }
+                }
+            }
+        }
+
+        // صدای اعلان: پیش‌فرض‌ها یا آهنگ شخصی از گوشی
+        NotifSoundCard()
 
         // فرم ثبت یادداشت
         Card(modifier = Modifier.fillMaxWidth()) {

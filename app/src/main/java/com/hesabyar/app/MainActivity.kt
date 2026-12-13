@@ -9,6 +9,7 @@ import com.hesabyar.app.ui.ClockFormat
 import com.hesabyar.app.ui.FirstRunNotice
 import com.hesabyar.app.ui.HesabyarScreen
 import com.hesabyar.app.ui.HesabyarTheme
+import com.hesabyar.app.ui.HeaderWeatherStore
 import com.hesabyar.app.ui.LanguageGate
 import com.hesabyar.app.ui.LockScreen
 import com.hesabyar.app.ui.PasscodeOffer
@@ -29,6 +30,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ThemeStore.load(this)
         ClockFormat.load(this)
+        HeaderWeatherStore.load(this)
 
         if (!PinStore.isEnabled(this)) {
             locked.value = false

@@ -28,7 +28,7 @@ fun LanguageGate(onChosen: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("حسابیار", style = MaterialTheme.typography.headlineLarge)
+        Text("ESMAIRO Ledger", style = MaterialTheme.typography.headlineLarge)
         Spacer(modifier = Modifier.height(16.dp))
         Text("زبان خود را انتخاب کنید", style = MaterialTheme.typography.titleMedium)
         Text("Choose your language", style = MaterialTheme.typography.titleMedium)

@@ -517,6 +517,32 @@ private fun scheduleCheque(
     )
 }
 
+/**
+ * باززمان‌بندی همه‌ی چک‌ها و سفته‌های فعال بعد از ریستارت گوشی؛
+ * زنگ‌های AlarmManager با ریستارت پاک می‌شوند و باید دوباره ساخته شوند.
+ */
+fun rescheduleAllCheques(ctx: Context) {
+    val lang = storedLang()
+    val type = CalendarType.forLanguage(lang)
+    for (c in ChequeStore.all(ctx)) {
+        if (c.done) continue
+        val fireAt = c.dueMillis - c.remindDays * DAY_MS
+        if (fireAt <= System.currentTimeMillis()) continue
+        val dueText = formatWith(c.dueMillis, "yyyy/MM/dd", type.locale, type.timeZone)
+        AlertWork.schedule(
+            ctx,
+            chequeAlertName(c.id),
+            fireAt,
+            remPick(lang, "چک: ", "Cheque: ", "شيك: ") + c.person,
+            c.person + " • " + formatMoney(c.amount) + " • " + dueText,
+            c.level,
+            chequeNotifId(c.id),
+            "chq",
+            c.id
+        )
+    }
+}
+
 @Composable
 private fun remindLabel(days: Int): String = when (days) {
     0 -> tr("همان روز", "Same day", "في نفس اليوم")

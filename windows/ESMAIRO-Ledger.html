@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESMAIRO Ledger — Windows</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --text:#111827; --muted:#6b7280;
+    --primary:#2563eb; --primary-ink:#ffffff; --danger:#dc2626; --ok:#16a34a;
+    --border:#e5e7eb; --chip:#eef2ff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f172a; --card:#1e293b; --text:#e5e7eb; --muted:#94a3b8;
+      --primary:#3b82f6; --chip:#1e3a5f; --border:#334155; }
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+    font-size:15px; line-height:1.6;
+  }
+  header{
+    position:sticky; top:0; z-index:5; background:var(--card);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:12px; padding:10px 16px; flex-wrap:wrap;
+  }
+  .brand{ font-weight:800; font-size:17px; color:var(--primary); letter-spacing:.2px; }
+  nav{ display:flex; gap:6px; flex:1; flex-wrap:wrap; }
+  nav button{
+    border:1px solid var(--border); background:var(--bg); color:var(--text);
+    padding:7px 14px; border-radius:999px; cursor:pointer; font-size:14px;
+  }
+  nav button.active{ background:var(--primary); color:var(--primary-ink); border-color:var(--primary); font-weight:700; }
+  #langBtn{ border:1px solid var(--border); background:var(--bg); color:var(--text);
+    padding:7px 12px; border-radius:10px; cursor:pointer; }
+  main{ max-width:980px; margin:0 auto; padding:16px; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:16px; margin-bottom:14px; }
+  h2{ margin:0 0 10px; font-size:18px; }
+  h3{ margin:14px 0 8px; font-size:15px; }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
+  input, select, textarea{
+    width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:10px;
+    background:var(--bg); color:var(--text); font-family:inherit; font-size:14px;
+  }
+  textarea{ min-height:60px; resize:vertical; }
+  button.btn{
+    border:0; background:var(--primary); color:var(--primary-ink);
+    padding:10px 16px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:700;
+    font-family:inherit;
+  }
+  button.btn.secondary{ background:var(--bg); color:var(--text); border:1px solid var(--border); font-weight:400; }
+  button.btn.danger{ background:var(--danger); }
+  button.btn:disabled{ opacity:.6; cursor:default; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    border:1px solid var(--border); background:var(--bg); color:var(--text);
+    padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px;
+  }
+  .chip.on{ background:var(--chip); border-color:var(--primary); color:var(--primary); font-weight:700; }
+  .summary{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  @media (max-width:640px){ .summary{ grid-template-columns:1fr; } }
+  .sum{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .sum .lbl{ font-size:12px; color:var(--muted); }
+  .sum .val{ font-size:20px; font-weight:800; }
+  .val.pos{ color:var(--ok); } .val.neg{ color:var(--danger); }
+  ul.list{ list-style:none; margin:0; padding:0; }
+  ul.list li{
+    display:flex; align-items:center; gap:10px; padding:9px 4px;
+    border-bottom:1px solid var(--border);
+  }
+  ul.list li:last-child{ border-bottom:0; }
+  ul.list .main{ flex:1; min-width:0; }
+  ul.list .t{ font-weight:700; }
+  ul.list .s{ font-size:12px; color:var(--muted); }
+  ul.list .amt{ font-weight:800; white-space:nowrap; }
+  ul.list .amt.pos{ color:var(--ok); } ul.list .amt.neg{ color:var(--danger); }
+  .done .t{ text-decoration:line-through; color:var(--muted); }
+  .iconbtn{
+    border:1px solid var(--border); background:var(--bg); color:var(--muted);
+    border-radius:8px; padding:4px 9px; cursor:pointer; font-size:13px;
+  }
+  .hint{ font-size:13px; color:var(--muted); }
+  .msg{ padding:10px 12px; border-radius:10px; font-size:14px; margin-top:10px; display:none; }
+  .msg.ok{ display:block; background:#dcfce7; color:#14532d; }
+  .msg.err{ display:block; background:#fee2e2; color:#7f1d1d; }
+  @media (prefers-color-scheme: dark){
+    .msg.ok{ background:#14532d; color:#dcfce7; } .msg.err{ background:#7f1d1d; color:#fee2e2; }
+  }
+  .empty{ color:var(--muted); font-size:14px; padding:8px 0; }
+  footer{ text-align:center; color:var(--muted); font-size:12px; padding:18px 10px 30px; }
+  .wx{ font-size:34px; }
+  .wxrow{ display:flex; align-items:center; gap:14px; }
+  .days{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px; }
+  @media (max-width:640px){ .days{ grid-template-columns:repeat(2,1fr); } }
+  .day{ background:var(--bg); border:1px solid var(--border); border-radius:10px;
+    padding:8px; text-align:center; font-size:13px; }
+  .searchres{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .searchres button{ text-align:start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ESMAIRO Ledger</div>
+  <nav id="tabs"></nav>
+  <button id="langBtn" title="Language"></button>
+</header>
+
+<main id="app"></main>
+
+<footer id="foot"></footer>
+
+<script>
+"use strict";
+
+/* ================= state ================= */
+const LS_KEY = "esmairo_win_v1";
+let state = {
+  lang: "fa",
+  tab: "ledger",
+  tx: [],        // {id,title,amount,isIncome(0/1),category,dateMillis}
+  notes: [],     // {id,title,note,due_millis,lead_days,level,done(0/1),lang}
+  imported: null,// {databases:{...}, prefs:{...}} — data from imported backups (round-trip)
+  weather: null  // {lat,lon,place}
+};
+
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  }catch(e){}
+}
+load();
+
+/* ================= i18n ================= */
+const T = {
+  fa: {
+    dir:"rtl", tabLedger:"حسابداری", tabNotes:"یادداشت‌ها", tabWeather:"آب‌وهوا", tabBackup:"پشتیبان",
+    balance:"موجودی", income:"درآمد", expense:"هزینه",
+    newTx:"تراکنش جدید", title:"عنوان", amount:"مبلغ (تومان)", category:"دسته‌بندی",
+    add:"افزودن", del:"حذف", cancel:"لغو",
+    typeExpense:"هزینه", typeIncome:"درآمد",
+    empty:"هنوز تراکنشی ثبت نشده است.",
+    period:"بازه گزارش", daily:"امروز", weekly:"هفته", monthly:"ماه", yearly:"سال", all:"همه",
+    count:"تعداد",
+    newNote:"یادداشت جدید", details:"توضیح (اختیاری)", due:"زمان یادآوری",
+    saveNote:"ثبت یادداشت", active:"یادداشت‌های فعال", finished:"انجام‌شده‌ها",
+    done:"انجام شد", reopen:"بازگردن", notesEmpty:"یادداشتی وجود ندارد.",
+    notifOn:"فعال‌سازی اعلان مرورگر", notifHint:"اعلان فقط وقتی این صفحه باز است نمایش داده می‌شود.",
+    city:"نام شهر را بنویسید", search:"جستجو", now:"الان", forecast:"پیش‌بینی ۵ روز",
+    wSearchFail:"شهر پیدا نشد. دوباره امتحان کنید.", wErr:"دریافت آب‌وهوا ممکن نیست (اینترنت را بررسی کنید).",
+    pickCity:"برای دیدن آب‌وهوا، شهر را جستجو کنید.",
+    backupT:"پشتیبان‌گیری و انتقال بین دستگاه‌ها",
+    backupHint:"همین فایل بین نسخه اندروید و ویندوز جابه‌جا می‌شود: از گوشی به کامپیوتر و از کامپیوتر به گوشی.",
+    exportT:"خروجی گرفتن", export:"ذخیره فایل پشتیبان (JSON)",
+    exportHint:"فایل ذخیره‌شده را در گوشی انتخاب کنید و از تنظیمات ← پشتیبان‌گیری ← بازیابی از فایل بازیابی کنید.",
+    importT:"بازیابی", import:"انتخاب فایل پشتیبان (.json یا .esmairo)",
+    importHint:"فایل ساخته‌شده در اندروید یا ویندوز. اطلاعات جدید به فعلی اضافه و رکوردهای هم‌شناسه جایگزین می‌شوند.",
+    importOk:"بازیابی انجام شد ✓", importErr:"این فایل، پشتیبان ESMAIRO Ledger نیست.",
+    zipErr:"این مرورگر فایل فشرده را باز نمی‌کند؛ در اندروید از «خروجی JSON» استفاده کنید.",
+    counts:"در حال حاضر: ",
+    resetT:"پاک کردن همه داده‌ها", reset:"پاک کردن داده‌های این کامپیوتر",
+    resetConfirm:"همه داده‌های این کامپیوتر پاک شود؟",
+    delConfirm:"این مورد حذف شود؟",
+    amountErr:"مبلغ معتبر وارد کنید", titleErr:"عنوان را وارد کنید", dateErr:"زمان را وارد کنید",
+    foot:"نسخه ویندوز — داده‌ها فقط روی همین کامپیوتر (مرورگر) ذخیره می‌شود.",
+    langName:"English",
+    catLabels:{}
+  },
+  en: {
+    dir:"ltr", tabLedger:"Ledger", tabNotes:"Notes", tabWeather:"Weather", tabBackup:"Backup",
+    balance:"Balance", income:"Income", expense:"Expense",
+    newTx:"New transaction", title:"Description", amount:"Amount", category:"Category",
+    add:"Add", del:"Delete", cancel:"Cancel",
+    typeExpense:"Expense", typeIncome:"Income",
+    empty:"No transactions yet.",
+    period:"Report period", daily:"Daily", weekly:"Weekly", monthly:"Monthly", yearly:"Yearly", all:"All",
+    count:"Count",
+    newNote:"New note", details:"Details (optional)", due:"Remind me at",
+    saveNote:"Save note", active:"Active notes", finished:"Finished",
+    done:"Done", reopen:"Reopen", notesEmpty:"No notes yet.",
+    notifOn:"Enable browser notifications", notifHint:"Notifications only show while this page is open.",
+    city:"Type a city name", search:"Search", now:"Now", forecast:"5-day forecast",
+    wSearchFail:"City not found. Try again.", wErr:"Could not load weather. Check your internet.",
+    pickCity:"Search a city to see the weather.",
+    backupT:"Backup and transfer between devices",
+    backupHint:"This file moves between Android and Windows: phone to computer and computer to phone.",
+    exportT:"Create backup", export:"Save backup file (JSON)",
+    exportHint:"Open the saved file on the phone via Settings → Backup → Restore from file.",
+    importT:"Restore", import:"Choose a backup file (.json or .esmairo)",
+    importHint:"A file made on Android or Windows. New data is added; records with the same ID are replaced.",
+    importOk:"Restore complete ✓", importErr:"This file is not an ESMAIRO Ledger backup.",
+    zipErr:"This browser cannot open zip files; use “JSON export” on Android instead.",
+    counts:"Currently: ",
+    resetT:"Clear all data", reset:"Clear data on this computer",
+    resetConfirm:"Clear all data on this computer?",
+    delConfirm:"Delete this item?",
+    amountErr:"Enter a valid amount", titleErr:"Enter a description", dateErr:"Enter a time",
+    foot:"Windows version — data is stored only on this computer (browser).",
+    langName:"فارسی",
+    catLabels:{}
+  }
+};
+
+// دسته‌بندی‌ها با همان کلیدهای نسخه اندروید
+const CATS = [
+  ["salary","حقوق","Salary","in"],
+  ["sale","فروش","Sale","in"],
+  ["gift","هدیه","Gift","in"],
+  ["other_income","سایر درآمدها","Other income","in"],
+  ["food","خوراک","Food","ex"],
+  ["transport","حمل‌ونقل","Transport","ex"],
+  ["bill","قبض","Bills","ex"],
+  ["shopping","خرید","Shopping","ex"],
+  ["entertainment","تفریح","Entertainment","ex"],
+  ["health","سلامت","Health","ex"],
+  ["other_expense","سایر هزینه‌ها","Other expenses","ex"]
+];
+function catLabel(key){
+  if (key.startsWith("custom:")) return key.slice(7);
+  const c = CATS.find(c => c[0] === key);
+  if (!c) return key;
+  return state.lang === "fa" ? c[1] : c[2];
+}
+function t(k){ return T[state.lang][k]; }
+
+/* ================= helpers ================= */
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function money(n){
+  try{ return Number(n).toLocaleString(state.lang === "fa" ? "fa-IR" : "en-US"); }
+  catch(e){ return String(n); }
+}
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function timeText(ms){
+  const d = new Date(ms);
+  return pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function dateText(ms){
+  const d = new Date(ms);
+  const y = d.getFullYear(), m = pad(d.getMonth()+1), day = pad(d.getDate());
+  if (state.lang === "fa"){
+    try{
+      const p = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+      return p;
+    }catch(e){}
+  }
+  if (state.lang === "ar"){
+    try{
+      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+    }catch(e){}
+  }
+  return y + "/" + m + "/" + day;
+}
+function dateTimeText(ms){ return dateText(ms) + " " + timeText(ms); }
+function toLocalInput(ms){
+  const d = new Date(ms);
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function nextId(arr){ return arr.reduce((m,x) => Math.max(m, x.id|0), 0) + 1; }
+function msg(el, text, ok){
+  el.textContent = text;
+  el.className = "msg " + (ok ? "ok" : "err");
+}
+
+/* ================= tabs / render ================= */
+function renderHeader(){
+  const tabs = document.getElementById("tabs");
+  const items = [["ledger",t("tabLedger")],["notes",t("tabNotes")],["weather",t("tabWeather")],["backup",t("tabBackup")]];
+  tabs.innerHTML = items.map(([k,l]) =>
+    `<button data-tab="${k}" class="${state.tab===k?"active":""}">${esc(l)}</button>`).join("");
+  tabs.querySelectorAll("button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; save(); render(); });
+  document.getElementById("langBtn").textContent = t("langName");
+  document.getElementById("foot").textContent = t("foot");
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = T[state.lang].dir;
+}
+
+function render(){
+  renderHeader();
+  const app = document.getElementById("app");
+  if (state.tab === "ledger") renderLedger(app);
+  else if (state.tab === "notes") renderNotes(app);
+  else if (state.tab === "weather") renderWeather(app);
+  else renderBackup(app);
+}
+
+document.getElementById("langBtn").onclick = () => {
+  state.lang = state.lang === "fa" ? "en" : "fa";
+  save(); render();
+};
+
+/* ================= ledger ================= */
+let ledgerPeriod = "all";
+
+function periodStart(p){
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  if (p === "daily") return d.getTime();
+  if (p === "weekly"){ d.setDate(d.getDate() - 6); return d.getTime(); }
+  if (p === "monthly"){ d.setDate(1); return d.getTime(); }
+  if (p === "yearly"){ d.setMonth(0,1); return d.getTime(); }
+  return 0;
+}
+
+function renderLedger(root){
+  const rows = state.tx
+    .filter(x => x.dateMillis >= periodStart(ledgerPeriod))
+    .sort((a,b) => b.dateMillis - a.dateMillis || b.id - a.id);
+  const inc = rows.filter(x => x.isIncome).reduce((s,x) => s + x.amount, 0);
+  const exp = rows.filter(x => !x.isIncome).reduce((s,x) => s + x.amount, 0);
+
+  const incCats = CATS.filter(c => c[3] === "in");
+  const exCats  = CATS.filter(c => c[3] === "ex");
+
+  root.innerHTML = `
+  <div class="card">
+    <div class="summary">
+      <div class="sum"><div class="lbl">${esc(t("balance"))}</div>
+        <div class="val ${inc-exp>=0?"pos":"neg"}">${money(inc-exp)}</div></div>
+      <div class="sum"><div class="lbl">${esc(t("income"))}</div>
+        <div class="val pos">${money(inc)}</div></div>
+      <div class="sum"><div class="lbl">${esc(t("expense"))}</div>
+        <div class="val neg">${money(exp)}</div></div>
+    </div>
+    <div class="hint" style="margin-top:8px">${esc(t("period"))}: ${esc(t(ledgerPeriod==="daily"?"daily":ledgerPeriod==="weekly"?"weekly":ledgerPeriod==="monthly"?"monthly":ledgerPeriod==="yearly"?"yearly":"all"))} · ${esc(t("count"))} ${rows.length}</div>
+    <div class="chips" style="margin-top:8px">
+      ${["daily","weekly","monthly","yearly","all"].map(p =>
+        `<button class="chip ${ledgerPeriod===p?"on":""}" data-p="${p}">${esc(t(p))}</button>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>${esc(t("newTx"))}</h2>
+    <div class="chips" style="margin-bottom:8px">
+      <button class="chip on" id="txEx">${esc(t("typeExpense"))}</button>
+      <button class="chip" id="txIn">${esc(t("typeIncome"))}</button>
+    </div>
+    <div class="grid2">
+      <input id="txTitle" placeholder="${esc(t("title"))}">
+      <input id="txAmount" type="number" min="1" step="1" placeholder="${esc(t("amount"))}">
+      <select id="txCat"></select>
+      <input id="txDate" type="datetime-local" value="${toLocalInput(Date.now())}">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="txAdd">${esc(t("add"))}</button>
+      <span class="hint" id="txErr"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>${esc(t("tabLedger"))}</h2>
+    ${rows.length === 0 ? `<div class="empty">${esc(t("empty"))}</div>` : `
+    <ul class="list">${rows.map(x => `
+      <li>
+        <div class="main">
+          <div class="t">${esc(x.title)}</div>
+          <div class="s">${esc(catLabel(x.category))} · ${esc(dateTimeText(x.dateMillis))}</div>
+        </div>
+        <div class="amt ${x.isIncome?"pos":"neg"}">${x.isIncome?"+":"−"}${money(x.amount)}</div>
+        <button class="iconbtn" data-del="${x.id}">✕</button>
+      </li>`).join("")}</ul>`}
+  </div>`;
+
+  root.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { ledgerPeriod = b.dataset.p; render(); });
+
+  let isIncome = false;
+  const catSel = root.querySelector("#txCat");
+  function fillCats(){
+    const list = isIncome ? incCats : exCats;
+    catSel.innerHTML = list.map(c => `<option value="${c[0]}">${esc(state.lang==="fa"?c[1]:c[2])}</option>`).join("");
+  }
+  fillCats();
+  const bEx = root.querySelector("#txEx"), bIn = root.querySelector("#txIn");
+  bEx.onclick = () => { isIncome = false; bEx.classList.add("on"); bIn.classList.remove("on"); fillCats(); };
+  bIn.onclick = () => { isIncome = true; bIn.classList.add("on"); bEx.classList.remove("on"); fillCats(); };
+
+  root.querySelector("#txAdd").onclick = () => {
+    const title = root.querySelector("#txTitle").value.trim();
+    const amount = Math.floor(Number(root.querySelector("#txAmount").value));
+    const dateVal = root.querySelector("#txDate").value;
+    const err = root.querySelector("#txErr");
+    if (!title){ err.textContent = t("titleErr"); return; }
+    if (!amount || amount <= 0){ err.textContent = t("amountErr"); return; }
+    if (!dateVal){ err.textContent = t("dateErr"); return; }
+    err.textContent = "";
+    state.tx.push({
+      id: nextId(state.tx),
+      title, amount,
+      isIncome: isIncome ? 1 : 0,
+      category: catSel.value,
+      dateMillis: new Date(dateVal).getTime()
+    });
+    save(); render();
+  };
+
+  root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if (!confirm(t("delConfirm"))) return;
+    const id = Number(b.dataset.del);
+    state.tx = state.tx.filter(x => x.id !== id);
+    save(); render();
+  });
+}
+
+/* ================= notes ================= */
+let noteTimers = [];
+
+function scheduleNoteNotifications(){
+  noteTimers.forEach(clearTimeout);
+  noteTimers = [];
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = Date.now();
+  state.notes.filter(n => !n.done && n.due_millis > now).forEach(n => {
+    const delay = n.due_millis - now;
+    if (delay > 0 && delay < 2147483000){
+      noteTimers.push(setTimeout(() => {
+        try{ new Notification("ESMAIRO Ledger", { body: n.title + (n.note ? "\n" + n.note : "") }); }catch(e){}
+      }, delay));
+    }
+  });
+}
+
+function renderNotes(root){
+  const active = state.notes.filter(n => !n.done).sort((a,b) => a.due_millis - b.due_millis);
+  const finished = state.notes.filter(n => n.done).sort((a,b) => b.due_millis - a.due_millis);
+
+  root.innerHTML = `
+  <div class="card">
+    <h2>${esc(t("newNote"))}</h2>
+    <div class="grid2">
+      <input id="nTitle" placeholder="${esc(t("title"))}">
+      <input id="nDue" type="datetime-local" value="${toLocalInput(Date.now() + 3600000)}">
+    </div>
+    <textarea id="nNote" placeholder="${esc(t("details"))}" style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="nAdd">${esc(t("saveNote"))}</button>
+      <button class="btn secondary" id="nNotif">${esc(t("notifOn"))}</button>
+      <span class="hint">${esc(t("notifHint"))}</span>
+    </div>
+    <div class="hint" id="nErr" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2>${esc(t("active"))}</h2>
+    ${active.length === 0 ? `<div class="empty">${esc(t("notesEmpty"))}</div>` : `
+    <ul class="list">${active.map(n => `
+      <li>
+        <div class="main">
+          <div class="t">${esc(n.title)}</div>
+          ${n.note ? `<div class="s">${esc(n.note)}</div>` : ""}
+          <div class="s">🔔 ${esc(dateTimeText(n.due_millis))}</div>
+        </div>
+        <button class="iconbtn" data-done="${n.id}">✓</button>
+        <button class="iconbtn" data-del="${n.id}">✕</button>
+      </li>`).join("")}</ul>`}
+    ${finished.length ? `<h3>${esc(t("finished"))} (${finished.length})</h3>
+    <ul class="list">${finished.map(n => `
+      <li class="done">
+        <div class="main">
+          <div class="t">${esc(n.title)}</div>
+          <div class="s">🔔 ${esc(dateTimeText(n.due_millis))}</div>
+        </div>
+        <button class="iconbtn" data-reopen="${n.id}">↩</button>
+        <button class="iconbtn" data-del="${n.id}">✕</button>
+      </li>`).join("")}</ul>` : ""}
+  </div>`;
+
+  root.querySelector("#nAdd").onclick = () => {
+    const title = root.querySelector("#nTitle").value.trim();
+    const due = root.querySelector("#nDue").value;
+    const err = root.querySelector("#nErr");
+    if (!title){ err.textContent = t("titleErr"); return; }
+    if (!due){ err.textContent = t("dateErr"); return; }
+    const ms = new Date(due).getTime();
+    if (ms <= Date.now()){ err.textContent = t("dateErr"); return; }
+    err.textContent = "";
+    state.notes.push({
+      id: nextId(state.notes),
+      title,
+      note: root.querySelector("#nNote").value.trim(),
+      due_millis: ms,
+      lead_days: 0, level: 2, done: 0,
+      lang: state.lang
+    });
+    save(); render(); scheduleNoteNotifications();
+  };
+
+  root.querySelector("#nNotif").onclick = async () => {
+    if (!("Notification" in window)){ alert("Notification API unavailable"); return; }
+    await Notification.requestPermission();
+    scheduleNoteNotifications();
+    render();
+  };
+
+  root.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
+    const n = state.notes.find(x => x.id === Number(b.dataset.done));
+    if (n){ n.done = 1; save(); render(); scheduleNoteNotifications(); }
+  });
+  root.querySelectorAll("[data-reopen]").forEach(b => b.onclick = () => {
+    const n = state.notes.find(x => x.id === Number(b.dataset.reopen));
+    if (n){ n.done = 0; save(); render(); scheduleNoteNotifications(); }
+  });
+  root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if (!confirm(t("delConfirm"))) return;
+    const id = Number(b.dataset.del);
+    state.notes = state.notes.filter(x => x.id !== id);
+    save(); render(); scheduleNoteNotifications();
+  });
+}
+
+/* ================= weather (Open-Meteo) ================= */
+function wxInfo(code){
+  if (code === 0) return ["☀️", state.lang==="fa"?"صاف":"Clear"];
+  if (code <= 3) return ["⛅", state.lang==="fa"?"نیمه‌ابری":"Cloudy"];
+  if (code === 45 || code === 48) return ["🌫️", state.lang==="fa"?"مه":"Fog"];
+  if (code <= 67) return ["🌧️", state.lang==="fa"?"باران":"Rain"];
+  if (code <= 77) return ["❄️", state.lang==="fa"?"برف":"Snow"];
+  if (code <= 82) return ["🌦️", state.lang==="fa"?"باران پراکنده":"Showers"];
+  if (code <= 99) return ["⛈️", state.lang==="fa"?"طوفان":"Storm"];
+  return ["🌡️", ""];
+}
+function dayName(ms){
+  const d = new Date(ms);
+  if (state.lang === "fa"){
+    try{ return new Intl.DateTimeFormat("fa-IR",{weekday:"short"}).format(d); }catch(e){}
+  }
+  try{ return new Intl.DateTimeFormat(state.lang==="ar"?"ar":"en",{weekday:"short"}).format(d); }catch(e){}
+  return "";
+}
+
+let wxSearchResults = [];
+
+async function renderWeather(root){
+  root.innerHTML = `
+  <div class="card">
+    <h2>${esc(t("tabWeather"))}</h2>
+    <div class="row">
+      <input id="wCity" placeholder="${esc(t("city"))}" style="flex:1" value="">
+      <button class="btn" id="wSearch">${esc(t("search"))}</button>
+    </div>
+    <div class="searchres" id="wRes"></div>
+    <div class="hint" style="margin-top:8px">${esc(t("pickCity"))}</div>
+  </div>
+  <div class="card" id="wNow"><div class="empty">…</div></div>`;
+
+  root.querySelector("#wSearch").onclick = async () => {
+    const q = root.querySelector("#wCity").value.trim();
+    if (!q) return;
+    const resBox = root.querySelector("#wRes");
+    resBox.innerHTML = `<div class="hint">…</div>`;
+    try{
+      const url = "https://geocoding-api.open-meteo.com/v1/search?count=5&language=" +
+        encodeURIComponent(state.lang) + "&format=json&name=" + encodeURIComponent(q);
+      const r = await fetch(url);
+      const j = await r.json();
+      wxSearchResults = j.results || [];
+      if (!wxSearchResults.length){ resBox.innerHTML = `<div class="hint">${esc(t("wSearchFail"))}</div>`; return; }
+      resBox.innerHTML = wxSearchResults.map((c,i) =>
+        `<button class="btn secondary" data-i="${i}">${esc(c.name)}${c.admin1 ? "، " + esc(c.admin1) : ""}</button>`).join("");
+      resBox.querySelectorAll("button").forEach(b => b.onclick = () => {
+        const c = wxSearchResults[Number(b.dataset.i)];
+        state.weather = { lat: c.latitude, lon: c.longitude, place: c.name };
+        save(); renderWeather(root);
+      });
+    }catch(e){
+      resBox.innerHTML = `<div class="hint">${esc(t("wErr"))}</div>`;
+    }
+  };
+
+  const nowBox = root.querySelector("#wNow");
+  if (!state.weather){
+    nowBox.innerHTML = `<div class="empty">${esc(t("pickCity"))}</div>`;
+    return;
+  }
+  try{
+    const w = state.weather;
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + w.lat + "&longitude=" + w.lon +
+      "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5";
+    const r = await fetch(url);
+    const j = await r.json();
+    const cur = j.current, daily = j.daily;
+    const [icon] = wxInfo(cur.weather_code);
+    const [iconDay, word] = wxInfo(daily.weather_code[0]);
+    nowBox.innerHTML = `
+      <div class="wxrow">
+        <div class="wx">${icon}</div>
+        <div>
+          <div style="font-size:30px;font-weight:800">${Math.round(cur.temperature_2m)}°C</div>
+          <div class="hint">${esc(w.place)} · ${esc(word)}</div>
+        </div>
+      </div>
+      <h3>${esc(t("forecast"))}</h3>
+      <div class="days">
+        ${daily.time.map((d,i) => {
+          const [ic] = wxInfo(daily.weather_code[i]);
+          return `<div class="day">
+            <div>${esc(dayName(new Date(d + "T12:00:00").getTime()))}</div>
+            <div style="font-size:20px">${ic}</div>
+            <div><b>${Math.round(daily.temperature_2m_max[i])}°</b> / ${Math.round(daily.temperature_2m_min[i])}°</div>
+          </div>`;
+        }).join("")}
+      </div>`;
+  }catch(e){
+    nowBox.innerHTML = `<div class="empty">${esc(t("wErr"))}</div>`;
+  }
+}
+
+/* ================= backup ================= */
+const TX_SQL = "CREATE TABLE `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `amount` INTEGER NOT NULL, `isIncome` INTEGER NOT NULL, `category` TEXT NOT NULL, `dateMillis` INTEGER NOT NULL)";
+const REM_SQL = "CREATE TABLE reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, note TEXT NOT NULL, due_millis INTEGER NOT NULL, lead_days INTEGER NOT NULL, level INTEGER NOT NULL, done INTEGER NOT NULL, lang TEXT NOT NULL)";
+
+function buildExport(){
+  const dbs = JSON.parse(JSON.stringify((state.imported && state.imported.databases) || {}));
+
+  const txTable = {
+    name: "transactions", sql: TX_SQL, indexes: [],
+    columns: ["id","title","amount","isIncome","category","dateMillis"],
+    rows: state.tx.map(x => ({
+      id: x.id, title: x.title, amount: x.amount,
+      isIncome: x.isIncome ? 1 : 0, category: x.category, dateMillis: x.dateMillis
+    }))
+  };
+  const main = dbs["hesabyar.db"] || { version: 2, tables: [] };
+  main.tables = (main.tables || []).filter(t => t.name !== "transactions");
+  main.tables.push(txTable);
+  main.version = Math.max(main.version || 0, 2);
+  dbs["hesabyar.db"] = main;
+
+  const remTable = {
+    name: "reminders", sql: REM_SQL, indexes: [],
+    columns: ["id","title","note","due_millis","lead_days","level","done","lang"],
+    rows: state.notes.map(n => ({
+      id: n.id, title: n.title, note: n.note, due_millis: n.due_millis,
+      lead_days: n.lead_days, level: n.level, done: n.done ? 1 : 0, lang: n.lang
+    }))
+  };
+  const rem = dbs["hesabyar_reminders.db"] || { version: 1, tables: [] };
+  rem.tables = (rem.tables || []).filter(t => t.name !== "reminders");
+  rem.tables.push(remTable);
+  rem.version = Math.max(rem.version || 0, 1);
+  dbs["hesabyar_reminders.db"] = rem;
+
+  const counts = { transactions: state.tx.length, reminders: state.notes.length };
+  for (const dbName of Object.keys(dbs)){
+    for (const tb of (dbs[dbName].tables || [])){
+      if (tb.name !== "transactions" && tb.name !== "reminders" && !String(dbName).startsWith("room_")){
+        counts[tb.name] = (tb.rows || []).length;
+      }
+    }
+  }
+
+  return {
+    app: "hesabyar", format: 2, period: "ALL",
+    createdAt: Date.now(), counts, images: 0,
+    databases: dbs,
+    prefs: (state.imported && state.imported.prefs) || {}
+  };
+}
+
+async function unzipText(buf, entryName){
+  const dv = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+  let eocd = -1;
+  const min = Math.max(0, buf.byteLength - 22 - 65536);
+  for (let i = buf.byteLength - 22; i >= min; i--){
+    if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("zip");
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  for (let i = 0; i < count; i++){
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const fname = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
+    if (fname === entryName){
+      const lnLen = dv.getUint16(localOff + 26, true);
+      const leLen = dv.getUint16(localOff + 28, true);
+      const dataOff = localOff + 30 + lnLen + leLen;
+      const raw = u8.subarray(dataOff, dataOff + compSize);
+      if (method === 0) return new TextDecoder().decode(raw);
+      if (method === 8){
+        if (typeof DecompressionStream === "undefined") throw new Error("nodeflate");
+        const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return await new Response(stream).text();
+      }
+      throw new Error("method");
+    }
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error("notfound");
+}
+
+function mergeTx(rows){
+  rows.forEach(r => {
+    if (r == null || r.title == null) return;
+    const item = {
+      id: Number(r.id) || 0,
+      title: String(r.title),
+      amount: Number(r.amount) || 0,
+      isIncome: (r.isIncome === 1 || r.isIncome === true || r.isIncome === "1") ? 1 : 0,
+      category: String(r.category || "other_expense"),
+      dateMillis: Number(r.dateMillis) || Date.now()
+    };
+    const idx = state.tx.findIndex(x => x.id === item.id);
+    if (idx >= 0) state.tx[idx] = item; else state.tx.push(item);
+  });
+}
+function mergeNotes(rows){
+  rows.forEach(r => {
+    if (r == null || r.title == null) return;
+    const item = {
+      id: Number(r.id) || 0,
+      title: String(r.title),
+      note: String(r.note || ""),
+      due_millis: Number(r.due_millis) || Date.now(),
+      lead_days: Number(r.lead_days) || 0,
+      level: Number(r.level) || 2,
+      done: (r.done === 1 || r.done === true) ? 1 : 0,
+      lang: String(r.lang || state.lang)
+    };
+    const idx = state.notes.findIndex(x => x.id === item.id);
+    if (idx >= 0) state.notes[idx] = item; else state.notes.push(item);
+  });
+}
+
+async function importBackup(file){
+  const buf = await file.arrayBuffer();
+  const u8 = new Uint8Array(buf);
+  let text;
+  if (u8.length >= 2 && u8[0] === 0x50 && u8[1] === 0x4B){
+    try{
+      text = await unzipText(buf, "data.json");
+    }catch(e){
+      if (String(e.message) === "nodeflate") throw new Error("nodeflate");
+      throw new Error("bad");
+    }
+  }else{
+    text = new TextDecoder().decode(buf);
+  }
+  let root;
+  try{ root = JSON.parse(text); }catch(e){ throw new Error("bad"); }
+  if (root.app && root.app !== "hesabyar") throw new Error("bad");
+
+  if (root.databases){
+    const txT = (root.databases["hesabyar.db"] || {}).tables || [];
+    const remT = (root.databases["hesabyar_reminders.db"] || {}).tables || [];
+    const txTable = txT.find(x => x.name === "transactions");
+    const remTable = remT.find(x => x.name === "reminders");
+    mergeTx((txTable && txTable.rows) || []);
+    mergeNotes((remTable && remTable.rows) || []);
+    // بقیه داده‌ها (کالاها، چک‌ها، …) برای برگرداندن دست‌نخورده نگه داشته می‌شوند
+    state.imported = JSON.parse(JSON.stringify({
+      databases: root.databases,
+      prefs: root.prefs || {}
+    }));
+  }else if (Array.isArray(root.transactions)){
+    mergeTx(root.transactions);
+  }else{
+    throw new Error("bad");
+  }
+  save();
+}
+
+function download(name, text){
+  const blob = new Blob([text], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function renderBackup(root){
+  const d = new Date();
+  const fname = "esmairo_all_" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) +
+    "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+  root.innerHTML = `
+  <div class="card">
+    <h2>${esc(t("backupT"))}</h2>
+    <p class="hint">${esc(t("backupHint"))}</p>
+    <div class="summary" style="margin-top:8px">
+      <div class="sum"><div class="lbl">${esc(t("tabLedger"))}</div><div class="val">${state.tx.length}</div></div>
+      <div class="sum"><div class="lbl">${esc(t("tabNotes"))}</div><div class="val">${state.notes.length}</div></div>
+      <div class="sum"><div class="lbl">${esc(t("tabBackup"))}</div><div class="val">JSON</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>${esc(t("exportT"))}</h2>
+    <button class="btn" id="bExp">${esc(t("export"))}</button>
+    <p class="hint">${esc(t("exportHint"))}</p>
+    <div class="msg" id="bMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>${esc(t("importT"))}</h2>
+    <input type="file" id="bFile" accept=".json,.esmairo,.hesabyar,application/json,application/zip">
+    <p class="hint">${esc(t("importHint"))}</p>
+  </div>
+
+  <div class="card">
+    <h2 style="color:var(--danger)">${esc(t("resetT"))}</h2>
+    <button class="btn danger" id="bReset">${esc(t("reset"))}</button>
+  </div>`;
+
+  const m = root.querySelector("#bMsg");
+  root.querySelector("#bExp").onclick = () => {
+    try{
+      download(fname, JSON.stringify(buildExport(), null, 2));
+      msg(m, t("importOk").replace(" ✓","") + " → " + fname, true);
+    }catch(e){
+      msg(m, String(e), false);
+    }
+  };
+  root.querySelector("#bFile").onchange = async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try{
+      await importBackup(f);
+      msg(m, t("importOk"), true);
+      scheduleNoteNotifications();
+    }catch(e){
+      msg(m, e.message === "nodeflate" ? t("zipErr") : t("importErr"), false);
+    }
+    ev.target.value = "";
+  };
+  root.querySelector("#bReset").onclick = () => {
+    if (!confirm(t("resetConfirm"))) return;
+    localStorage.removeItem(LS_KEY);
+    state.tx = []; state.notes = []; state.imported = null; state.weather = null;
+    save(); render();
+  };
+}
+
+/* ================= boot ================= */
+scheduleNoteNotifications();
+render();
+</script>
+</body>
+</html>
