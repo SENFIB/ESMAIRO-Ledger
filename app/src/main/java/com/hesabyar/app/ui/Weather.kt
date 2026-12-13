@@ -98,6 +98,26 @@ sealed class LocResult {
     object NotFound : LocResult()
 }
 
+// ================= نمایش آب‌وهوا در هدر (پیش‌فرض: خاموش) =================
+object HeaderWeatherStore {
+    private const val K_HEADER_WEATHER = "header_weather"
+
+    // با خواندن این متغیر، صفحه‌ای که هدر را می‌سازد دوباره رندر می‌شود
+    var enabled: Boolean by mutableStateOf(false)
+        private set
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(WEATHER_PREFS, Context.MODE_PRIVATE)
+
+    fun load(ctx: Context) {
+        enabled = prefs(ctx).getBoolean(K_HEADER_WEATHER, false)
+    }
+
+    fun set(ctx: Context, value: Boolean) {
+        prefs(ctx).edit().putBoolean(K_HEADER_WEATHER, value).apply()
+        enabled = value
+    }
+}
+
 // ================= ذخیره و وضعیت آب‌وهوا =================
 object WeatherStore {
     var state: WeatherState by mutableStateOf(WeatherState.None)
@@ -327,7 +347,7 @@ private fun httpGet(url: String): String {
     try {
         conn.connectTimeout = 10_000
         conn.readTimeout = 10_000
-        conn.setRequestProperty("User-Agent", "Hesabyar/0.6 (Android)")
+        conn.setRequestProperty("User-Agent", "ESMAIRO-Ledger/0.7 (Android)")
         conn.setRequestProperty("Accept", "application/json")
         return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
     } finally {

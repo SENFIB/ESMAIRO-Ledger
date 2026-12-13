@@ -32,9 +32,9 @@ private class FooterText(
 )
 
 private fun footerText(lang: String): FooterText = when (lang) {
-    "fa" -> FooterText("حسابیار", "نسخه", "کد", "دستگاه", "اندروید", "داده‌های شما فقط روی همین گوشی ذخیره می‌شوند.")
-    "ar" -> FooterText("حسابيار", "الإصدار", "رقم البناء", "الجهاز", "أندرويد", "بياناتك محفوظة على هذا الهاتف فقط.")
-    else -> FooterText("Hesabyar", "Version", "Build", "Device", "Android", "Your data is stored only on this phone.")
+    "fa" -> FooterText("ESMAIRO Ledger", "نسخه", "کد", "دستگاه", "اندروید", "داده‌های شما فقط روی همین گوشی ذخیره می‌شوند.")
+    "ar" -> FooterText("ESMAIRO Ledger", "الإصدار", "رقم البناء", "الجهاز", "أندرويد", "بياناتك محفوظة على هذا الهاتف فقط.")
+    else -> FooterText("ESMAIRO Ledger", "Version", "Build", "Device", "Android", "Your data is stored only on this phone.")
 }
 
 private fun localDigits(text: String, lang: String): String {

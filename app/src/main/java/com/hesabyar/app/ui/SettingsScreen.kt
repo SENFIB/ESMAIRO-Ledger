@@ -53,7 +53,7 @@ private fun parentPage(page: String): String =
     if (page.startsWith("part_")) "colors" else PAGE_HOME
 
 // جهت فلش‌ها بر اساس زبان برنامه (مثل مرورگر)، نه تنظیمات گوشی
-private fun isRtlLang(lang: String): Boolean = lang == "fa" || lang == "ar"
+internal fun isRtlLang(lang: String): Boolean = lang == "fa" || lang == "ar"
 
 // فلش «برگشت»: در زبان راست‌به‌چین به راست و در انگلیسی به چپ
 @Composable
@@ -702,10 +702,50 @@ private fun WeatherPage() {
         }
     }
 
+    HeaderWeatherToggle()
+
     if (showManual) {
         ManualCityDialog(
             onDismiss = { showManual = false },
             onSaved = { showManual = false }
+        )
+    }
+}
+
+// ---------- دکمه نمایش آب‌وهوا در هدر (پیش‌فرض خاموش) ----------
+
+@Composable
+fun HeaderWeatherToggle() {
+    val ctx = LocalContext.current
+    val enabled = HeaderWeatherStore.enabled
+
+    SectionCard(tr("نمایش در هدر", "Show in header", "إظهار في الرأس")) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = tr(
+                    "دما و شهر در نوار بالای برنامه",
+                    "Temperature and city in the top bar",
+                    "درجة الحرارة والمدينة في الشريط العلوي"
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f)
+            )
+            Switch(
+                checked = enabled,
+                onCheckedChange = { HeaderWeatherStore.set(ctx, it) }
+            )
+        }
+        Text(
+            text = tr(
+                "پیش‌فرض خاموش است. با روشن شدن، آب‌وهوا کنار ساعت نمایش داده می‌شود.",
+                "Off by default. When on, weather appears next to the clock.",
+                "معطّل افتراضيًا. عند التفعيل يظهر الطقس بجانب الساعة."
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

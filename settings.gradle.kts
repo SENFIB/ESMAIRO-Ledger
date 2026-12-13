@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hesabyar"
+rootProject.name = "ESMAIRO-Ledger"
 include(":app")

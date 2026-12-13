@@ -51,7 +51,7 @@ private const val REASON_NEWER = "newer"
 
 private const val BACKUP_DAY_MS = 24L * 60L * 60L * 1000L
 
-private val BACKUP_DBS = listOf(DB_MAIN, DB_CHEQUES, DB_INVENTORY, SMS_DB_NAME, SALARY_DB_NAME)
+private val BACKUP_DBS = listOf(DB_MAIN, DB_CHEQUES, DB_INVENTORY, SMS_DB_NAME, SALARY_DB_NAME, REM_DB_NAME)
 private val BACKUP_PREFS = listOf("hesabyar_prefs", "hesabyar_theme", "hesabyar_weather", "hesabyar_sms")
 private val SKIP_PREF_KEYS = setOf("storage_notice_seen", "geo_cache", "geo_cache_key", "geo_cache_time")
 
@@ -530,7 +530,7 @@ private fun xmlEscape(s: String): String =
 
 // ================= بازیابی =================
 
-// فایل را از روی محتوایش تشخیص می‌دهد: ZIP (حسابیار کامل) یا JSON (قدیمی یا JSON جدید)
+// فایل را از روی محتوایش تشخیص می‌دهد: ZIP (پشتیبان کامل) یا JSON (قدیمی یا JSON جدید)
 // تعداد رکوردهای بازیابی‌شده را برمی‌گرداند
 fun restoreBackup(ctx: Context, input: InputStream): Int {
     val bis = BufferedInputStream(input)
@@ -793,7 +793,7 @@ private fun periodLabel(p: BackupPeriod): String = when (p) {
 
 private fun backupFileName(period: BackupPeriod, ext: String): String {
     val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
-    return "hesabyar_${period.name.lowercase(Locale.US)}_$stamp.$ext"
+    return "esmairo_${period.name.lowercase(Locale.US)}_$stamp.$ext"
 }
 
 @Composable
@@ -811,9 +811,9 @@ fun BackupSection(modifier: Modifier = Modifier) {
     val msgBadDates = tr("تاریخ‌ها را مثل ", "Enter dates like ", "أدخل التواريخ بالشكل ") +
         exampleDate + tr(" وارد کنید.", ".", ".")
     val msgNotBackup = tr(
-        "این فایل، پشتیبان حسابیار نیست.",
-        "This file is not a Hesabyar backup.",
-        "هذا الملف ليس نسخة احتياطية من حسابيار."
+        "این فایل، پشتیبان ESMAIRO Ledger نیست.",
+        "This file is not an ESMAIRO Ledger backup.",
+        "هذا الملف ليس نسخة احتياطية من ESMAIRO Ledger."
     )
     val msgNewer = tr(
         "این پشتیبان با نسخه جدیدتر برنامه ساخته شده. برنامه را به‌روز کنید.",
@@ -912,9 +912,9 @@ fun BackupSection(modifier: Modifier = Modifier) {
 
     val titleText = tr("پشتیبان‌گیری و بازیابی", "Backup & restore", "النسخ الاحتياطي والاستعادة")
     val introText = tr(
-        "اطلاعات شما فقط روی همین گوشی ذخیره می‌شود. برای انتقال به گوشی جدید یا بازیابی بعد از حذف برنامه، «پشتیبان کامل» را بگیرید.",
-        "Your data is stored only on this phone. To move to a new phone or recover after reinstalling, create a Full backup.",
-        "تُحفظ بياناتك على هذا الهاتف فقط. لنقلها إلى هاتف جديد أو استعادتها بعد إعادة تثبيت التطبيق، أنشئ نسخة كاملة."
+        "اطلاعات شما فقط روی همین گوشی ذخیره می‌شود. با «پشتیبان کامل» می‌توانید آن را به گوشی جدید ببرید یا بین اندروید و نسخه ویندوز جابه‌جا کنید.",
+        "Your data is stored only on this phone. With a Full backup you can move it to a new phone or transfer it between Android and the Windows version.",
+        "تُحفظ بياناتك على هذا الهاتف فقط. مع «نسخة كاملة» يمكنك نقلها إلى هاتف جديد أو نقلها بين أندرويد ونسخة ويندوز."
     )
     val periodTitle = tr("بازه زمانی", "Period", "الفترة")
     val createTitle = tr("ساخت پشتیبان", "Create backup", "إنشاء نسخة احتياطية")
@@ -938,9 +938,9 @@ fun BackupSection(modifier: Modifier = Modifier) {
     )
     val restoreTitle = tr("بازیابی", "Restore", "الاستعادة")
     val restoreHint = tr(
-        "فایل پشتیبان (.hesabyar یا .json) را انتخاب کنید. اطلاعات فایل به اطلاعات فعلی اضافه می‌شود و رکوردهای با شناسه یکسان به‌روز می‌شوند.",
-        "Choose a backup file (.hesabyar or .json). Its data is added to current data; records with the same ID are updated.",
-        "اختر ملف النسخة (.hesabyar أو .json). تُضاف بياناته إلى البيانات الحالية، وتُحدَّث السجلات ذات المعرف نفسه."
+        "فایل پشتیبان (ساخته‌شده در اندروید یا ویندوز) را انتخاب کنید. اطلاعات فایل به اطلاعات فعلی اضافه می‌شود و رکوردهای با شناسه یکسان به‌روز می‌شوند.",
+        "Choose a backup file (made on Android or Windows). Its data is added to current data; records with the same ID are updated.",
+        "اختر ملف النسخة (من أندرويد أو ويندوز). تُضاف بياناته إلى البيانات الحالية، وتُحدَّث السجلات ذات المعرف نفسه."
     )
     val btnRestore = tr("بازیابی از فایل", "Restore from file", "استعادة من ملف")
     val dialogTitle = tr("بازیابی بکاپ", "Restore backup", "استعادة النسخة")
@@ -1000,7 +1000,7 @@ fun BackupSection(modifier: Modifier = Modifier) {
                     if (!customRangeOk()) {
                         status = msgBadDates
                     } else {
-                        fullSaver.launch(backupFileName(period, "hesabyar"))
+                        fullSaver.launch(backupFileName(period, "esmairo"))
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

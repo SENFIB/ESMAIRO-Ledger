@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hesabyar</string>
+    <string name="app_name">ESMAIRO Ledger</string>
+    <string name="tab_tools">Tools</string>
 
     <string name="tab_ledger">Ledger</string>
     <string name="tab_store">Store</string>
