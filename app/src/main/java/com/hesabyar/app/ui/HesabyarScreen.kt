@@ -56,9 +56,8 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
     val tabsTop = ThemeStore.settings.tabsTop
 
     // ۳ تب به ترتیب: ۰ حسابداری، ۱ ابزار (آب‌وهوا، مرورگر، دانلود، یادداشت‌ها)، ۲ تنظیمات
-    val restricted = License.restricted
     var gateHidden by rememberSaveable { mutableStateOf(false) }
-    val pagerState = rememberPagerState(pageCount = { if (License.restricted) 2 else 3 })
+    val pagerState = rememberPagerState(pageCount = { 3 })
     val scope = rememberCoroutineScope()
     var showManualCity by rememberSaveable { mutableStateOf(false) }
 
@@ -75,7 +74,6 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
 
     LaunchedEffect(License.restricted) {
         if (!License.restricted) gateHidden = false
-        else if (pagerState.currentPage > 1) pagerState.animateScrollToPage(1)
     }
 
     // زدن آیتم قفل‌شده (حسابداری/ابزار) → دیالوگ لایسنس دوباره باز شود
@@ -87,7 +85,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
     StartupLocationRequest(onNeedManual = { showManualCity = true })
 
     val onTab: (Int) -> Unit = { page ->
-        if (page == 1 && pagerState.currentPage == 1 && !License.restricted) toolsResetSignal.value++
+        if (page == 1 && pagerState.currentPage == 1) toolsResetSignal.value++
         scope.launch { pagerState.animateScrollToPage(page) }
     }
 
@@ -95,7 +93,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
         ClockHeader(regionType = regionType, deviceClock = deviceClock)
         if (tabsTop) {
             ThemePartScope(ThemePart.TABS) {
-                AppTabBar(selected = pagerState.currentPage, onSelect = onTab, restricted = License.restricted)
+                AppTabBar(selected = pagerState.currentPage, onSelect = onTab)
             }
         }
         Box(
@@ -110,7 +108,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
                 ) { page ->
                     when (page) {
                         0 -> AccountingScreen(vm, regionType, licenseRestricted = License.restricted)
-                        1 -> if (License.restricted) SettingsScreen(vm, regionType) else ToolsScreen(vm, regionType)
+                        1 -> ToolsScreen(vm, regionType, licenseRestricted = License.restricted)
                         else -> SettingsScreen(vm, regionType)
                     }
                 }
@@ -118,7 +116,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
         }
         if (!tabsTop) {
             ThemePartScope(ThemePart.TABS) {
-                AppTabBar(selected = pagerState.currentPage, onSelect = onTab, restricted = License.restricted)
+                AppTabBar(selected = pagerState.currentPage, onSelect = onTab)
             }
         }
     }
@@ -129,7 +127,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
             onBuy = {
                 gateHidden = true
                 openPremiumSignal.value++
-                scope.launch { pagerState.animateScrollToPage(if (License.restricted) 1 else 2) }
+                scope.launch { pagerState.animateScrollToPage(2) }
             }
         )
     }
@@ -146,12 +144,12 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
 private class BarTab(val label: String, val icon: ImageVector?, val glyph: String?)
 
 @Composable
-fun AppTabBar(selected: Int, onSelect: (Int) -> Unit, restricted: Boolean = false) {
+fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
     val base = partColor(ThemePart.TABS, MaterialTheme.colorScheme.surface)
     val on = onColorFor(base)
     val tabs = buildList {
         add(BarTab(stringResource(R.string.tab_ledger), Icons.Filled.Create, null))
-        if (!restricted) add(BarTab(stringResource(R.string.tab_tools), Icons.Filled.Build, null))
+        add(BarTab(stringResource(R.string.tab_tools), Icons.Filled.Build, null))
         add(BarTab(stringResource(R.string.tab_settings), Icons.Filled.Settings, null))
     }
     Row(
