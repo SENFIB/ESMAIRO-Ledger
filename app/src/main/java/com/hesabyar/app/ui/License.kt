@@ -13,22 +13,22 @@ internal val licenseGateSignal = androidx.compose.runtime.mutableStateOf(0)
 
 /**
  * وضعیت اشتراک (لایسنس) کاربر.
- * - تا اولین پاسخ سرور: همه‌چیز باز است (آفلاین کار نمی‌کند).
- * - بعد از پاسخ سرور: اگر اشتراک منقضی باشد → حالت محدود.
+ * - قانون کلی: فقط لایسنس واقعی (paid و active) باز می‌کند.
+ * - نصب تازه و نامشخص: از همان لحظه اول قفل است تا سرور لایسنس را تأیید کند.
  */
 object License {
     /** آیا اولین پاسخ سرور دریافت شده؟ */
     var known by mutableStateOf(false)
     /** آیا اشتراک فعال است؟ */
-    var active by mutableStateOf(true)
+    var active by mutableStateOf(false)
     /** لایسنس پرداخت/اعطا‌شده — فقط paid=1 یعنی مجوز واقعی */
-    var paid by mutableStateOf(true)
+    var paid by mutableStateOf(false)
     var checking by mutableStateOf(false)
     /** تاریخ انقضا (میلی‌ثانیه epoch) */
     var exp by mutableStateOf(0L)
 
     /** حالت محدود: پاسخ آمده و اشتراک فعال نیست */
-    val restricted: Boolean get() = known && !(active && paid)
+    val restricted: Boolean get() = !(active && paid)
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("hesabyar_prefs", Context.MODE_PRIVATE)
 
@@ -36,7 +36,7 @@ object License {
     fun load(ctx: Context) {
         val p = prefs(ctx)
         known = p.getBoolean("led_lic_known", false)
-        active = p.getBoolean("led_lic_active", true)
+        active = p.getBoolean("led_lic_active", false)
         paid = p.getBoolean("led_lic_paid", false)
         exp = p.getLong("led_lic_exp", 0L)
     }
