@@ -73,7 +73,7 @@ jobs:
           cat > main.js <<'EOF'
           const {app,BrowserWindow,shell,Menu}=require('electron');
           const path=require('path');
-          const URL='https://senparty.efmfib-1373.workers.dev/admin';
+          const URL='https://esmairo-admin-ledger.pocof5-2302.workers.dev/admin';
           const TITLE='ESMAIRO Admin Ledger';
           let win=null;
           function offline(){
@@ -182,9 +182,9 @@ jobs:
             "appName": "ESMAIRO Admin Ledger",
             "webDir": "www",
             "server": {
-              "url": "https://senparty.efmfib-1373.workers.dev/admin",
+              "url": "https://esmairo-admin-ledger.pocof5-2302.workers.dev/admin",
               "cleartext": false,
-              "allowNavigation": ["senparty.efmfib-1373.workers.dev"]
+              "allowNavigation": ["esmairo-admin-ledger.pocof5-2302.workers.dev"]
             }
           }
           EOF
