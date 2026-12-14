@@ -168,6 +168,24 @@ const T = {
     delConfirm:"این مورد حذف شود؟",
     amountErr:"مبلغ معتبر وارد کنید", titleErr:"عنوان را وارد کنید", dateErr:"زمان را وارد کنید",
     foot:"نسخه ویندوز — داده‌ها فقط روی همین کامپیوتر (مرورگر) ذخیره می‌شود.",
+    tabSettings:"تنظیمات",
+    statusT:"وضعیت اشتراک", checking:"در حال بررسی...",
+    plansT:"پلن‌های اشتراک", buy:"خرید",
+    expired:"اشتراک منقضی شده — یک پلن بخرید.",
+    activeUntil:"اشتراک فعال ✓ — تا: ", trialLbl:"دوره آزمایشی",
+    mailT:"درخواست خرید اشتراک",
+    mailHint:"پلن انتخاب شد. فقط ایمیل خود را وارد کنید؛ موضوع و متن ایمیل از پیش تعیین شده است.",
+    emailLbl:"ایمیل شما", sendReq:"ارسال درخواست",
+    payT:"پرداخت تتر (USDT — شبکه TRC20)", amountLbl:"مبلغ", copyAddr:"کپی آدرس",
+    waitMsg:"در انتظار پرداخت... هر ۱۰ ثانیه بررسی می‌شود؛ پس از تأیید، اشتراک خودکار فعال می‌شود.",
+    paidMsg:"پرداخت تأیید شد — اشتراک فعال شد ✓", orderFail:"ساخت سفارش ناموفق بود؛ دوباره تلاش کنید.",
+    fbT:"ارسال بازخورد", fbHint:"ایرادات، مشکلات یا پیشنهادهای خود را بنویسید؛ ایمیل و متن شما برای پشتیبانی ارسال می‌شود.",
+    fbMsgLbl:"متن پیام", fbSend:"ارسال", fbSent:"بازخورد ارسال شد ✓",
+    fbRate:"تعداد درخواست‌ها زیاد بود؛ کمی بعد دوباره تلاش کنید.", fbWriteErr:"متن پیام را بنویسید.",
+    offline:"اتصال برقرار نشد", badEmail:"ایمیل معتبر نیست",
+    sendFail:"ارسال ناموفق بود؛ بعداً تلاش کنید",
+    rateSub:"هر ۲۴ ساعت فقط یک درخواست خرید می‌توانید بفرستید",
+    tomanLbl:"تومان", sentSub:"ارسال شد ✓ — پس از بررسی، اشتراک فعال می‌شود",
     langName:"English",
     catLabels:{}
   },
@@ -201,6 +219,24 @@ const T = {
     delConfirm:"Delete this item?",
     amountErr:"Enter a valid amount", titleErr:"Enter a description", dateErr:"Enter a time",
     foot:"Windows version — data is stored only on this computer (browser).",
+    tabSettings:"Settings",
+    statusT:"Subscription status", checking:"Checking...",
+    plansT:"Subscription plans", buy:"Buy",
+    expired:"Subscription expired — choose a plan.",
+    activeUntil:"Subscription active ✓ — until: ", trialLbl:"Trial period",
+    mailT:"Subscription request",
+    mailHint:"Plan selected. Just enter your email; subject and body are predefined.",
+    emailLbl:"Your email", sendReq:"Send request",
+    payT:"USDT payment (TRC20 network)", amountLbl:"Amount", copyAddr:"Copy address",
+    waitMsg:"Waiting for payment... checked every 10 seconds; subscription activates automatically.",
+    paidMsg:"Payment confirmed — subscription active ✓", orderFail:"Could not create order — retry.",
+    fbT:"Send feedback", fbHint:"Write your bugs, issues or suggestions; your email and message are sent to support.",
+    fbMsgLbl:"Message", fbSend:"Send", fbSent:"Feedback sent ✓",
+    fbRate:"Too many requests — try again later.", fbWriteErr:"Write a message.",
+    offline:"No connection", badEmail:"Invalid email address",
+    sendFail:"Send failed — try again later",
+    rateSub:"Only one purchase request per 24 hours",
+    tomanLbl:"Toman", sentSub:"Sent ✓ — subscription activates after review",
     langName:"فارسی",
     catLabels:{}
   }
@@ -269,7 +305,7 @@ function msg(el, text, ok){
 /* ================= tabs / render ================= */
 function renderHeader(){
   const tabs = document.getElementById("tabs");
-  const items = [["ledger",t("tabLedger")],["notes",t("tabNotes")],["weather",t("tabWeather")],["backup",t("tabBackup")]];
+  const items = [["ledger",t("tabLedger")],["notes",t("tabNotes")],["weather",t("tabWeather")],["settings",t("tabSettings")],["backup",t("tabBackup")]];
   tabs.innerHTML = items.map(([k,l]) =>
     `<button data-tab="${k}" class="${state.tab===k?"active":""}">${esc(l)}</button>`).join("");
   tabs.querySelectorAll("button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; save(); render(); });
@@ -282,9 +318,11 @@ function renderHeader(){
 function render(){
   renderHeader();
   const app = document.getElementById("app");
+  if (ledPoll){ clearInterval(ledPoll); ledPoll = null; }
   if (state.tab === "ledger") renderLedger(app);
   else if (state.tab === "notes") renderNotes(app);
   else if (state.tab === "weather") renderWeather(app);
+  else if (state.tab === "settings") renderSettings(app);
   else renderBackup(app);
 }
 
@@ -839,6 +877,201 @@ function renderBackup(root){
     state.tx = []; state.notes = []; state.imported = null; state.weather = null;
     save(); render();
   };
+}
+
+
+/* ================= server: premium + feedback ================= */
+const SERVER = "https://__NEW_WORKER_URL__";
+let ledPoll = null;
+
+function ledHex(buf){ return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2,"0")).join(""); }
+function ledDev(){
+  let d = localStorage.getItem("esmairo_led_dev");
+  if (!d){ d = ledHex(crypto.getRandomValues(new Uint8Array(32))); localStorage.setItem("esmairo_led_dev", d); }
+  return d;
+}
+async function ledPost(path, body, token, dev){
+  try{
+    const h = {"Content-Type":"application/json"};
+    if (token) h["Authorization"] = "Bearer " + token;
+    if (dev) h["x-sen-dev"] = dev;
+    const r = await fetch(SERVER + path, {method:"POST", headers:h, body:JSON.stringify(body || {})});
+    return await r.json();
+  }catch(e){ return null; }
+}
+async function ledEnsure(){
+  const tok = localStorage.getItem("esmairo_led_token");
+  if (tok) return tok;
+  const dev = ledDev();
+  const u = "es" + ledHex(crypto.getRandomValues(new Uint8Array(4)));
+  const p = ledHex(crypto.getRandomValues(new Uint8Array(6)));
+  let r = await ledPost("/api/register", {username:u, password:p}, null, dev);
+  if (r && r.err === "taken") r = await ledPost("/api/login", {username:u, password:p}, null, dev);
+  if (!r || r.ok !== 1 || !r.token) return null;
+  localStorage.setItem("esmairo_led_user", u);
+  localStorage.setItem("esmairo_led_token", r.token);
+  return r.token;
+}
+function ledErrText(r, rateKey){
+  if (!r) return t("offline");
+  if (r.err === "rate") return t(rateKey);
+  if (r.err === "bad_email") return t("badEmail");
+  if (r.err === "send") return t("sendFail");
+  return t("sendFail");
+}
+function ledPrice(plan, fa){
+  if (fa){
+    const v = plan.irt != null ? Number(plan.irt) : 0;
+    return (v ? v.toLocaleString("en-US") : "—") + " " + t("tomanLbl");
+  }
+  const u = (plan.usdt % 1 === 0) ? plan.usdt : plan.usdt;
+  return u + " USDT";
+}
+
+async function renderSettings(root){
+  const fa = state.lang === "fa";
+  root.innerHTML = `
+  <div class="card">
+    <h2>${esc(t("statusT"))}</h2>
+    <div class="msg" id="pStatus">${esc(t("checking"))}</div>
+  </div>
+  <div class="card">
+    <h2>${esc(t("plansT"))}</h2>
+    <div id="pList"><p class="hint">${esc(t("checking"))}</p></div>
+    <div id="pMail" style="display:none;margin-top:10px">
+      <p class="hint">${esc(t("mailHint"))}</p>
+      <input id="pMailIn" type="email" placeholder="${esc(t("emailLbl"))}">
+      <button class="btn" id="pMailSend">${esc(t("sendReq"))}</button>
+      <div class="msg" id="pMailMsg"></div>
+    </div>
+    <div id="pUsdt" style="display:none;margin-top:10px">
+      <h3 style="margin:4px 0">${esc(t("payT"))}</h3>
+      <div class="msg" id="pUsdtMsg">${esc(t("waitMsg"))}</div>
+      <p class="hint" id="pUsdtInfo" style="word-break:break-all"></p>
+      <button class="btn secondary" id="pCopy">${esc(t("copyAddr"))}</button>
+    </div>
+    <div class="msg" id="pBuyMsg"></div>
+  </div>
+  <div class="card">
+    <h2>${esc(t("fbT"))}</h2>
+    <p class="hint">${esc(t("fbHint"))}</p>
+    <input id="fbEmail" type="email" placeholder="${esc(t("emailLbl"))}">
+    <textarea id="fbText" rows="4" placeholder="${esc(t("fbMsgLbl"))}" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px"></textarea>
+    <button class="btn" id="fbSend">${esc(t("fbSend"))}</button>
+    <div class="msg" id="fbMsg"></div>
+  </div>`;
+
+  const st = root.querySelector("#pStatus");
+  const list = root.querySelector("#pList");
+  const buyMsg = root.querySelector("#pBuyMsg");
+  const token = await ledEnsure();
+  if (!token){ msg(st, t("offline"), false); list.innerHTML = ""; return; }
+
+  // ---- پلن‌ها ----
+  const pl = await ledPost("/api/plans", {}, token);
+  if (!pl){ msg(st, t("offline"), false); list.innerHTML = ""; return; }
+  const plans = (pl.plans || []).map(x => ({
+    m: x.m, usdt: x.usdt, days: x.days,
+    irt: pl.irt ? pl.irt[String(x.m)] : null
+  }));
+  list.innerHTML = plans.map((p,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="flex:1">
+        <div style="font-weight:700">${esc(fa ? p.m + " ماهه" : p.m + " months")}</div>
+        <div style="color:var(--primary);font-weight:800">${esc(ledPrice(p, fa))}</div>
+      </div>
+      <button class="btn" data-buy="${i}">${esc(t("buy"))}</button>
+    </div>`).join("");
+  list.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
+    const plan = plans[Number(b.dataset.buy)];
+    if (fa){
+      root.querySelector("#pUsdt").style.display = "none";
+      const box = root.querySelector("#pMail");
+      box.style.display = "";
+      box.dataset.months = plan.m;
+      root.querySelector("#pMailMsg").textContent = "";
+    }else{
+      root.querySelector("#pMail").style.display = "none";
+      startUsdt(root, token, plan);
+    }
+  });
+
+  // ---- خرید با ایمیل (فقط فارسی) ----
+  root.querySelector("#pMailSend").onclick = async () => {
+    const box = root.querySelector("#pMail");
+    const mEl = root.querySelector("#pMailMsg");
+    const email = (root.querySelector("#pMailIn").value || "").trim();
+    const months = Number(box.dataset.months || 0);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(mEl, t("badEmail"), false); return; }
+    msg(mEl, "...", true);
+    const r = await ledPost("/api/subscribe-mail", {
+      email: email, user: localStorage.getItem("esmairo_led_user") || "", months: months
+    }, token);
+    if (r && r.ok === 1) msg(mEl, t("sentSub"), true);
+    else msg(mEl, ledErrText(r, "rateSub"), false);
+  };
+
+  // ---- وضعیت ----
+  const me = await ledPost("/api/me", {}, token);
+  if (!me){ msg(st, t("offline"), false); }
+  else if (me.ok !== 1){
+    localStorage.removeItem("esmairo_led_token");
+    localStorage.removeItem("esmairo_led_user");
+    msg(st, t("offline"), false);
+  }else{
+    const u = me.user || {};
+    if (u.active){
+      const d = u.exp ? new Date(u.exp) : null;
+      const ds = d ? d.getFullYear() + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + String(d.getDate()).padStart(2,"0") : "";
+      msg(st, t("activeUntil") + ds + (u.trial ? " · " + t("trialLbl") : ""), true);
+    }else{
+      msg(st, t("expired"), false);
+    }
+  }
+
+  // ---- بازخورد ----
+  root.querySelector("#fbSend").onclick = async () => {
+    const mEl = root.querySelector("#fbMsg");
+    const email = (root.querySelector("#fbEmail").value || "").trim();
+    const txt = (root.querySelector("#fbText").value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(mEl, t("badEmail"), false); return; }
+    if (txt.length < 3){ msg(mEl, t("fbWriteErr"), false); return; }
+    msg(mEl, "...", true);
+    const r = await ledPost("/api/feedback", {email: email, msg: txt});
+    if (r && r.ok === 1){ msg(mEl, t("fbSent"), true); root.querySelector("#fbText").value = ""; }
+    else msg(mEl, ledErrText(r, "fbRate"), false);
+  };
+}
+
+async function startUsdt(root, token, plan){
+  const box = root.querySelector("#pUsdt");
+  const mEl = root.querySelector("#pUsdtMsg");
+  const info = root.querySelector("#pUsdtInfo");
+  box.style.display = "";
+  msg(mEl, t("waitMsg"), true);
+  info.textContent = "";
+  const r = await ledPost("/api/order", {months: plan.m, days: plan.days, base: plan.usdt}, token);
+  if (!r || r.ok !== 1){ msg(mEl, t("orderFail"), false); return; }
+  const id = r.order && r.order.id, amount = r.order && r.order.amount, addr = r.addr || "";
+  info.textContent = t("amountLbl") + ": " + amount + " USDT — " + addr;
+  root.querySelector("#pCopy").onclick = () => {
+    try{ navigator.clipboard.writeText(addr); }catch(e){}
+  };
+  if (ledPoll) clearInterval(ledPoll);
+  ledPoll = setInterval(async () => {
+    const c = await ledPost("/api/order-check", {id: id}, token);
+    if (c && c.paid === 1){
+      clearInterval(ledPoll); ledPoll = null;
+      msg(mEl, t("paidMsg"), true);
+      const me = await ledPost("/api/me", {}, token);
+      const st = root.querySelector("#pStatus");
+      if (st && me && me.ok === 1 && me.user && me.user.active){
+        const d = me.user.exp ? new Date(me.user.exp) : null;
+        const ds = d ? d.getFullYear() + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + String(d.getDate()).padStart(2,"0") : "";
+        msg(st, t("activeUntil") + ds, true);
+      }
+    }
+  }, 10000);
 }
 
 /* ================= boot ================= */
