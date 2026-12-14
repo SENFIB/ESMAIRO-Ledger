@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -122,11 +123,102 @@ fun SettingsScreen(vm: MainViewModel, regionType: CalendarType) {
                 page == "fiscal" -> FiscalPage(vm)
                 page == "weather" -> WeatherPage()
                 page == "backup" -> BackupSection()
+                page == "license" -> LicensePage()
                 page == "premium" -> PremiumPage()
                 page == "feedback" -> FeedbackPage()
             }
             Spacer(modifier = Modifier.height(16.dp))
             PowerFooter()
+        }
+    }
+}
+
+// ---------- بخش لایسنس: وضعیت + فعال‌سازی کد خریداری‌شده ----------
+@Composable
+private fun LicensePage() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+
+    val active = !License.restricted
+    val expText = if (License.exp > 0)
+        formatWith(License.exp, "yyyy/MM/dd", deviceLocale(), deviceTimeZone())
+    else ""
+
+    SectionCard(tr("وضعیت لایسنس", "License status", "حالة الترخيص")) {
+        Text(
+            text = if (active) tr("لایسنس فعال است ✓", "License active ✓", "الترخيص مفعّل ✓")
+            else tr("لایسنس فعال نیست", "License not active", "الترخيص غير مفعّل"),
+            fontWeight = FontWeight.Bold,
+            color = if (active) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.error
+        )
+        if (expText.isNotBlank()) Text(
+            text = tr("تاریخ انقضا: ", "Expires: ", "تنتهي في: ") + expText,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (!active) Text(
+            text = tr(
+                "برای فعال‌سازی بخش‌های ویژه، کد زیر را وارد کنید.",
+                "Enter your code below to unlock.",
+                "أدخل الرمز أدناه لفتح الأقسام."
+            ),
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+
+    SectionCard(tr("فعال‌سازی با کد", "Activate with code", "التفعيل بالرمز")) {
+        OutlinedTextField(
+            value = code,
+            onValueChange = {
+                code = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }
+                msg = ""
+            },
+            label = { Text(tr("کد لایسنس", "License code", "رمز الترخيص")) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Button(
+            onClick = {
+                if (busy || code.isBlank()) return@Button
+                busy = true
+                msg = ""
+                scope.launch {
+                    val r = License.redeem(ctx, code)
+                    busy = false
+                    if (r == "ok") {
+                        msg = "ok"
+                        License.refresh(ctx)
+                    } else msg = r
+                }
+            },
+            enabled = !busy && code.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (busy) tr("در حال بررسی...", "Checking...", "...جاري الفحص")
+                else tr("فعال‌سازی", "Activate", "تفعيل")
+            )
+        }
+        if (msg.isNotBlank()) Text(
+            text = when (msg) {
+                "ok" -> tr("لایسنس فعال شد ✓", "License activated ✓", "تم تفعيل الرمز ✓")
+                "bad_code" -> tr("کد نامعتبر است", "Invalid code", "الرمز غير صالح")
+                "used_code" -> tr("این کد قبلاً استفاده شده", "This code was already used", "تم استخدام هذا الرمز سابقاً")
+                else -> tr("اتصال برقرار نشد", "No connection", "لا يوجد اتصال")
+            },
+            color = if (msg == "ok") MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall
+        )
+        OutlinedButton(
+            onClick = { openPremiumSignal.value++ },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(tr("خرید اشتراک", "Buy subscription", "شراء الاشتراك"))
         }
     }
 }
@@ -173,6 +265,7 @@ private fun pageTitle(page: String): String {
         "fiscal" -> tr("تقویم سال مالی", "Fiscal calendar", "تقويم السنة المالية")
         "weather" -> tr("آب‌وهوا و موقعیت", "Weather and location", "الطقس والموقع")
         "backup" -> tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة")
+        "license" -> tr("لایسنس", "License", "الترخيص")
         "premium" -> tr("اشتراک پرمیوم", "Premium subscription", "الاشتراك المميز")
         "feedback" -> tr("ارسال بازخورد", "Send feedback", "إرسال ملاحظات")
         else -> ""
@@ -268,6 +361,12 @@ private fun SettingsHome(vm: MainViewModel, onOpen: (String) -> Unit) {
         title = tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة"),
         subtitle = tr("خروجی و بازیابی فایل", "Export and restore a file", "تصدير واستعادة ملف")
     ) { onOpen("backup") }
+    NavCard(
+        title = tr("لایسنس", "License", "الترخيص"),
+        subtitle = if (License.restricted)
+            tr("غیرفعال — برای فعال‌سازی بزنید", "Inactive — tap to activate", "غير فعال — اضغط للتفعيل")
+        else tr("فعال ✓", "Active ✓", "مفعّل ✓")
+    ) { onOpen("license") }
     NavCard(
         title = tr("اشتراک پرمیوم", "Premium subscription", "الاشتراك المميز"),
         subtitle = tr("خرید و وضعیت اشتراک", "Plans and status", "الخطط والحالة")

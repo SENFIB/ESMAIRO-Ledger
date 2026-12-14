@@ -227,13 +227,7 @@ export class AuthDO{
       await st.put(key(n),u);
       return u;
     };
-    const trial=async(u)=>{if(!SUBS_ON||b.free)return false;
-      const dev=String(b.dev||'');
-      if(!DEV_RE.test(dev)||u.tr||u.paid||u.exp>0||(await st.get('d:'+dev)))return false;
-      u.exp=now+TRIAL_DAYS*864e5;u.tr=1;
-      await st.put('d:'+dev,{u:u.name,at:now});
-      return true;
-    };
+    const trial=async(u)=>false; // بدون دوره آزمایشی رایگان — همیشه لایسنس لازم است
     const payOrder=async(u,o,tx)=>{
       u.exp=Math.max(u.exp,now)+o.days*864e5;u.paid=1;
       o.st='paid';o.tx=tx;o.paidAt=now;

@@ -4,24 +4,32 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -124,13 +132,13 @@ fun parseDayIn(text: String, type: CalendarType): Long? {
 
 @Composable
 fun AccountingScreen(vm: MainViewModel, regionType: CalendarType, licenseRestricted: Boolean = false) {
-    var tab by rememberSaveable { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableStateOf(-1) } // -1 = صفحه اصلی (باکس‌ها)
     var showImageSearch by rememberSaveable { mutableStateOf(false) }
 
     // بدون لایسنس: فقط تراکنش‌ها، گزارش‌ها و حقوق و دستمزد باز است
     val lockedIdx = setOf(2, 3, 4) // چک و سفته، پیامک‌ها، کالاها
     LaunchedEffect(licenseRestricted) {
-        if (licenseRestricted && tab in lockedIdx) tab = 0
+        if (licenseRestricted && tab in lockedIdx) tab = -1
     }
 
     val titles = listOf(
@@ -141,45 +149,174 @@ fun AccountingScreen(vm: MainViewModel, regionType: CalendarType, licenseRestric
         tr("کالاها", "Inventory", "المخزون"),
         tr("حقوق و دستمزد", "Salary & wages", "الرواتب والأجور")
     )
+    val glyphs = listOf("💳", "📊", "📝", "💬", "📦", "👥")
+    val subs = listOf(
+        tr("ثبت دریافت و پرداخت", "Income and expense", "قيد المقبوضات والمدفوعات"),
+        tr("گزارش‌های مالی", "Financial reports", "التقارير المالية"),
+        tr("مدیریت چک و سفته", "Cheque management", "إدارة الشيكات"),
+        tr("خوانش پیامک بانکی", "Bank SMS parsing", "قراءة رسائل البنك"),
+        tr("کالا و انبار", "Goods and stock", "المخزون"),
+        tr("حقوق کارکنان", "Employee payroll", "رواتب الموظفين")
+    )
     val searchByPhotoText = tr("جست‌وجو با عکس", "Search by photo", "بحث بالصورة")
-    val shownTitles = if (licenseRestricted) {
-        titles.mapIndexed { i, t -> if (i in lockedIdx) t + " 🔒" else t }
-    } else titles
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            EqualChipRow(
-                options = shownTitles.mapIndexed { i, t -> i to t },
-                selected = tab,
-                onSelect = { if (!licenseRestricted || it !in lockedIdx) tab = it },
-                columns = 3,
-                enabled = { !licenseRestricted || it !in lockedIdx }
-            )
-        }
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when (tab) {
-                0 -> LedgerScreen(vm, regionType)
-                1 -> ReportsTab(vm, regionType)
-                2 -> ChecksTab(regionType)
-                3 -> SmsTab(vm, regionType)
-                4 -> InventoryScreen(vm, regionType)
-                else -> SalaryScreen(vm, regionType)
-            }
-            if (tab == 4) {
-                ExtendedFloatingActionButton(
-                    onClick = { showImageSearch = true },
-                    icon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    text = { Text(searchByPhotoText) },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(16.dp)
+    BackHandler(enabled = tab >= 0) { tab = -1 }
+
+    if (tab < 0) {
+        AccountingHome(
+            titles = titles,
+            glyphs = glyphs,
+            subs = subs,
+            restricted = licenseRestricted,
+            locked = lockedIdx,
+            onPick = { tab = it }
+        )
+    } else {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { tab = -1 }) {
+                    Icon(
+                        if (isRtlLang(currentLang())) Icons.Filled.ArrowForward
+                        else Icons.Filled.ArrowBack,
+                        contentDescription = null
+                    )
+                }
+                Text(
+                    text = titles[tab],
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                when (tab) {
+                    0 -> LedgerScreen(vm, regionType)
+                    1 -> ReportsTab(vm, regionType)
+                    2 -> ChecksTab(regionType)
+                    3 -> SmsTab(vm, regionType)
+                    4 -> InventoryScreen(vm, regionType)
+                    else -> SalaryScreen(vm, regionType)
+                }
+                if (tab == 4) {
+                    ExtendedFloatingActionButton(
+                        onClick = { showImageSearch = true },
+                        icon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        text = { Text(searchByPhotoText) },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(16.dp)
+                    )
+                }
             }
         }
     }
 
     if (showImageSearch) {
         ImageSearchDialog(onDismiss = { showImageSearch = false })
+    }
+}
+
+// ================= صفحه اصلی حسابداری: باکس‌های بخش‌ها =================
+
+@Composable
+private fun AccountingHome(
+    titles: List<String>,
+    glyphs: List<String>,
+    subs: List<String>,
+    restricted: Boolean,
+    locked: Set<Int>,
+    onPick: (Int) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = tr("حسابداری", "Accounting", "المحاسبة"),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = tr(
+                "برای باز کردن هر بخش، روی باکس آن بزنید.",
+                "Tap a box to open a section.",
+                "اضغط على الصندوق لفتح القسم."
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        titles.indices.chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                rowItems.forEach { i ->
+                    val isLocked = restricted && i in locked
+                    AcctCard(
+                        glyph = glyphs[i],
+                        title = if (isLocked) titles[i] + " 🔒" else titles[i],
+                        subtitle = subs[i],
+                        dimmed = isLocked,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            if (isLocked) licenseGateSignal.value++ else onPick(i)
+                        }
+                    )
+                }
+                repeat(2 - rowItems.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AcctCard(
+    glyph: String,
+    title: String,
+    subtitle: String,
+    dimmed: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.clickable { onClick() },
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 18.dp, horizontal = 10.dp)
+                .alpha(if (dimmed) 0.45f else 1f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = glyph,
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 2
+            )
+        }
     }
 }
 

@@ -78,6 +78,11 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
         else if (pagerState.currentPage > 1) pagerState.animateScrollToPage(1)
     }
 
+    // زدن آیتم قفل‌شده (حسابداری/ابزار) → دیالوگ لایسنس دوباره باز شود
+    LaunchedEffect(licenseGateSignal.value) {
+        if (licenseGateSignal.value > 0 && License.restricted) gateHidden = false
+    }
+
     // درخواست GPS هنگام ورود؛ در صورت نبودن موقعیت، ورود دستی شهر
     StartupLocationRequest(onNeedManual = { showManualCity = true })
 

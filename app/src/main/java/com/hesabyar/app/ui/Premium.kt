@@ -238,66 +238,6 @@ fun PremiumPage() {
             )
         }
 
-        // ---- فعال‌سازی با کد لایسنس ----
-        PCard(tr("کد لایسنس", "License code", "رمز الترخيص")) {
-            Text(
-                tr(
-                    "اگر کد لایسنس دارید، اینجا وارد کنید.",
-                    "Enter your license code here.",
-                    "أدخل رمز الترخيص هنا."
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            var licCode by remember { mutableStateOf("") }
-            var licMsg by remember { mutableStateOf("") }
-            var licBusy by remember { mutableStateOf(false) }
-            OutlinedTextField(
-                value = licCode,
-                onValueChange = {
-                    licCode = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }
-                    licMsg = ""
-                },
-                label = { Text(tr("کد لایسنس", "License code", "رمز الترخيص")) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Button(
-                onClick = {
-                    if (licBusy || licCode.isBlank()) return@Button
-                    licBusy = true
-                    licMsg = ""
-                    scope.launch {
-                        val r = License.redeem(ctx, licCode)
-                        licBusy = false
-                        if (r == "ok") {
-                            licMsg = "ok"
-                            val t = Account.token(ctx)
-                            if (t != null) refresh(t)
-                        } else licMsg = r
-                    }
-                },
-                enabled = !licBusy && licCode.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    if (licBusy) tr("در حال بررسی...", "Checking...", "...جاري الفحص")
-                    else tr("فعال‌سازی", "Activate", "تفعيل")
-                )
-            }
-            if (licMsg.isNotBlank()) Text(
-                when (licMsg) {
-                    "ok" -> tr("لایسنس فعال شد ✓", "License activated ✓", "تم تفعيل الرمز ✓")
-                    "bad_code" -> tr("کد نامعتبر است", "Invalid code", "الرمز غير صالح")
-                    "used_code" -> tr("این کد قبلاً استفاده شده", "This code was already used", "تم استخدام هذا الرمز سابقاً")
-                    else -> tr("اتصال برقرار نشد", "No connection", "لا يوجد اتصال")
-                },
-                color = if (licMsg == "ok") MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
         // ---- پلن‌ها ----
         if (plans.isNotEmpty()) {
             PCard(tr("پلن‌های اشتراک", "Subscription plans", "خطط الاشتراك")) {
