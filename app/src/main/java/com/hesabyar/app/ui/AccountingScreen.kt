@@ -36,6 +36,9 @@ import androidx.compose.ui.unit.dp
 import com.hesabyar.app.R
 import com.hesabyar.app.data.TransactionEntity
 
+/** سیگنال: کاربر دوباره روی تب «حسابداری» زده → بازگشت به شبکه بخش‌ها */
+internal val acctResetSignal = androidx.compose.runtime.mutableStateOf(0)
+
 // ================= ردیف چیپ‌های هم‌اندازه =================
 
 @Composable
@@ -134,6 +137,11 @@ fun parseDayIn(text: String, type: CalendarType): Long? {
 fun AccountingScreen(vm: MainViewModel, regionType: CalendarType, licenseRestricted: Boolean = false) {
     var tab by rememberSaveable { mutableStateOf(-1) } // -1 = صفحه اصلی (باکس‌ها)
     var showImageSearch by rememberSaveable { mutableStateOf(false) }
+
+    // زدن دوباره تب «حسابداری» از پایین → برگشت به شبکه بخش‌ها
+    LaunchedEffect(acctResetSignal.value) {
+        if (acctResetSignal.value > 0) tab = -1
+    }
 
     // بدون لایسنس: فقط تراکنش‌ها، گزارش‌ها و حقوق و دستمزد باز است
     val lockedIdx = setOf(2, 3, 4) // چک و سفته، پیامک‌ها، کالاها
