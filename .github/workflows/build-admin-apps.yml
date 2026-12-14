@@ -141,6 +141,26 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # کلید امضا: همان کلید بیلد اصلی تا امضای هر دو برنامه ثابت و یکسان باشد
+      - name: Restore signing key cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hesabyar-signing-key-v2
+
+      - name: Create signing key (only if missing)
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ESMAIRO Ledger,O=SENFIB,C=IR"
+          fi
+
       - name: Icon tools
         run: |
           mkdir tools
