@@ -1,5 +1,5 @@
 {
-  "name": "esmairo-ledger-admin",
+  "name": "esmairo-admin-ledger",
   "main": "src/server.js",
   "compatibility_date": "2025-01-01",
   "assets": {

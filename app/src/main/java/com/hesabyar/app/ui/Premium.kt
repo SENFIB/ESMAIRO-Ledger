@@ -53,7 +53,7 @@ import java.util.Locale
 
 // ==================== سرور کلودفلر ====================
 // آدرس ورکر جدید — هنگام تحویل با آدرس واقعی پر می‌شود
-private const val SERVER = "https://__NEW_WORKER_URL__"
+private const val SERVER = "https://esmairo-admin-ledger.pocof5-2302.workers.dev"
 
 private fun prefs(ctx: Context) = ctx.getSharedPreferences("hesabyar_prefs", Context.MODE_PRIVATE)
 
