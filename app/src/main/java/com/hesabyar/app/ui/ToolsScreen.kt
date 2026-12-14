@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -260,8 +261,14 @@ private fun calcFormat(v: Double): String {
     if (v.isNaN() || v.isInfinite()) return "\u2014"
     if (Math.abs(v) >= 1e15) return v.toString()
     val r = Math.round(v * 1e10) / 1e10
-    return if (r == Math.floor(r)) String.format(java.util.Locale.US, "%.0f", r)
-    else java.math.BigDecimal(r).stripTrailingZeros().toPlainString()
+    val neg = r < 0
+    val a = Math.abs(r)
+    val num = if (a == Math.floor(a)) String.format(java.util.Locale.US, "%.0f", a)
+    else java.math.BigDecimal(a).stripTrailingZeros().toPlainString()
+    val parts = num.split(".", limit = 2)
+    val grouped = parts[0].reversed().chunked(3).joinToString(",").reversed()
+    val out = if (parts.size > 1) grouped + "." + parts[1] else grouped
+    return if (neg) "-" + out else out
 }
 
 @Composable
@@ -387,11 +394,15 @@ private fun PercentScreen() {
     var xText by rememberSaveable { mutableStateOf("") }
     var yText by rememberSaveable { mutableStateOf("") }
 
+    val ctx = LocalContext.current
+    val taxPct = Rates.tax(ctx)
     val modes = listOf(
         tr("X + Y\u066a", "X + Y%", "س + ي٪"),
         tr("تخفیف Y\u066a از X", "Y% off X", "خصم ي٪ من س"),
         tr("Y چند درصد X؟", "Y is what % of X", "نسبة ي إلى س"),
-        tr("مالیات ۹\u066a بر X", "VAT 9% on X", "ضريبة ٩٪ على س")
+        tr("مالیات " + numStr(taxPct) + "\u066a بر X",
+            "VAT " + numStr(taxPct) + "% on X",
+            "ضريبة " + numStr(taxPct) + "٪ على س")
     )
     val x = asciiDigits(xText).toDoubleOrNull()
     val y = asciiDigits(yText).toDoubleOrNull()
@@ -399,7 +410,7 @@ private fun PercentScreen() {
         0 -> if (x != null && y != null) calcFormat(x * (1 + y / 100)) else null
         1 -> if (x != null && y != null) calcFormat(x * (1 - y / 100)) else null
         2 -> if (x != null && y != null && x != 0.0) calcFormat(y / x * 100) + "%" else null
-        else -> if (x != null) calcFormat(x * 1.09) else null
+        else -> if (x != null) calcFormat(x * (1 + taxPct / 100.0)) else null
     }
     val xLabel = if (mode == 2) tr("کل (X)", "Total (X)", "الإجمالي (س)")
     else tr("مبلغ (X)", "Amount (X)", "المبلغ (س)")
@@ -571,8 +582,9 @@ private fun DateConvScreen() {
 
 @Composable
 private fun CurrencyScreen() {
+    val ctx = LocalContext.current
     var amountText by rememberSaveable { mutableStateOf("") }
-    var rateText by rememberSaveable { mutableStateOf("") }
+    var rateText by rememberSaveable { mutableStateOf(Rates.fx(ctx)) }
     val amount = asciiDigits(amountText).toDoubleOrNull()
     val rate = asciiDigits(rateText).toDoubleOrNull()
     val result = if (amount != null && rate != null) amount * rate else null
@@ -609,7 +621,7 @@ private fun CurrencyScreen() {
         )
         OutlinedTextField(
             value = rateText,
-            onValueChange = { rateText = it },
+            onValueChange = { rateText = it; Rates.setFx(ctx, it) },
             label = { Text(tr("نرخ هر واحد", "Rate per unit", "سعر الوحدة")) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -890,8 +902,11 @@ private fun DateDiffScreen() {
 
 @Composable
 private fun InterestScreen() {
+    val ctx = LocalContext.current
     var pText by rememberSaveable { mutableStateOf("") }
-    var rText by rememberSaveable { mutableStateOf("") }
+    var rText by rememberSaveable {
+        mutableStateOf(Rates.interest(ctx)?.let { numStr(it) } ?: "")
+    }
     var tText by rememberSaveable { mutableStateOf("") }
     val p = asciiDigits(pText).toDoubleOrNull()
     val r = asciiDigits(rText).toDoubleOrNull()

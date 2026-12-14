@@ -105,7 +105,7 @@ internal object Account {
         var r = post("/api/register", body, null, dev)
         if (r == null) return null
         if (r.has("err") && r.optString("err") == "taken") r = post("/api/login", body, null, dev)
-        if (r == null || r.optInt("ok") != 1) return null
+        if (r == null) return null
         val tok = r.optString("token")
         if (tok.isBlank()) return null
         save(ctx, u, tok)

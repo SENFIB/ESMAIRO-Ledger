@@ -33,6 +33,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.os.LocaleListCompat
@@ -41,6 +44,23 @@ private const val PAGE_HOME = ""
 
 /** سیگنال: باز کردن صفحه «اشتراک پرمیوم» از بیرون (دیالوگ لایسنس) */
 internal val openPremiumSignal = androidx.compose.runtime.mutableStateOf(0)
+
+/** نمایش عدد بدون اعشار اضافه */
+internal fun numStr(d: Double): String =
+    if (d == d.toLong().toDouble()) d.toLong().toString() else d.toString()
+
+/** نرخ‌ها و درصدهای قابل ویرایش کاربر (مالیات، بهره، ارز) */
+internal object Rates {
+    private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    fun tax(ctx: Context): Double =
+        p(ctx).getString("rate_tax", null)?.let { asciiDigits(it).toDoubleOrNull() } ?: 9.0
+    fun setTax(ctx: Context, v: String) { p(ctx).edit().putString("rate_tax", asciiDigits(v)).apply() }
+    fun interest(ctx: Context): Double? =
+        p(ctx).getString("rate_interest", null)?.let { asciiDigits(it).toDoubleOrNull() }
+    fun setInterest(ctx: Context, v: String) { p(ctx).edit().putString("rate_interest", asciiDigits(v)).apply() }
+    fun fx(ctx: Context): String = p(ctx).getString("rate_fx", "") ?: ""
+    fun setFx(ctx: Context, v: String) { p(ctx).edit().putString("rate_fx", asciiDigits(v)).apply() }
+}
 private const val PREFS_NAME = "hesabyar_prefs"
 private const val FISCAL_AUTO_KEY = "fiscal_auto"
 private val FISCAL_VALUES = listOf(CalendarType.GREGORIAN, CalendarType.PERSIAN, CalendarType.HIJRI)
@@ -124,6 +144,7 @@ fun SettingsScreen(vm: MainViewModel, regionType: CalendarType) {
                 page == "weather" -> WeatherPage()
                 page == "backup" -> BackupSection()
                 page == "license" -> LicensePage()
+                page == "rates" -> RatesPage()
                 page == "premium" -> PremiumPage()
                 page == "feedback" -> FeedbackPage()
             }
@@ -147,28 +168,62 @@ private fun LicensePage() {
         formatWith(License.exp, "yyyy/MM/dd", deviceLocale(), deviceTimeZone())
     else ""
 
-    SectionCard(tr("وضعیت لایسنس", "License status", "حالة الترخيص")) {
+    // کارت وضعیت بزرگ (طرح خاص)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (active) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.errorContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(if (active) "\u2714" else "\ud83d\udd12", fontSize = 44.sp)
+            Text(
+                text = if (active) tr("لایسنس فعال است", "License active", "الترخيص مفعّل")
+                else tr("لایسنس فعال نیست", "License not active", "الترخيص غير مفعّل"),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = if (active) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onErrorContainer
+            )
+            if (expText.isNotBlank()) Text(
+                text = tr("تاریخ انقضا: ", "Expires: ", "تنتهي في: ") + expText,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (active) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                else MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
+            )
+            Text(
+                text = tr("شناخته: ", "Known: ", "معروف: ") + (if (License.known) "\u2714" else "\u2718") +
+                        "  ·  " + tr("پرداخت: ", "Paid: ", "مدفوع: ") + (if (License.paid) "\u2714" else "\u2718") +
+                        "  ·  " + tr("فعال: ", "Active: ", "نشط: ") + (if (License.active) "\u2714" else "\u2718"),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (active) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
+                else MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.65f)
+            )
+        }
+    }
+    OutlinedButton(
+        onClick = { scope.launch { License.refresh(ctx) } },
+        enabled = !License.checking,
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Text(
-            text = if (active) tr("لایسنس فعال است ✓", "License active ✓", "الترخيص مفعّل ✓")
-            else tr("لایسنس فعال نیست", "License not active", "الترخيص غير مفعّل"),
-            fontWeight = FontWeight.Bold,
-            color = if (active) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.error
-        )
-        if (expText.isNotBlank()) Text(
-            text = tr("تاریخ انقضا: ", "Expires: ", "تنتهي في: ") + expText,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (!active) Text(
-            text = tr(
-                "برای فعال‌سازی بخش‌های ویژه، کد زیر را وارد کنید.",
-                "Enter your code below to unlock.",
-                "أدخل الرمز أدناه لفتح الأقسام."
-            ),
-            style = MaterialTheme.typography.bodySmall
+            if (License.checking) tr("در حال بررسی...", "Checking...", "...جاري الفحص")
+            else tr("بررسی مجدد لایسنس", "Recheck license", "إعادة فحص الترخيص")
         )
     }
+    if (!active) Text(
+        text = tr(
+            "برای فعال‌سازی بخش‌های ویژه، کد زیر را وارد کنید.",
+            "Enter your code below to unlock.",
+            "أدخل الرمز أدناه لفتح الأقسام."
+        ),
+        style = MaterialTheme.typography.bodySmall
+    )
 
     SectionCard(tr("فعال‌سازی با کد", "Activate with code", "التفعيل بالرمز")) {
         OutlinedTextField(
@@ -223,6 +278,91 @@ private fun LicensePage() {
     }
 }
 
+// ---------- بخش نرخ‌ها و درصدها (قابل ویرایش کاربر) ----------
+@Composable
+private fun RatesPage() {
+    val ctx = LocalContext.current
+    var taxText by rememberSaveable {
+        mutableStateOf(numStr(Rates.tax(ctx)))
+    }
+    var interestText by rememberSaveable {
+        mutableStateOf(Rates.interest(ctx)?.let { numStr(it) } ?: "")
+    }
+    var fxText by rememberSaveable { mutableStateOf(Rates.fx(ctx)) }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = tr(
+                "این نرخ‌ها و درصدها در ابزارهای برنامه استفاده می‌شوند و هر وقت بخواهید تغییر می‌کنند.",
+                "These rates are used in the app tools and you can change them anytime.",
+                "تُستخدم هذه النِسب في أدوات التطبيق ويمكنك تغييرها في أي وقت."
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        SectionCard(tr("مالیات بر ارزش افزوده (٪)", "VAT percentage (%)", "ضريبة القيمة المضافة (%)")) {
+            OutlinedTextField(
+                value = taxText,
+                onValueChange = { taxText = it; Rates.setTax(ctx, it) },
+                label = { Text(tr("درصد مالیات", "Tax percent", "نسبة الضريبة")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = tr(
+                    "مثلاً ۹ یا ۱۱ — در ابزار «درصد و تخفیف» اعمال می‌شود.",
+                    "e.g. 9 or 11 — applied in the Percent tool.",
+                    "مثال: ٩ أو ١١ — يُطبَّق في أداة النسبة."
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        SectionCard(tr("نرخ بهره سالانه پیش‌فرض (٪)", "Default annual interest (%)", "نسبة الفائدة السنوية (%)")) {
+            OutlinedTextField(
+                value = interestText,
+                onValueChange = { interestText = it; Rates.setInterest(ctx, it) },
+                label = { Text(tr("درصد بهره", "Interest percent", "نسبة الفائدة")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = tr(
+                    "در ابزار «سود و بهره» به‌صورت پیش‌فرض پر می‌شود.",
+                    "Prefills the Interest tool.",
+                    "يملأ مسبقاً أداة الفائدة."
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        SectionCard(tr("نرخ ارز پیش‌فرض", "Default FX rate", "سعر الصرف الافتراضي")) {
+            OutlinedTextField(
+                value = fxText,
+                onValueChange = { fxText = it; Rates.setFx(ctx, it) },
+                label = { Text(tr("نرخ", "Rate", "السعر")) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = tr(
+                    "در ابزار «تبدیل ارز» به‌صورت پیش‌فرض پر می‌شود.",
+                    "Prefills the Currency tool.",
+                    "يملأ مسبقاً أداة العملات."
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
 // ---------- پاورلاین: متن «قدرت گرفته از …» (از پنل ادمین خوانده می‌شود) ----------
 @Composable
 private fun PowerFooter() {
@@ -266,6 +406,7 @@ private fun pageTitle(page: String): String {
         "weather" -> tr("آب‌وهوا و موقعیت", "Weather and location", "الطقس والموقع")
         "backup" -> tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة")
         "license" -> tr("لایسنس", "License", "الترخيص")
+        "rates" -> tr("نرخ‌ها و درصدها", "Rates & percentages", "النِسب والأسعار")
         "premium" -> tr("اشتراک پرمیوم", "Premium subscription", "الاشتراك المميز")
         "feedback" -> tr("ارسال بازخورد", "Send feedback", "إرسال ملاحظات")
         else -> ""
@@ -361,12 +502,49 @@ private fun SettingsHome(vm: MainViewModel, onOpen: (String) -> Unit) {
         title = tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة"),
         subtitle = tr("خروجی و بازیابی فایل", "Export and restore a file", "تصدير واستعادة ملف")
     ) { onOpen("backup") }
+    // کارت ویژه لایسنس (طرح خاص)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onOpen("license") },
+        colors = CardDefaults.cardColors(
+            containerColor = if (License.restricted) MaterialTheme.colorScheme.errorContainer
+            else MaterialTheme.colorScheme.primary
+        )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(if (License.restricted) "\ud83d\udd12" else "\u2714", fontSize = 26.sp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = tr("لایسنس", "License", "الترخيص"),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (License.restricted) MaterialTheme.colorScheme.onErrorContainer
+                    else MaterialTheme.colorScheme.onPrimary
+                )
+                Text(
+                    text = if (License.restricted)
+                        tr("غیرفعال — برای فعال‌سازی بزنید", "Inactive — tap to activate", "غير فعال — اضغط للتفعيل")
+                    else tr("فعال ✓", "Active ✓", "مفعّل ✓"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (License.restricted) MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
+                    else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                )
+            }
+            Icon(chevronIcon(), contentDescription = null,
+                tint = if (License.restricted) MaterialTheme.colorScheme.onErrorContainer
+                else MaterialTheme.colorScheme.onPrimary)
+        }
+    }
+
     NavCard(
-        title = tr("لایسنس", "License", "الترخيص"),
-        subtitle = if (License.restricted)
-            tr("غیرفعال — برای فعال‌سازی بزنید", "Inactive — tap to activate", "غير فعال — اضغط للتفعيل")
-        else tr("فعال ✓", "Active ✓", "مفعّل ✓")
-    ) { onOpen("license") }
+        title = tr("نرخ‌ها و درصدها", "Rates & percentages", "النِسب والأسعار"),
+        subtitle = tr("مالیات، بهره، ارز — قابل تغییر", "VAT, interest, FX — editable", "الضريبة والفائدة والصرف — قابل التعديل")
+    ) { onOpen("rates") }
     NavCard(
         title = tr("اشتراک پرمیوم", "Premium subscription", "الاشتراك المميز"),
         subtitle = tr("خرید و وضعیت اشتراک", "Plans and status", "الخطط والحالة")
