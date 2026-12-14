@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hesabyar.app.R
 import com.hesabyar.app.data.Category
@@ -47,13 +49,16 @@ private fun moneyText(v: Long, lang: String): String = langDigits(formatMoney(v)
 @Composable
 fun HesabyarScreen(vm: MainViewModel = viewModel()) {
     val context = LocalContext.current
+    remember { License.load(context); true }
     val lang = currentLang()
     val regionType = CalendarType.forLanguage(lang)
     val deviceClock by vm.deviceClock.collectAsState()
     val tabsTop = ThemeStore.settings.tabsTop
 
     // ۳ تب به ترتیب: ۰ حسابداری، ۱ ابزار (آب‌وهوا، مرورگر، دانلود، یادداشت‌ها)، ۲ تنظیمات
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val restricted = License.restricted
+    var gateHidden by rememberSaveable { mutableStateOf(false) }
+    val pagerState = rememberPagerState(pageCount = { if (License.restricted) 2 else 3 })
     val scope = rememberCoroutineScope()
     var showManualCity by rememberSaveable { mutableStateOf(false) }
 
@@ -63,14 +68,21 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
     }
 
     LaunchedEffect(Unit) {
+        License.refresh(context)
         if (WeatherStore.hasLocation(context)) WeatherStore.refresh(context)
         WeatherAuto.ensure(context)
+    }
+
+    LaunchedEffect(License.restricted) {
+        if (!License.restricted) gateHidden = false
+        else if (pagerState.currentPage > 1) pagerState.animateScrollToPage(1)
     }
 
     // درخواست GPS هنگام ورود؛ در صورت نبودن موقعیت، ورود دستی شهر
     StartupLocationRequest(onNeedManual = { showManualCity = true })
 
     val onTab: (Int) -> Unit = { page ->
+        if (page == 1 && pagerState.currentPage == 1 && !License.restricted) toolsResetSignal.value++
         scope.launch { pagerState.animateScrollToPage(page) }
     }
 
@@ -78,7 +90,7 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
         ClockHeader(regionType = regionType, deviceClock = deviceClock)
         if (tabsTop) {
             ThemePartScope(ThemePart.TABS) {
-                AppTabBar(selected = pagerState.currentPage, onSelect = onTab)
+                AppTabBar(selected = pagerState.currentPage, onSelect = onTab, restricted = License.restricted)
             }
         }
         Box(
@@ -92,8 +104,8 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
                     modifier = Modifier.fillMaxSize()
                 ) { page ->
                     when (page) {
-                        0 -> AccountingScreen(vm, regionType)
-                        1 -> ToolsScreen(vm, regionType)
+                        0 -> AccountingScreen(vm, regionType, licenseRestricted = License.restricted)
+                        1 -> if (License.restricted) SettingsScreen(vm, regionType) else ToolsScreen(vm, regionType)
                         else -> SettingsScreen(vm, regionType)
                     }
                 }
@@ -101,9 +113,20 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
         }
         if (!tabsTop) {
             ThemePartScope(ThemePart.TABS) {
-                AppTabBar(selected = pagerState.currentPage, onSelect = onTab)
+                AppTabBar(selected = pagerState.currentPage, onSelect = onTab, restricted = License.restricted)
             }
         }
+    }
+
+    if (License.restricted && !gateHidden) {
+        LicenseGateDialog(
+            onDismiss = { gateHidden = true },
+            onBuy = {
+                gateHidden = true
+                openPremiumSignal.value++
+                scope.launch { pagerState.animateScrollToPage(if (License.restricted) 1 else 2) }
+            }
+        )
     }
 
     if (showManualCity && !WeatherStore.hasLocation(context)) {
@@ -118,14 +141,14 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
 private class BarTab(val label: String, val icon: ImageVector?, val glyph: String?)
 
 @Composable
-fun AppTabBar(selected: Int, onSelect: (Int) -> Unit) {
+fun AppTabBar(selected: Int, onSelect: (Int) -> Unit, restricted: Boolean = false) {
     val base = partColor(ThemePart.TABS, MaterialTheme.colorScheme.surface)
     val on = onColorFor(base)
-    val tabs = listOf(
-        BarTab(stringResource(R.string.tab_ledger), Icons.Filled.Create, null),
-        BarTab(stringResource(R.string.tab_tools), Icons.Filled.Build, null),
-        BarTab(stringResource(R.string.tab_settings), Icons.Filled.Settings, null)
-    )
+    val tabs = buildList {
+        add(BarTab(stringResource(R.string.tab_ledger), Icons.Filled.Create, null))
+        if (!restricted) add(BarTab(stringResource(R.string.tab_tools), Icons.Filled.Build, null))
+        add(BarTab(stringResource(R.string.tab_settings), Icons.Filled.Settings, null))
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -511,3 +534,96 @@ fun TransactionRow(t: TransactionEntity, type: CalendarType, onDelete: () -> Uni
         }
     }
 }
+
+// ---------- دیالوگ لایسنس هنگام باز شدن برنامه ----------
+@Composable
+private fun LicenseGateDialog(onDismiss: () -> Unit, onBuy: () -> Unit) {
+    val ctx = LocalContext.current
+    var code by rememberSaveable { mutableStateOf("") }
+    var msgKey by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+
+    Dialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    tr("اشتراک فعال نیست", "Subscription inactive", "الاشتراك غير نشط"),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    tr(
+                        "برای استفاده کامل، لایسنس وارد کنید یا اشتراک بخرید. بدون اشتراک فقط تنظیمات و سه بخش حسابداری (تراکنش‌ها، گزارش‌ها، حقوق و دستمزد) باز است.",
+                        "Enter a license or buy a subscription for full access. Without it, only Settings and three accounting sections (Transactions, Reports, Salary) stay open.",
+                        "للاستخدام الكامل أدخل رمزاً أو اشترِ اشتراكاً. بدونه تبقى الإعدادات وثلاثة أقسام فقط مفتوحة."
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = {
+                        code = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }
+                        msgKey = ""
+                    },
+                    label = { Text(tr("کد لایسنس", "License code", "رمز الترخيص")) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (msgKey.isNotBlank()) {
+                    Text(
+                        when (msgKey) {
+                            "bad_code" -> tr("کد نامعتبر است", "Invalid code", "الرمز غير صالح")
+                            "used_code" -> tr("این کد قبلاً استفاده شده", "This code was already used", "تم استخدام هذا الرمز سابقاً")
+                            else -> tr("اتصال برقرار نشد", "No connection", "لا يوجد اتصال")
+                        },
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Button(
+                    onClick = {
+                        if (busy) return@Button
+                        busy = true
+                        msgKey = ""
+                        gateScope.launch {
+                            val r = License.redeem(ctx, code)
+                            busy = false
+                            if (r == "ok") onDismiss() else msgKey = r
+                        }
+                    },
+                    enabled = !busy && code.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (busy) tr("در حال بررسی...", "Checking...", "...جاري الفحص")
+                    else tr("فعال‌سازی", "Activate", "تفعيل"))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(onClick = onBuy, modifier = Modifier.weight(1f)) {
+                        Text(tr("خرید اشتراک", "Buy", "شراء"))
+                    }
+                    TextButton(onClick = { if (!busy) onDismiss() }, modifier = Modifier.weight(1f)) {
+                        Text(tr("بعداً", "Later", "لاحقاً"))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val gateScope = kotlinx.coroutines.MainScope()

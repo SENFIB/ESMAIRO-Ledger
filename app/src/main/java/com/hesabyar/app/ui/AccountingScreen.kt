@@ -35,7 +35,8 @@ private fun <T> EqualChipRow(
     options: List<Pair<T, String>>,
     selected: T,
     onSelect: (T) -> Unit,
-    columns: Int = 3
+    columns: Int = 3,
+    enabled: (T) -> Boolean = { true }
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -50,6 +51,7 @@ private fun <T> EqualChipRow(
                     FilterChip(
                         selected = selected == value,
                         onClick = { onSelect(value) },
+                        enabled = enabled(value),
                         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.weight(1f)
                     )
@@ -121,9 +123,15 @@ fun parseDayIn(text: String, type: CalendarType): Long? {
 // ================= تب حسابداری با زیرتب‌ها =================
 
 @Composable
-fun AccountingScreen(vm: MainViewModel, regionType: CalendarType) {
+fun AccountingScreen(vm: MainViewModel, regionType: CalendarType, licenseRestricted: Boolean = false) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var showImageSearch by rememberSaveable { mutableStateOf(false) }
+
+    // بدون لایسنس: فقط تراکنش‌ها، گزارش‌ها و حقوق و دستمزد باز است
+    val lockedIdx = setOf(2, 3, 4) // چک و سفته، پیامک‌ها، کالاها
+    LaunchedEffect(licenseRestricted) {
+        if (licenseRestricted && tab in lockedIdx) tab = 0
+    }
 
     val titles = listOf(
         tr("تراکنش‌ها", "Transactions", "المعاملات"),
@@ -134,14 +142,18 @@ fun AccountingScreen(vm: MainViewModel, regionType: CalendarType) {
         tr("حقوق و دستمزد", "Salary & wages", "الرواتب والأجور")
     )
     val searchByPhotoText = tr("جست‌وجو با عکس", "Search by photo", "بحث بالصورة")
+    val shownTitles = if (licenseRestricted) {
+        titles.mapIndexed { i, t -> if (i in lockedIdx) t + " 🔒" else t }
+    } else titles
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             EqualChipRow(
-                options = titles.mapIndexed { i, t -> i to t },
+                options = shownTitles.mapIndexed { i, t -> i to t },
                 selected = tab,
-                onSelect = { tab = it },
-                columns = 3
+                onSelect = { if (!licenseRestricted || it !in lockedIdx) tab = it },
+                columns = 3,
+                enabled = { !licenseRestricted || it !in lockedIdx }
             )
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {

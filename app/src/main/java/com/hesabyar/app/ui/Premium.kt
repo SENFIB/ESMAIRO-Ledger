@@ -64,7 +64,7 @@ private fun deviceId(ctx: Context): String {
     return hexOf(MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)))
 }
 
-private fun post(path: String, body: JSONObject?, token: String?, dev: String? = null): JSONObject? = try {
+internal fun post(path: String, body: JSONObject?, token: String?, dev: String? = null): JSONObject? = try {
     val c = URL(SERVER + path).openConnection() as HttpURLConnection
     c.requestMethod = "POST"
     c.connectTimeout = 15000
@@ -83,7 +83,7 @@ private fun post(path: String, body: JSONObject?, token: String?, dev: String? =
     null
 }
 
-private object Account {
+internal object Account {
     fun token(ctx: Context): String? = prefs(ctx).getString("led_token", null)
     fun user(ctx: Context): String = prefs(ctx).getString("led_user", "") ?: ""
     fun save(ctx: Context, u: String, t: String) {
@@ -235,6 +235,66 @@ fun PremiumPage() {
                 color = if (msgKey == "paid" || msgKey == "sent" || msgKey == "sent_fb")
                     MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.error
+            )
+        }
+
+        // ---- فعال‌سازی با کد لایسنس ----
+        PCard(tr("کد لایسنس", "License code", "رمز الترخيص")) {
+            Text(
+                tr(
+                    "اگر کد لایسنس دارید، اینجا وارد کنید.",
+                    "Enter your license code here.",
+                    "أدخل رمز الترخيص هنا."
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            var licCode by remember { mutableStateOf("") }
+            var licMsg by remember { mutableStateOf("") }
+            var licBusy by remember { mutableStateOf(false) }
+            OutlinedTextField(
+                value = licCode,
+                onValueChange = {
+                    licCode = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }
+                    licMsg = ""
+                },
+                label = { Text(tr("کد لایسنس", "License code", "رمز الترخيص")) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Button(
+                onClick = {
+                    if (licBusy || licCode.isBlank()) return@Button
+                    licBusy = true
+                    licMsg = ""
+                    scope.launch {
+                        val r = License.redeem(ctx, licCode)
+                        licBusy = false
+                        if (r == "ok") {
+                            licMsg = "ok"
+                            val t = Account.token(ctx)
+                            if (t != null) refresh(t)
+                        } else licMsg = r
+                    }
+                },
+                enabled = !licBusy && licCode.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    if (licBusy) tr("در حال بررسی...", "Checking...", "...جاري الفحص")
+                    else tr("فعال‌سازی", "Activate", "تفعيل")
+                )
+            }
+            if (licMsg.isNotBlank()) Text(
+                when (licMsg) {
+                    "ok" -> tr("لایسنس فعال شد ✓", "License activated ✓", "تم تفعيل الرمز ✓")
+                    "bad_code" -> tr("کد نامعتبر است", "Invalid code", "الرمز غير صالح")
+                    "used_code" -> tr("این کد قبلاً استفاده شده", "This code was already used", "تم استخدام هذا الرمز سابقاً")
+                    else -> tr("اتصال برقرار نشد", "No connection", "لا يوجد اتصال")
+                },
+                color = if (licMsg == "ok") MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
             )
         }
 
