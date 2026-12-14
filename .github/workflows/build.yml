@@ -36,7 +36,8 @@ jobs:
         if: env.KEYSTORE_B64 != ''
         run: |
           mkdir -p ~/.android
-          printf '%s' "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          # هم base64 خام و هم خروجی certutil (با خطوط ----- ) پذیرفته می‌شود
+          printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d '\r\n ' | base64 -d > ~/.android/debug.keystore
           chmod 600 ~/.android/debug.keystore
 
       - name: Create signing key (only if missing)
