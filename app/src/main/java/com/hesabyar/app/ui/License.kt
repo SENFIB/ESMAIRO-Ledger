@@ -18,10 +18,12 @@ object License {
     var known by mutableStateOf(false)
     /** آیا اشتراک فعال است؟ */
     var active by mutableStateOf(true)
+    /** لایسنس پرداخت/اعطا‌شده — فقط paid=1 یعنی مجوز واقعی */
+    var paid by mutableStateOf(true)
     var checking by mutableStateOf(false)
 
     /** حالت محدود: پاسخ آمده و اشتراک فعال نیست */
-    val restricted: Boolean get() = known && !active
+    val restricted: Boolean get() = known && !(active && paid)
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("hesabyar_prefs", Context.MODE_PRIVATE)
 
@@ -30,12 +32,14 @@ object License {
         val p = prefs(ctx)
         known = p.getBoolean("led_lic_known", false)
         active = p.getBoolean("led_lic_active", true)
+        paid = p.getBoolean("led_lic_paid", true)
     }
 
     private fun save(ctx: Context) {
         prefs(ctx).edit()
             .putBoolean("led_lic_known", known)
             .putBoolean("led_lic_active", active)
+            .putBoolean("led_lic_paid", paid)
             .apply()
     }
 
@@ -52,6 +56,7 @@ object License {
             val u = me.optJSONObject("user") ?: return@withContext false
             known = true
             active = u.optBoolean("active")
+            paid = u.optBoolean("paid", false)
             save(ctx)
             true
         } finally {
@@ -74,6 +79,7 @@ object License {
                 val u = r.optJSONObject("user")
                 known = true
                 active = u?.optBoolean("active") ?: true
+                paid = u?.optBoolean("paid") ?: true
                 save(ctx)
                 "ok"
             }
