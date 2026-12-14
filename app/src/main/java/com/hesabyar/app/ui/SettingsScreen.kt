@@ -112,6 +112,8 @@ fun SettingsScreen(vm: MainViewModel, regionType: CalendarType) {
                 page == "fiscal" -> FiscalPage(vm)
                 page == "weather" -> WeatherPage()
                 page == "backup" -> BackupSection()
+                page == "premium" -> PremiumPage()
+                page == "feedback" -> FeedbackPage()
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -131,6 +133,8 @@ private fun pageTitle(page: String): String {
         "fiscal" -> tr("تقویم سال مالی", "Fiscal calendar", "تقويم السنة المالية")
         "weather" -> tr("آب‌وهوا و موقعیت", "Weather and location", "الطقس والموقع")
         "backup" -> tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة")
+        "premium" -> tr("اشتراک پرمیوم", "Premium subscription", "الاشتراك المميز")
+        "feedback" -> tr("ارسال بازخورد", "Send feedback", "إرسال ملاحظات")
         else -> ""
     }
 }
@@ -224,6 +228,14 @@ private fun SettingsHome(vm: MainViewModel, onOpen: (String) -> Unit) {
         title = tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة"),
         subtitle = tr("خروجی و بازیابی فایل", "Export and restore a file", "تصدير واستعادة ملف")
     ) { onOpen("backup") }
+    NavCard(
+        title = tr("اشتراک پرمیوم", "Premium subscription", "الاشتراك المميز"),
+        subtitle = tr("خرید و وضعیت اشتراک", "Plans and status", "الخطط والحالة")
+    ) { onOpen("premium") }
+    NavCard(
+        title = tr("ارسال بازخورد", "Send feedback", "إرسال ملاحظات"),
+        subtitle = tr("ایرادات و پیشنهادها", "Issues and suggestions", "المشكلات والاقتراحات")
+    ) { onOpen("feedback") }
 
     OutlinedButton(
         onClick = { ThemeStore.save(ctx, ThemeSettings()) },

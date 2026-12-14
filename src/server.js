@@ -77,6 +77,39 @@ async function api(req,env,url){
     if(op==='setCfg')CC.v=null;
     return json(r);
   }
+  const _cl=(s,n)=>{let t='';for(const c of String(s==null?'':s)){const k=c.charCodeAt(0);if(k<32||c==='<'||c==='>')continue;t+=c}return t.trim().slice(0,n)};
+  const _mail=(s)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  const _send=async(to,subj,txt)=>{
+    try{
+      const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(to),{
+        method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({_subject:subj,email:'noreply@esmairo-ledger',message:txt,_captcha:'false'})
+      });
+      const j=await r.json().catch(()=>null);
+      return !!(r.ok&&j&&(j.success==='true'||j.success===true||j.success==='1'));
+    }catch{return false}
+  };
+  if(p==='/api/subscribe-mail'){
+    const email=_cl(body.email,120),user=_cl(body.user,64),months=String(body.months||'');
+    if(!_mail(email))return json({err:'bad_email'},400);
+    if(!/^(1|3|6|9|12)$/.test(months))return json({err:'bad_plan'},400);
+    const ip=req.headers.get('cf-connecting-ip')||'x';
+    if((await rpc(env,{op:'mlm',key:'sml:'+email.toLowerCase(),win:864e5,lim:1})).err)return json({err:'rate'},429);
+    if((await rpc(env,{op:'mlm',key:'smlip:'+ip,win:864e5,lim:2})).err)return json({err:'rate'},429);
+    const txt=['درخواست خرید اشتراک پرمیوم — ESMAIRO Ledger','','ایمیل خریدار: '+email,'نام کاربری در برنامه: '+(user||'—'),'پلن: '+months+' ماه','تاریخ (UTC): '+new Date().toISOString(),'IP: '+ip,'','(این درخواست از داخل برنامه ارسال شده است)'].join('\n');
+    if(!await _send('efmfib.1373@gmail.com','خرید اشتراک پرمیوم — ESMAIRO Ledger',txt))return json({err:'send'},502);
+    return json({ok:1});
+  }
+  if(p==='/api/feedback'){
+    const email=_cl(body.email,120),msg=_cl(body.msg,2000);
+    if(!_mail(email))return json({err:'bad_email'},400);
+    if(msg.length<3)return json({err:'bad_msg'},400);
+    const ip=req.headers.get('cf-connecting-ip')||'x';
+    if((await rpc(env,{op:'mlm',key:'fb:'+email.toLowerCase(),win:864e5,lim:5})).err)return json({err:'rate'},429);
+    if((await rpc(env,{op:'mlm',key:'fbip:'+ip,win:864e5,lim:10})).err)return json({err:'rate'},429);
+    if(!await _send('efmfib.1373@gmail.com','بازخورد کاربر — ESMAIRO Ledger','ایمیل: '+email+'\n\n'+msg+'\n\nIP: '+ip))return json({err:'send'},502);
+    return json({ok:1});
+  }
   if(p==='/api/register'||p==='/api/login'){
     const r=await rpc(env,{op:p.slice(5),u:body.username,p:body.password,dev,app:!!dev,free:FREE,ip:req.headers.get('cf-connecting-ip')||''});
     if(r.err)return json(r,400);
@@ -222,6 +255,13 @@ export class AuthDO{
       }
       case'arl':return{lock:over('adm:'+String(b.ip||'x'),15,900e3)};
       case'arh':hit('adm:'+String(b.ip||'x'),900e3);return{ok:1};
+      case'mlm':{
+        const k='ml:'+String(b.key||''),win=Math.max(6e4,Number(b.win)||864e5),lim=Math.max(1,Number(b.lim)||1);
+        let a=await st.get(k);if(!Array.isArray(a))a=[];
+        const t=Date.now();a=a.filter(x=>Number(x)&&t-Number(x)<win);
+        if(a.length>=lim)return{err:'rate'};
+        a.push(t);await st.put(k,a);return{ok:1};
+      }
       case'rl':{
         const k='rc:'+String(b.u||'').toLowerCase();
         if(over(k,10,3600e3))return{rate:1};
