@@ -206,5 +206,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          gh release view download-latest >/dev/null 2>&1 || gh release create download-latest --title "دانلود — هر ۴ خروجی" --notes "APK لجر · exe ویندوز لجر · APK ادمین · exe ویندوز ادمین" || true
-          gh release upload download-latest out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip --clobber || { sleep 8; gh release upload download-latest out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip --clobber; }
+          gh release view download-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create download-latest --repo "$GITHUB_REPOSITORY" --title "دانلود — هر ۴ خروجی" --notes "APK لجر · exe ویندوز لجر · APK ادمین · exe ویندوز ادمین" || true
+          gh release upload download-latest --repo "$GITHUB_REPOSITORY" out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip --clobber || { sleep 8; gh release upload download-latest --repo "$GITHUB_REPOSITORY" out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip --clobber; }
