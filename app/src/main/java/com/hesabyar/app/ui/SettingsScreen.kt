@@ -473,35 +473,6 @@ private fun SettingsHome(vm: MainViewModel, onOpen: (String) -> Unit) {
 
     val placeSub = place.ifBlank { tr("تنظیم نشده", "Not set", "غير محدد") }
 
-    NavCard(
-        title = tr("ظاهر", "Appearance", "المظهر"),
-        subtitle = "$modeName · $fontName"
-    ) { onOpen("look") }
-    NavCard(
-        title = tr("شخصی‌سازی رنگ‌ها", "Colors", "الألوان"),
-        subtitle = tr("طرح: ", "Scheme: ", "النظام: ") + paletteName
-    ) { onOpen("colors") }
-    NavCard(title = tr("زبان", "Language", "اللغة"), subtitle = langName) { onOpen("lang") }
-    NavCard(
-        title = tr("رمز و قفل", "Password and lock", "كلمة المرور والقفل"),
-        subtitle = lockSub
-    ) { onOpen("lock") }
-    NavCard(
-        title = tr("ساعت و تاریخ", "Clock and date", "الساعة والتاريخ"),
-        subtitle = clockSub
-    ) { onOpen("clock") }
-    NavCard(
-        title = tr("تقویم سال مالی", "Fiscal calendar", "تقويم السنة المالية"),
-        subtitle = fiscalSub
-    ) { onOpen("fiscal") }
-    NavCard(
-        title = tr("آب‌وهوا و موقعیت", "Weather and location", "الطقس والموقع"),
-        subtitle = placeSub
-    ) { onOpen("weather") }
-    NavCard(
-        title = tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة"),
-        subtitle = tr("خروجی و بازیابی فایل", "Export and restore a file", "تصدير واستعادة ملف")
-    ) { onOpen("backup") }
     // کارت ویژه لایسنس (طرح خاص)
     Card(
         modifier = Modifier
@@ -541,6 +512,51 @@ private fun SettingsHome(vm: MainViewModel, onOpen: (String) -> Unit) {
         }
     }
 
+    // خط نصفه زیر کارت لایسنس
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp, bottom = 6.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.5f)
+                .height(1.5.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.outlineVariant)
+        )
+    }
+
+    NavCard(
+        title = tr("ظاهر", "Appearance", "المظهر"),
+        subtitle = "$modeName · $fontName"
+    ) { onOpen("look") }
+    NavCard(
+        title = tr("شخصی‌سازی رنگ‌ها", "Colors", "الألوان"),
+        subtitle = tr("طرح: ", "Scheme: ", "النظام: ") + paletteName
+    ) { onOpen("colors") }
+    NavCard(title = tr("زبان", "Language", "اللغة"), subtitle = langName) { onOpen("lang") }
+    NavCard(
+        title = tr("رمز و قفل", "Password and lock", "كلمة المرور والقفل"),
+        subtitle = lockSub
+    ) { onOpen("lock") }
+    NavCard(
+        title = tr("ساعت و تاریخ", "Clock and date", "الساعة والتاريخ"),
+        subtitle = clockSub
+    ) { onOpen("clock") }
+    NavCard(
+        title = tr("تقویم سال مالی", "Fiscal calendar", "تقويم السنة المالية"),
+        subtitle = fiscalSub
+    ) { onOpen("fiscal") }
+    NavCard(
+        title = tr("آب‌وهوا و موقعیت", "Weather and location", "الطقس والموقع"),
+        subtitle = placeSub
+    ) { onOpen("weather") }
+    NavCard(
+        title = tr("پشتیبان‌گیری و بازیابی", "Backup and restore", "النسخ الاحتياطي والاستعادة"),
+        subtitle = tr("خروجی و بازیابی فایل", "Export and restore a file", "تصدير واستعادة ملف")
+    ) { onOpen("backup") }
     NavCard(
         title = tr("نرخ‌ها و درصدها", "Rates & percentages", "النِسب والأسعار"),
         subtitle = tr("مالیات، بهره، ارز — قابل تغییر", "VAT, interest, FX — editable", "الضريبة والفائدة والصرف — قابل التعديل")

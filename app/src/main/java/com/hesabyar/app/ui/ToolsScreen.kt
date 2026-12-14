@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -111,7 +112,7 @@ private fun toolBoxes(): List<ToolBox> = listOf(
 )
 
 @Composable
-fun ToolsScreen(vm: MainViewModel, regionType: CalendarType) {
+fun ToolsScreen(vm: MainViewModel, regionType: CalendarType, licenseRestricted: Boolean = false) {
     var selected by rememberSaveable { mutableStateOf("") }
     val boxes = toolBoxes()
     val current = boxes.firstOrNull { it.key == selected }
@@ -121,10 +122,15 @@ fun ToolsScreen(vm: MainViewModel, regionType: CalendarType) {
         if (toolsResetSignal.value > 0) selected = ""
     }
 
+    // بدون لایسنس: از هر زیرابزاری به شبکه ابزارها برمی‌گردیم
+    LaunchedEffect(licenseRestricted) {
+        if (licenseRestricted) selected = ""
+    }
+
     BackHandler(enabled = current != null) { selected = "" }
 
     if (current == null) {
-        ToolsGrid(boxes = boxes, onPick = { selected = it })
+        ToolsGrid(boxes = boxes, restricted = licenseRestricted, onPick = { selected = it })
     } else {
         Column(modifier = Modifier.fillMaxSize()) {
             // نوار بالا: دکمه بازگشت + نام ابزار انتخاب‌شده
@@ -177,7 +183,7 @@ private fun toolBackIcon(): ImageVector =
     if (isRtlLang(currentLang())) Icons.Filled.ArrowForward else Icons.Filled.ArrowBack
 
 @Composable
-private fun ToolsGrid(boxes: List<ToolBox>, onPick: (String) -> Unit) {
+private fun ToolsGrid(boxes: List<ToolBox>, restricted: Boolean, onPick: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -207,8 +213,11 @@ private fun ToolsGrid(boxes: List<ToolBox>, onPick: (String) -> Unit) {
                 rowItems.forEach { tool ->
                     ToolCard(
                         tool = tool,
+                        locked = restricted,
                         modifier = Modifier.weight(1f),
-                        onClick = { onPick(tool.key) }
+                        onClick = {
+                            if (restricted) licenseGateSignal.value++ else onPick(tool.key)
+                        }
                     )
                 }
                 // اگر ردیف تک‌تک بود، جای خالی پر نشود
@@ -219,7 +228,7 @@ private fun ToolsGrid(boxes: List<ToolBox>, onPick: (String) -> Unit) {
 }
 
 @Composable
-private fun ToolCard(tool: ToolBox, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ToolCard(tool: ToolBox, locked: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Card(
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(18.dp)
@@ -227,7 +236,8 @@ private fun ToolCard(tool: ToolBox, modifier: Modifier = Modifier, onClick: () -
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 20.dp, horizontal = 10.dp),
+                .padding(vertical = 20.dp, horizontal = 10.dp)
+                .alpha(if (locked) 0.45f else 1f),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -237,7 +247,7 @@ private fun ToolCard(tool: ToolBox, modifier: Modifier = Modifier, onClick: () -
                 textAlign = TextAlign.Center
             )
             Text(
-                text = tool.title,
+                text = if (locked) tool.title + " \ud83d\udd12" else tool.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
