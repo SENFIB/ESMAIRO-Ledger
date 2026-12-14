@@ -1,0 +1,26 @@
+{
+  "name": "esmairo-ledger-admin",
+  "main": "src/server.js",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/ws", "/api/*", "/admin", "/admin/"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "AUTH", "class_name": "AuthDO" },
+      { "name": "ROOM", "class_name": "RoomDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AuthDO", "RoomDO"] }
+  ],
+  "vars": {
+    "CONTACT_TEXT": "",
+    "TRIAL_DAYS": "7",
+    "PLANS": "1:2.99,3:7.99,6:14.99,9:20.99,12:26.99",
+    "PLANS_IRT": "1:99000,3:265000,6:499000,9:699000,12:890000",
+    "USDT_ADDRESS": "TPLUeC8KwKAA57pzUaVnbg4GgiS9nDt4RB"
+  }
+}

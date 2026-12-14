@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<title>ESMAIRO Admin Ledger · مدیریت</title>
+<link rel="manifest" href="/admin-app.json">
+<link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden],.hide{display:none!important}
+:root{--gold:#d4af37;--gold2:#f3d46b;--gold3:#b8902a;--bg:#0b0b0f;--card:#16161d;--card2:#1f1f29;--line:#ffffff17;--text:#f1ece0;--muted:#9a9486;--ok:#4cc38a;--bad:#ff6b6b;--warn:#ffb54a;--font:Vazirmatn,Tahoma,sans-serif;--fs:15px;--shadow:0 10px 40px #0008}
+:root[data-theme=light]{--bg:#f6f1e6;--card:#fffdf8;--card2:#f1ead8;--line:#00000018;--text:#241d0d;--muted:#7c7360;--gold:#b8902a;--gold2:#d9b441;--gold3:#8e6d17;--shadow:0 10px 30px #00000022}
+html,body{min-height:100%}
+body{font-family:var(--font);font-size:var(--fs);line-height:1.75;color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(900px 500px at 85% -10%,#d4af3724,transparent 60%),radial-gradient(700px 500px at -10% 110%,#7a5cff14,transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{width:22px;height:22px;flex:none}
+*{scrollbar-width:thin;scrollbar-color:var(--gold3) transparent}
+.muted{color:var(--muted)}.small{font-size:12px}
+.glass{background:var(--card);background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:20px;padding:16px}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;cursor:pointer;padding:0}
+.ib:hover,button:hover{border-color:var(--gold)}
+.wrap{max-width:1000px;margin:0 auto;padding:14px}
+input:not([type=color]):not([type=checkbox]),select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3722}
+textarea{min-height:110px;font-family:monospace;direction:ltr}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:8px 12px}
+.btn{border:0;font-weight:800;padding:11px 18px;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold3));box-shadow:0 6px 18px #d4af3730}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5}
+.wide{width:100%}.danger{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.sub{font-weight:800;font-size:14px;margin:8px 0 6px;color:var(--gold2)}
+.tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.tabs button{flex:1 1 0;min-width:0;border:0;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;color:var(--muted);font-weight:700;font-size:11.5px;white-space:nowrap;line-height:1.5;border-radius:12px}
+.tabs button em{font-style:normal;font-size:17px;line-height:1.4}
+.tabs button.on{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:#1a1405}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:12px}
+.stat{cursor:pointer;text-align:center;padding:9px;border-radius:16px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line)}
+.stat b{display:block;font-size:22px}
+.stat.on{border-color:var(--gold);box-shadow:0 0 0 2px #d4af3733}
+.u{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.uh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.un{font-weight:800;font-size:16px;word-break:break-all}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
+.b-ok{background:#3ecf8e22;color:var(--ok)}.b-bad{background:#ff6b6b22;color:var(--bad)}.b-warn{background:#ffb54a22;color:var(--warn)}.b-unl{background:#d4af3733;color:var(--gold2)}
+.info{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.info b{color:var(--text)}
+.lic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;padding:9px 11px;border-radius:12px;background:var(--card2);border:1px dashed var(--line)}
+.cd{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cd code,.code code{direction:ltr;font-weight:700;letter-spacing:.5px;color:var(--gold2)}
+.cd small{color:var(--muted)}.cd button{padding:3px 9px;font-size:12px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{font-size:13px;padding:7px 10px;white-space:nowrap}
+.code{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 82%,transparent);margin-bottom:8px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.seg button{flex:1;border:0;background:none;padding:7px 12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.seg button.on{background:linear-gradient(135deg,var(--gold2),var(--gold3));color:#1a1405}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw i.on{border-color:var(--text);box-shadow:0 0 0 2px var(--card)}
+input[type=color]{width:38px;height:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+.prev{text-align:center;padding:14px;border-radius:14px;background:var(--card2);border:1px dashed var(--line);margin-bottom:12px}
+.prev b{display:block;font-size:20px;background:linear-gradient(135deg,var(--gold2),var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.prev span{color:var(--gold);font-size:13px}
+h3{font-size:16px;margin-bottom:6px}
+.glass+.glass{margin-top:12px}
+#toast{position:fixed;bottom:20px;inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:99}
+#toast span{background:#000d;color:#fff;border:1px solid var(--gold3);padding:9px 18px;border-radius:14px;opacity:0;transition:.25s}
+#toast span.on{opacity:1}
+.login{max-width:400px;margin:12vh auto 0;text-align:center;display:flex;flex-direction:column;gap:12px}
+.login h1{font-size:26px;background:linear-gradient(135deg,var(--gold2),var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.login svg{width:76px;height:76px;margin:auto;filter:drop-shadow(0 8px 24px #d4af3755)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 64 64"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc7a"/><stop offset="1" stop-color="#b8902a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gg)"/><path d="M22 17l23 15-23 15z" fill="#14110a"/><path d="M52 25q3 7 0 14" stroke="#14110a" stroke-width="3" fill="none" stroke-linecap="round"/></symbol></svg>
+<div class="wrap">
+<div id="vLogin" class="login glass">
+  <svg><use href="#lg"/></svg>
+  <h1 class="bn">ESMAIRO Admin Ledger</h1>
+  <p class="muted">پنل مدیریت</p>
+  <input id="keyIn" type="password" placeholder="کلید مدیریت (ADMIN_KEY)" autocomplete="off" dir="ltr">
+  <button class="btn wide" id="keyGo">ورود</button>
+  <div class="err" id="keyErr"></div>
+</div>
+<div id="vMain" class="hide">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div class="row" style="gap:8px"><svg style="width:34px;height:34px"><use href="#lg"/></svg><b style="font-size:19px" id="ttl">ESMAIRO Admin Ledger · مدیریت</b></div>
+    <div class="row"><button class="ib" id="refresh" title="تازه‌سازی">🔄</button><button class="ib" id="thm" title="تم">🌓</button><button class="ib" id="out" title="خروج">🚪</button></div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="users" class="on"><em>👤</em>لایسنس‌ها</button>
+    <button data-tab="orders"><em>🧾</em>سفارش‌ها</button>
+    <button data-tab="codes"><em>🔑</em>کدها</button>
+    <button data-tab="make"><em>➕</em>ساخت</button>
+    <button data-tab="set"><em>⚙️</em>تنظیمات</button>
+  </nav>
+  <section id="tUsers">
+    <div class="stats" id="stats"></div>
+    <div class="field"><input id="q" placeholder="جست‌وجوی نام کاربر یا کد لایسنس..." autocomplete="off"></div>
+    <div id="uList"></div>
+  </section>
+  <section id="tOrders" class="hide"><div class="glass" id="oStats" style="margin-bottom:12px"></div><div id="oList"></div></section>
+  <section id="tCodes" class="hide">
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="cf"><button data-cf="free" class="on">آزاد</button><button data-cf="used">استفاده‌شده</button><button data-cf="all">همه</button></div>
+      <button id="copyFree" style="margin-inline-start:auto">📋 کپی کدهای آزاد</button>
+    </div>
+    <div id="cList"></div>
+  </section>
+  <section id="tMake" class="hide">
+    <div class="glass">
+      <h3>ساخت کد فعال‌سازی</h3>
+      <div class="grid2">
+        <div class="field"><label>تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="3650"></div>
+        <div class="field"><label>تعداد کد (حداکثر ۱۰۰)</label><input id="gCount" type="number" value="1" min="1" max="100"></div>
+      </div>
+      <button class="btn" id="gGo">ساخت کد</button>
+      <textarea id="gOut" class="hide" readonly style="margin-top:10px"></textarea>
+      <button id="gCopy" class="hide" style="margin-top:8px">📋 کپی همه</button>
+    </div>
+    <div class="glass">
+      <h3>ساخت کاربر</h3>
+      <div class="grid2">
+        <div class="field"><label>نام کاربری</label><input id="cName" dir="ltr" autocomplete="off"></div>
+        <div class="field"><label>رمز (حداقل ۶ کاراکتر)</label><input id="cPass" dir="ltr" autocomplete="off"></div>
+      </div>
+      <div class="field"><label>روز اشتراک (۰ = بدون اشتراک، ۳۶۵۰۰ = نامحدود)</label><input id="cDays" type="number" value="30" min="0"></div>
+      <button class="btn" id="cGo">ساخت کاربر</button>
+      <div class="err" id="cErr"></div>
+    </div>
+  </section>
+  <section id="tSet" class="hide">
+    <div class="glass">
+      <h3>🏷️ نام و متن‌های برنامه</h3>
+      <p class="muted small" style="margin-bottom:10px">برای همهٔ کاربران (وب، ویندوز، اندروید آنلاین) در همهٔ بخش‌های برنامه اعمال می‌شود، حداکثر یک دقیقه بعد. فیلد خالی انگلیسی یا عربی = همان متن فارسی؛ فیلد خالی فارسی = متن پیش‌فرض.</p>
+      <div class="prev"><b id="pvB">ESMAIRO Admin Ledger</b><span id="pvP">قدرت گرفته از اسماعیل</span></div>
+      <div class="sub">نام برنامه</div>
+      <div class="grid3">
+        <div class="field"><label>فارسی</label><input id="s_brand" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
+        <div class="field"><label>English</label><input id="s_brandEn" dir="ltr" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
+        <div class="field"><label>عربی</label><input id="s_brandAr" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
+      </div>
+      <div class="sub">متن «قدرت گرفته از …» (پایین تنظیمات)</div>
+      <div class="grid3">
+        <div class="field"><label>فارسی</label><input id="s_power" maxlength="80" placeholder="قدرت گرفته از اسماعیل"></div>
+        <div class="field"><label>English</label><input id="s_powerEn" dir="ltr" maxlength="80" placeholder="Powered by Ismail"></div>
+        <div class="field"><label>عربی</label><input id="s_powerAr" maxlength="80" placeholder="مدعوم من إسماعيل"></div>
+      </div>
+      <div class="sub">متن‌های دیگر</div>
+      <div class="field"><label>متن تماس در صفحهٔ فعال‌سازی اشتراک</label><input id="s_contact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
+      <div class="field"><label>آدرس سایت (دکمهٔ «دیدن سایت ما» در نسخهٔ رایگان به این آدرس می‌رود؛ باید با https:// شروع شود؛ خالی = آدرس پیش‌فرض)</label><input id="s_site" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
+      <button class="btn" id="sSave">ذخیره</button>
+    </div>
+    <div class="glass">
+      <h3>🎨 ظاهر این پنل</h3>
+      <p class="muted small" style="margin-bottom:10px">فقط روی همین دستگاه ذخیره می‌شود.</p>
+      <div class="field"><label>تم</label><div class="seg" id="lTh"><button data-v="dark">تیره</button><button data-v="light">روشن</button></div></div>
+      <div class="field"><label>رنگ اصلی</label><div class="sw" id="lAc"></div></div>
+      <div class="grid2">
+        <div class="field"><label>فونت</label><select id="lFt"></select></div>
+        <div class="field"><label>اندازهٔ نوشته</label><div class="seg" id="lSz"><button data-v="0">کوچک</button><button data-v="1">متوسط</button><button data-v="2">بزرگ</button></div></div>
+      </div>
+      <button id="lReset">بازگشت به پیش‌فرض</button>
+    </div>
+    <div class="glass">
+      <h3>📲 نصب مثل برنامه</h3>
+      <p class="muted small" style="margin-bottom:10px">پنل با آیکن و پنجرهٔ جدا نصب می‌شود (ویندوز: Chrome یا Edge؛ اندروید: Chrome).</p>
+      <button class="btn" id="inst" hidden>📲 نصب پنل</button>
+      <p class="muted small" id="instHelp">اگر دکمهٔ نصب نیامد: در Chrome منوی ⋮ ← «Install app» یا «Add to Home screen»؛ در Edge منوی ⋯ ← Apps ← Install this site as an app.</p>
+    </div>
+  </section>
+</div>
+</div>
+<div id="toast"><span></span></div>
+<script>
+(()=>{
+'use strict';
+const $=(s)=>document.querySelector(s),$$=(s)=>[...document.querySelectorAll(s)];
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=(n)=>Number(n).toLocaleString('fa-IR');
+const en=(s)=>String(s).replace(/[۰-۹]/g,(d)=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,(d)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const DAY=864e5,UNL=20000,SOON=7,ORD=3*36e5;
+let key=sessionStorage.getItem('sen-ak')||'',users=[],codes=[],orders=[],flt='all',cflt='free',q='';
+const ERR={taken:'این نام کاربری قبلاً هست',bad_username:'نام کاربری باید ۳ تا ۲۰ حرف باشد',short_pass:'رمز حداقل ۶ کاراکتر باشد',nf:'پیدا نشد',net:'اتصال برقرار نیست',unauthorized:'کلید اشتباه است',server:'خطای سرور',done:'این سفارش قبلاً پرداخت شده'};
+function toast(m){const s=$('#toast span');s.textContent=m;s.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>s.classList.remove('on'),2200)}
+async function call(op,body){
+  try{
+    const r=await fetch('/api/admin/'+op,{method:'POST',headers:{'content-type':'application/json','x-admin-key':key},body:JSON.stringify(body||{})});
+    return r.status===401?{err:'unauthorized'}:await r.json();
+  }catch{return{err:'net'}}
+}
+const FONTS=[['وزیرمتن','Vazirmatn,Tahoma,sans-serif'],['تاهوما','Tahoma,sans-serif'],['سیستم','system-ui,-apple-system,"Segoe UI",sans-serif']];
+const ACC=['#d4af37','#4c8dff','#2fbf86','#ec5f8f','#8b6cff','#ff8a3d'];
+const LK='sen-adm-look';
+let look={};try{look=JSON.parse(localStorage.getItem(LK))||{}}catch{}
+const mix=(h,t,p)=>{const n=parseInt(h.slice(1),16);return'#'+[n>>16,(n>>8)&255,n&255].map((v)=>Math.round(v+(t-v)*p).toString(16).padStart(2,'0')).join('')};
+function applyLook(){
+  const h=document.documentElement,s=h.style;
+  h.dataset.theme=look.th||'dark';
+  ['--gold','--gold2','--gold3'].forEach((v)=>s.removeProperty(v));
+  if(look.ac){s.setProperty('--gold',look.ac);s.setProperty('--gold2',mix(look.ac,255,.35));s.setProperty('--gold3',mix(look.ac,0,.25))}
+  s.setProperty('--font',FONTS[look.ft||0][1]);
+  s.setProperty('--fs',[14,15,17][look.sz==null?1:look.sz]+'px');
+  const on=(id,v)=>$$(id+' button').forEach((b)=>b.classList.toggle('on',b.dataset.v===String(v)));
+  on('#lTh',look.th||'dark');on('#lSz',look.sz==null?1:look.sz);
+  $$('#lAc i').forEach((i)=>i.classList.toggle('on',i.dataset.c===look.ac));
+  $('#lFt').value=look.ft||0;
+}
+const setLook=(o)=>{Object.assign(look,o);localStorage.setItem(LK,JSON.stringify(look));applyLook()};
+$('#lAc').innerHTML=ACC.map((c)=>`<i data-c="${c}" style="background:${c}"></i>`).join('')+'<input type="color" id="lCol" title="رنگ دلخواه">';
+$('#lFt').innerHTML=FONTS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');
+$('#lTh').onclick=(e)=>{const b=e.target.closest('button');if(b)setLook({th:b.dataset.v})};
+$('#lSz').onclick=(e)=>{const b=e.target.closest('button');if(b)setLook({sz:+b.dataset.v})};
+$('#lAc').onclick=(e)=>{const i=e.target.closest('i');if(i)setLook({ac:i.dataset.c})};
+$('#lCol').oninput=(e)=>setLook({ac:e.target.value});
+$('#lFt').onchange=(e)=>setLook({ft:+e.target.value});
+$('#lReset').onclick=()=>{look={};localStorage.removeItem(LK);applyLook();toast('بازگشت به پیش‌فرض')};
+$('#thm').onclick=()=>setLook({th:(look.th||'dark')==='dark'?'light':'dark'});
+applyLook();
+const CK=['brand','brandEn','brandAr','power','powerEn','powerAr','contact','site'];
+let cfg={};CK.forEach((k)=>cfg[k]='');
+function showBrand(){
+  const b=cfg.brand||'ESMAIRO Admin Ledger';
+  $$('.bn').forEach((x)=>{x.textContent=b});
+  $('#ttl').textContent=b+' · مدیریت';
+  document.title=b+' · مدیریت';
+  $('#pvB').textContent=b;
+  $('#pvP').textContent=cfg.power||'قدرت گرفته از اسماعیل';
+}
+async function loadCfg(){
+  try{const c=await(await fetch('/api/config',{cache:'no-store'})).json();CK.forEach((k)=>cfg[k]=c[k]||'')}catch{}
+  showBrand();
+}
+function fillCfg(){CK.forEach((k)=>{$('#s_'+k).value=cfg[k]||''})}
+['brand','power'].forEach((k)=>$('#s_'+k).addEventListener('input',()=>{cfg[k]=$('#s_'+k).value.trim();showBrand()}));
+$('#sSave').onclick=async()=>{
+  const b={};CK.forEach((k)=>{b[k]=$('#s_'+k).value});
+  const site=b.site.trim();
+  if(site&&!/^https?:\/\/[^\s"']{3,}$/i.test(site)){toast('آدرس سایت باید با https:// شروع شود');return}
+  b.site=site;
+  const r=await call('setCfg',b);
+  if(r.err){toast(ERR[r.err]||'خطا');return}
+  CK.forEach((k)=>cfg[k]=r.cfg[k]||'');fillCfg();showBrand();
+  toast('ذخیره شد ✅ (تا یک دقیقه بعد برای همه)');
+};
+let dp=null;
+addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}).catch(()=>{});
+function showMain(on){$('#vLogin').classList.toggle('hide',on);$('#vMain').classList.toggle('hide',!on)}
+function logout(){key='';sessionStorage.removeItem('sen-ak');showMain(false)}
+async function enter(){
+  const k=$('#keyIn').value.trim();if(!k)return;
+  key=k;$('#keyErr').textContent='';
+  if(await load()){sessionStorage.setItem('sen-ak',key);showMain(true);render();fillCfg()}
+  else{key='';$('#keyErr').textContent=ERR.unauthorized}
+}
+async function load(){
+  const[u,c,o]=await Promise.all([call('users'),call('codes'),call('orders')]);
+  if(!u.users)return false;
+  users=u.users;codes=c.codes||[];orders=o.orders||[];
+  return true;
+}
+async function reload(){if(await load())render();else logout()}
+function info(u){
+  const now=Date.now(),left=(u.exp-now)/DAY;
+  if(u.exp<=now)return{st:'expired',cls:'b-bad',txt:'منقضی / بدون اشتراک',days:0};
+  if(left>UNL)return{st:'unl',cls:'b-unl',txt:'نامحدود ∞',days:Infinity};
+  const d=Math.ceil(left);
+  return d<=SOON?{st:'soon',cls:'b-warn',txt:'رو به پایان',days:d}:{st:'active',cls:'b-ok',txt:'فعال',days:d};
+}
+const dateFa=(t)=>new Date(t).toLocaleDateString('fa-IR',{year:'numeric',month:'long',day:'numeric'});
+const dtFa=(t)=>new Date(t).toLocaleString('fa-IR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const match=(i)=>flt==='all'||(flt==='active'&&i.st!=='expired')||flt===i.st;
+const codesOf=(u)=>codes.filter((c)=>c.used&&String(c.used.by).toLowerCase()===u.name.toLowerCase());
+const empty=(t)=>`<p class="muted" style="text-align:center;padding:30px">${t}</p>`;
+function renderStats(){
+  const c={all:users.length,active:0,expired:0,soon:0,unl:0};
+  users.forEach((u)=>{const i=info(u);if(i.st==='expired')c.expired++;else c.active++;if(i.st==='soon')c.soon++;if(i.st==='unl')c.unl++});
+  $('#stats').innerHTML=[['all','همه'],['active','فعال'],['soon','رو به پایان'],['expired','منقضی'],['unl','نامحدود']].map(([k,n])=>`<div class="stat${flt===k?' on':''}" data-f="${k}"><b>${fa(c[k])}</b><span class="muted">${n}</span></div>`).join('');
+}
+function renderUsers(){
+  const list=users.map((u)=>({u,i:info(u)})).filter(({u,i})=>match(i)&&(!q||u.name.toLowerCase().includes(q)||codesOf(u).some((c)=>c.code.toLowerCase().includes(q))))
+    .sort((a,b)=>(a.i.days===Infinity?1e9:a.i.days)-(b.i.days===Infinity?1e9:b.i.days)||b.u.created-a.u.created);
+  if(!list.length){$('#uList').innerHTML=empty('کاربری پیدا نشد');return}
+  $('#uList').innerHTML=list.map(({u,i})=>{
+    const n=esc(u.name),cs=codesOf(u);
+    const left=i.st==='unl'?'نامحدود':i.st==='expired'?'—':fa(i.days)+' روز';
+    const exp=i.st==='unl'||u.exp<=0?'—':dateFa(u.exp);
+    const tr=u.tr&&!u.paid?'<span class="badge b-warn">🎁 آزمایشی</span>':'';
+    const lic=cs.length?cs.map((c)=>`<span class="cd"><code>${esc(c.code)}</code><small>${fa(c.days)} روز · ${dateFa(c.used.at)}</small><button data-cc="${esc(c.code)}">کپی</button></span>`).join(''):'<span class="muted">بدون کد (هفتهٔ رایگان، خرید خودکار، یا اشتراک دستی)</span>';
+    return `<div class="glass u"><div class="uh"><span class="un" dir="auto">${n}</span><span class="row">${tr}<span class="badge ${i.cls}">${i.txt}</span></span></div>
+<div class="info"><span>مانده: <b>${left}</b></span><span>پایان: <b>${exp}</b></span><span>ساخت حساب: <b>${dateFa(u.created)}</b></span></div>
+<div class="lic"><b>🔑 کد لایسنس:</b> ${lic}</div>
+<div class="acts" data-u="${n}"><button data-a="add30">+۳۰ روز</button><button data-a="custom">روز دلخواه (اضافه)</button><button data-a="exact">${i.st==='unl'?'⏳ برگرداندن به محدود':'📅 تنظیم دقیق روز'}</button><button data-a="unl">∞ نامحدود</button><button data-a="pass">رمز جدید</button><button data-a="revoke" class="danger">لغو اشتراک</button><button data-a="del" class="danger">حذف کاربر</button></div></div>`;
+  }).join('');
+}
+function renderCodes(){
+  const list=codes.filter((c)=>cflt==='all'||(cflt==='free'&&!c.used)||(cflt==='used'&&c.used));
+  if(!list.length){$('#cList').innerHTML=empty('کدی نیست');return}
+  $('#cList').innerHTML=list.map((c)=>{
+    const st=c.used?`<span class="badge b-bad">استفاده شد · ${esc(c.used.by)} · ${dateFa(c.used.at)}</span>`:'<span class="badge b-ok">آزاد</span>';
+    return `<div class="code"><div><code>${esc(c.code)}</code> <span class="muted">· ${fa(c.days)} روز</span></div><div class="row">${st}<button data-cc="${esc(c.code)}">کپی</button><button data-cd="${esc(c.code)}" class="danger">حذف</button></div></div>`;
+  }).join('');
+}
+function renderOrders(){
+  const paid=orders.filter((o)=>o.st==='paid');
+  const sum=paid.reduce((a,o)=>a+(o.tx==='manual'?0:o.amount/1e6),0);
+  const pend=orders.filter((o)=>o.st!=='paid'&&Date.now()-o.created<ORD).length;
+  $('#oStats').innerHTML=`<div class="info"><span>پرداخت‌شده: <b>${fa(paid.length)}</b></span><span>دریافتی خودکار: <b dir="ltr">${sum.toFixed(3)} USDT</b></span><span>در انتظار: <b>${fa(pend)}</b></span></div>`;
+  if(!orders.length){$('#oList').innerHTML=empty('هنوز سفارشی نیست');return}
+  $('#oList').innerHTML=orders.map((o)=>{
+    const b=o.st==='paid'?'<span class="badge b-ok">پرداخت شد</span>':Date.now()-o.created>=ORD?'<span class="badge b-bad">منقضی</span>':'<span class="badge b-warn">در انتظار</span>';
+    const tx=o.tx?(o.tx==='manual'?'تأیید دستی':'<code>'+esc(String(o.tx).slice(0,10))+'…</code>'):'';
+    return `<div class="code"><div><b dir="auto">${esc(o.u)}</b> · ${fa(o.months)} ماه · <code>${(o.amount/1e6).toFixed(3)} USDT</code><br><span class="muted">${dtFa(o.created)} ${tx?'· '+tx:''}</span></div><div class="row">${b}${o.st==='paid'?'':`<button data-ok="${esc(o.id)}">✔ تأیید دستی</button>`}<button data-od="${esc(o.id)}" class="danger">حذف</button></div></div>`;
+  }).join('');
+}
+function render(){renderStats();renderUsers();renderOrders();renderCodes()}
+async function setDays(name,N){
+  const u=users.find((x)=>x.name===name);if(!u)return{err:'nf'};
+  if(N<=0)return call('revoke',{u:name});
+  const delta=N-Math.max(0,(u.exp-Date.now())/DAY);
+  return Math.abs(delta)<0.001?{ok:1}:call('addDays',{u:name,days:delta});
+}
+async function act(a,name){
+  let r;
+  const u=users.find((x)=>x.name===name),iu=u&&info(u);
+  if(a==='add30')r=await call('addDays',{u:name,days:30});
+  else if(a==='custom'){
+    const v=prompt('چند روز اضافه شود؟ (برای کم کردن، عدد منفی بنویس)','30');if(v===null)return;
+    const d=parseInt(en(v));if(!d){toast('عدد درست وارد کن');return}
+    r=await call('addDays',{u:name,days:d});
+  }else if(a==='exact'){
+    const unl=iu&&iu.st==='unl';
+    const v=prompt(unl?'به چند روز محدود شود؟ (از امروز)':'از امروز دقیقاً چند روز؟ (۰ = لغو اشتراک)',unl?'30':String(iu&&iu.days>0&&iu.days!==Infinity?iu.days:30));
+    if(v===null)return;
+    const d=parseInt(en(v));if(isNaN(d)||d<0){toast('عدد درست وارد کن');return}
+    r=await setDays(name,d);
+  }else if(a==='unl'){
+    if(iu&&iu.st==='unl'){toast('همین الان نامحدود است');return}
+    r=await setDays(name,36500);
+  }else if(a==='pass'){
+    const v=prompt('رمز جدید برای «'+name+'» (حداقل ۶ کاراکتر)');if(v===null)return;
+    r=await call('resetPass',{u:name,p:v});
+  }else if(a==='revoke'){if(!confirm('اشتراک «'+name+'» لغو شود؟'))return;r=await call('revoke',{u:name})}
+  else if(a==='del'){if(!confirm('کاربر «'+name+'» برای همیشه حذف شود؟'))return;r=await call('delUser',{u:name})}
+  if(r&&r.err){toast(ERR[r.err]||'خطا');return}
+  toast('انجام شد ✅');reload();
+}
+const copy=async(t)=>{try{await navigator.clipboard.writeText(t);toast('کپی شد ✅')}catch{toast('کپی نشد؛ دستی کپی کن')}};
+$('#keyGo').onclick=enter;
+$('#keyIn').addEventListener('keydown',(e)=>{if(e.key==='Enter')enter()});
+$('#out').onclick=logout;
+$('#refresh').onclick=()=>{reload();loadCfg().then(fillCfg);toast('تازه شد')};
+$('#q').addEventListener('input',(e)=>{q=e.target.value.trim().toLowerCase();renderUsers()});
+$('#stats').addEventListener('click',(e)=>{const s=e.target.closest('[data-f]');if(s){flt=s.dataset.f;renderStats();renderUsers()}});
+$('#uList').addEventListener('click',(e)=>{
+  const c=e.target.closest('button[data-cc]');if(c){copy(c.dataset.cc);return}
+  const b=e.target.closest('button[data-a]');
+  if(b)act(b.dataset.a,b.closest('.acts').dataset.u);
+});
+$('#oList').addEventListener('click',async(e)=>{
+  const k=e.target.closest('button[data-ok]');
+  if(k){
+    if(!confirm('پرداخت این سفارش دستی تأیید و اشتراک فعال شود؟'))return;
+    const r=await call('orderOk',{id:k.dataset.ok});
+    if(r.err){toast(ERR[r.err]||'خطا');return}
+    toast('تأیید شد ✅');reload();return;
+  }
+  const d=e.target.closest('button[data-od]');
+  if(d&&confirm('این سفارش حذف شود؟')){await call('delOrder',{id:d.dataset.od});toast('حذف شد');reload()}
+});
+const TABS={users:'#tUsers',orders:'#tOrders',codes:'#tCodes',make:'#tMake',set:'#tSet'};
+$('.tabs').addEventListener('click',(e)=>{
+  const b=e.target.closest('button[data-tab]');if(!b)return;
+  $$('.tabs button').forEach((x)=>x.classList.toggle('on',x===b));
+  Object.keys(TABS).forEach((k)=>$(TABS[k]).classList.toggle('hide',b.dataset.tab!==k));
+});
+$('#tCodes').addEventListener('click',async(e)=>{
+  const f=e.target.closest('button[data-cf]');
+  if(f){cflt=f.dataset.cf;$$('#cf button').forEach((x)=>x.classList.toggle('on',x===f));renderCodes();return}
+  const c=e.target.closest('button[data-cc]');if(c){copy(c.dataset.cc);return}
+  const d=e.target.closest('button[data-cd]');
+  if(d&&confirm('این کد حذف شود؟')){await call('delCode',{code:d.dataset.cd});toast('حذف شد');reload()}
+});
+$('#copyFree').onclick=()=>{const l=codes.filter((c)=>!c.used).map((c)=>c.code);if(!l.length){toast('کد آزادی نیست');return}copy(l.join('\n'))};
+$('#gGo').onclick=async()=>{
+  const btn=$('#gGo');btn.disabled=true;
+  const r=await call('gen',{days:parseInt(en($('#gDays').value))||30,count:parseInt(en($('#gCount').value))||1});
+  btn.disabled=false;
+  if(!r.codes){toast(ERR[r.err]||'خطا');return}
+  const o=$('#gOut');o.value=r.codes.join('\n');o.classList.remove('hide');$('#gCopy').classList.remove('hide');
+  toast('ساخته شد ✅');reload();
+};
+$('#gCopy').onclick=()=>copy($('#gOut').value);
+$('#cGo').onclick=async()=>{
+  $('#cErr').textContent='';
+  const r=await call('createUser',{u:$('#cName').value.trim(),p:$('#cPass').value,days:parseInt(en($('#cDays').value))||0});
+  if(r.err){$('#cErr').textContent=ERR[r.err]||'خطا';return}
+  toast('کاربر ساخته شد ✅');$('#cName').value='';$('#cPass').value='';reload();
+};
+loadCfg();
+if(key)(async()=>{if(await load()){showMain(true);render();await loadCfg();fillCfg()}else logout()})();
+})();
+</script>
+</body>
+</html>
