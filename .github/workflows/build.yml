@@ -27,7 +27,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: hesabyar-signing-key-v1
+          key: hesabyar-signing-key-v2
 
       - name: Create signing key (only if missing)
         run: |
@@ -39,7 +39,7 @@ jobs:
               -alias androiddebugkey \
               -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -dname "CN=ESMAIRO Ledger,O=SENFIB,C=IR"
           fi
 
       - name: Setup Gradle 8.7
