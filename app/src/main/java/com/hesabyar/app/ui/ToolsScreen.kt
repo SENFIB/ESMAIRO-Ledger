@@ -19,6 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+/** سیگنال: کاربر دوباره روی تب «ابزار» زده → بازگشت به شبکه ابزارها */
+internal val toolsResetSignal = androidx.compose.runtime.mutableStateOf(0)
+
 /**
  * تب «ابزار»: آب‌وهوا، مرورگر، دانلودها و یادداشت‌ها
  * در ابتدا به صورت باکس‌هایی نمایش داده می‌شوند که کاربر یکی را انتخاب می‌کند.
@@ -59,6 +62,11 @@ fun ToolsScreen(vm: MainViewModel, regionType: CalendarType) {
     var selected by rememberSaveable { mutableStateOf("") }
     val boxes = toolBoxes()
     val current = boxes.firstOrNull { it.key == selected }
+
+    // زدن دوباره تب «ابزار» از پایین → بازگشت به صفحه اصلی ابزارها
+    LaunchedEffect(toolsResetSignal.value) {
+        if (toolsResetSignal.value > 0) selected = ""
+    }
 
     BackHandler(enabled = current != null) { selected = "" }
 

@@ -33,6 +33,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.os.LocaleListCompat
 
 private const val PAGE_HOME = ""
+
+/** سیگنال: باز کردن صفحه «اشتراک پرمیوم» از بیرون (دیالوگ لایسنس) */
+internal val openPremiumSignal = androidx.compose.runtime.mutableStateOf(0)
 private const val PREFS_NAME = "hesabyar_prefs"
 private const val FISCAL_AUTO_KEY = "fiscal_auto"
 private val FISCAL_VALUES = listOf(CalendarType.GREGORIAN, CalendarType.PERSIAN, CalendarType.HIJRI)
@@ -72,6 +75,9 @@ private fun chevronIcon(): ImageVector =
 @Composable
 fun SettingsScreen(vm: MainViewModel, regionType: CalendarType) {
     var page by rememberSaveable { mutableStateOf(PAGE_HOME) }
+    LaunchedEffect(openPremiumSignal.value) {
+        if (openPremiumSignal.value > 0) page = "premium"
+    }
     BackHandler(enabled = page != PAGE_HOME) { page = parentPage(page) }
     val back = backIcon()
 

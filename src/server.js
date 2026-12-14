@@ -311,7 +311,12 @@ export class AuthDO{
       case'redeem':{
         const code=String(b.code||'').trim().toUpperCase();
         const g=await getU();if(g.e)return g.e;
-        const u=g.u,c=await st.get('k:'+code);
+        const u=g.u;
+        let c=await st.get('k:'+code);
+        if(!c&&!code.includes('-')){
+          const b2=code.replace(/[^A-Z0-9]/g,'');
+          if(b2.length===12){const f=b2.slice(0,4)+'-'+b2.slice(4,8)+'-'+b2.slice(8);c=await st.get('k:ESM-'+f)||await st.get('k:SEN-'+f);}
+        }
         if(!c)return{err:'bad_code'};
         if(c.used)return{err:'used_code'};
         u.exp=Math.max(u.exp,now)+c.days*864e5;u.paid=1;
@@ -372,7 +377,7 @@ export class AuthDO{
           const r=crypto.getRandomValues(new Uint8Array(12));
           let s='';
           for(let j=0;j<12;j++){s+=A[r[j]%A.length];if(j%4===3&&j<11)s+='-'}
-          const code='SEN-'+s;
+          const code='ESM-'+s;
           await st.put('k:'+code,{code,days,created:now,used:null});
           out.push(code);
         }
