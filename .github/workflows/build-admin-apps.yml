@@ -149,15 +149,39 @@ jobs:
           key: hesabyar-signing-key-v2
 
       # فایل امضا (کیاستور) از Secret گیت‌هاب — دائمی، جایگزین کش
+      # نردبان تشخیص: مرحله قرمز نوع خرابی محتوای Secret را می‌گوید
       - name: Restore keystore from GitHub secret
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         if: env.KEYSTORE_B64 != ''
         run: |
           mkdir -p ~/.android
-          # هم base64 خام و هم خروجی certutil (با خطوط ----- ) پذیرفته می‌شود
-          printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d '\r\n ' | base64 -d > ~/.android/debug.keystore
+          printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d '\r\n\t ' | tr -d '`' | tr -d '"' | tr -d "'" > /tmp/k.b64
+          test -s /tmp/k.b64 || { echo "::error::Secret is empty after cleanup"; exit 1; }
+          chmod 600 /tmp/k.b64
+
+      - name: Validate keystore length (min 1000 chars)
+        run: |
+          n=$(wc -c < /tmp/k.b64)
+          echo "length=$n"
+          if [ "$n" -lt 1000 ]; then
+            echo "::error::Secret content is too short ($n chars) - looks like a token, not a keystore."
+            exit 1
+          fi
+
+      - name: Validate keystore is pure base64
+        run: |
+          n=$(wc -c < /tmp/k.b64)
+          if ! grep -qE '^[A-Za-z0-9+/]+={0,2}$' /tmp/k.b64 || [ $((n % 4)) -ne 0 ]; then
+            echo "::error::Secret is not clean base64 (extra text mixed in, or truncated)."
+            exit 1
+          fi
+
+      - name: Decode keystore
+        run: |
+          base64 -d /tmp/k.b64 > ~/.android/debug.keystore
           chmod 600 ~/.android/debug.keystore
+          echo "keystore bytes: $(wc -c < ~/.android/debug.keystore)"
 
       - name: Create signing key (only if missing)
         run: |
