@@ -1,5 +1,6 @@
 const SUBS_ON=true;const E=new TextEncoder(),D=new TextDecoder();
-const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization,x-sen-dev,x-admin-key','Access-Control-Max-Age':'86400'};
+const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...CORS}});
 const sj=(w,o)=>{try{w.send(JSON.stringify(o))}catch{}};
 const b64u=(buf)=>{let s='';for(const c of new Uint8Array(buf))s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64u=(s)=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),(c)=>c.charCodeAt(0))};
@@ -57,6 +58,7 @@ async function tronIncoming(env,minTs){
 }
 const ADMIN_OPS=['gen','codes','users','addDays','revoke','delUser','createUser','resetPass','delCode','orders','orderOk','delOrder','setCfg'];
 async function api(req,env,url){
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
   const p=url.pathname;
   const body=req.method==='POST'?await req.json().catch(()=>({})):{};
   const devH=String(req.headers.get('x-sen-dev')||'');
