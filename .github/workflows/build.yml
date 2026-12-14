@@ -29,6 +29,16 @@ jobs:
           path: ~/.android/debug.keystore
           key: hesabyar-signing-key-v2
 
+      # فایل امضا (کیاستور) از Secret گیت‌هاب — دائمی، جایگزین کش
+      - name: Restore keystore from GitHub secret
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          mkdir -p ~/.android
+          printf '%s' "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          chmod 600 ~/.android/debug.keystore
+
       - name: Create signing key (only if missing)
         run: |
           mkdir -p ~/.android
@@ -41,16 +51,6 @@ jobs:
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=ESMAIRO Ledger,O=SENFIB,C=IR"
           fi
-
-      # پشتیبان کیاستور روی R2 کلودفلر — تا وقتی secretها اضافه نشده‌اند رد می‌شود
-      - name: Backup keystore to Cloudflare R2
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: |
-          npx -y wrangler@4 r2 bucket create esmairo-keys || true
-          npx -y wrangler@4 r2 object put esmairo-keys/esmairo-ledger/debug.keystore --file "$HOME/.android/debug.keystore"
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
