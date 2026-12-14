@@ -44,6 +44,8 @@ private const val PAGE_HOME = ""
 
 /** سیگنال: باز کردن صفحه «اشتراک پرمیوم» از بیرون (دیالوگ لایسنس) */
 internal val openPremiumSignal = androidx.compose.runtime.mutableStateOf(0)
+/** سیگنال: کاربر دوباره روی تب «تنظیمات» زده → بازگشت به خانه تنظیمات */
+internal val settingsResetSignal = androidx.compose.runtime.mutableStateOf(0)
 
 /** نمایش عدد بدون اعشار اضافه */
 internal fun numStr(d: Double): String =
@@ -100,6 +102,11 @@ private fun chevronIcon(): ImageVector =
 @Composable
 fun SettingsScreen(vm: MainViewModel, regionType: CalendarType) {
     var page by rememberSaveable { mutableStateOf(PAGE_HOME) }
+
+    // زدن دوباره تب «تنظیمات» از پایین → برگشت به صفحه اصلی تنظیمات
+    LaunchedEffect(settingsResetSignal.value) {
+        if (settingsResetSignal.value > 0) page = PAGE_HOME
+    }
     LaunchedEffect(openPremiumSignal.value) {
         if (openPremiumSignal.value > 0) page = "premium"
     }

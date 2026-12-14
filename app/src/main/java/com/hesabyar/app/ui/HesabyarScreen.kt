@@ -85,7 +85,12 @@ fun HesabyarScreen(vm: MainViewModel = viewModel()) {
     StartupLocationRequest(onNeedManual = { showManualCity = true })
 
     val onTab: (Int) -> Unit = { page ->
-        if (page == 1 && pagerState.currentPage == 1) toolsResetSignal.value++
+        // زدن دوباره تبِ در حال نمایش → برگشت به صفحه اصلی همان تب
+        if (page == pagerState.currentPage) when (page) {
+            0 -> acctResetSignal.value++
+            1 -> toolsResetSignal.value++
+            else -> settingsResetSignal.value++
+        }
         scope.launch { pagerState.animateScrollToPage(page) }
     }
 
