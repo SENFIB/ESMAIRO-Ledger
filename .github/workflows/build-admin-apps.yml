@@ -7,6 +7,9 @@ on:
     paths:
       - '.github/workflows/build-admin-apps.yml'
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     name: Admin Windows
@@ -211,3 +214,33 @@ jobs:
           path: admin-android/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publish downloads release
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ESMAIRO-Admin-Ledger-windows
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: ESMAIRO-Admin-Ledger-android
+          path: out
+      - name: Pack files
+        run: |
+          set -e
+          cd out
+          if [ -f app-debug.apk ]; then mv app-debug.apk ESMAIRO-Admin-Ledger-android.apk; fi
+          zip -rq ESMAIRO-Admin-Ledger-windows.zip "ESMAIRO Admin Ledger-win32-x64"
+          ls -la
+      - name: Upload to release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release view download-latest >/dev/null 2>&1 || gh release create download-latest --title "دانلود — هر ۴ خروجی" --notes "APK لجر · exe ویندوز لجر · APK ادمین · exe ویندوز ادمین" || true
+          gh release upload download-latest out/ESMAIRO-Admin-Ledger-android.apk out/ESMAIRO-Admin-Ledger-windows.zip --clobber || { sleep 8; gh release upload download-latest out/ESMAIRO-Admin-Ledger-android.apk out/ESMAIRO-Admin-Ledger-windows.zip --clobber; }
