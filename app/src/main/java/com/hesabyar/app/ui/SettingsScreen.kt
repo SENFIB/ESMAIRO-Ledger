@@ -27,6 +27,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -122,8 +126,38 @@ fun SettingsScreen(vm: MainViewModel, regionType: CalendarType) {
                 page == "feedback" -> FeedbackPage()
             }
             Spacer(modifier = Modifier.height(16.dp))
+            PowerFooter()
         }
     }
+}
+
+// ---------- پاورلاین: متن «قدرت گرفته از …» (از پنل ادمین خوانده می‌شود) ----------
+@Composable
+private fun PowerFooter() {
+    var text by remember { mutableStateOf("قدرت گرفته از اسماعیل") }
+    LaunchedEffect(Unit) {
+        try {
+            val o = withContext(Dispatchers.IO) { post("/api/config", JSONObject(), null) }
+            if (o != null) {
+                val t = when (java.util.Locale.getDefault().language) {
+                    "en" -> o.optString("powerEn")
+                    "ar" -> o.optString("powerAr")
+                    else -> o.optString("power")
+                }
+                if (t.isNotBlank()) text = t
+            }
+        } catch (_: Exception) {
+        }
+    }
+    Text(
+        text = text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+    )
 }
 
 @Composable

@@ -209,10 +209,10 @@ export class AuthDO{
       if(this.rl.size>3000)for(const[x,v]of this.rl)if(now-v.t>3600e3)this.rl.delete(x);
     };
     const pub=(u,app)=>{
-      if(b.free)return{name:u.name,exp:0,active:false,created:u.created,trial:false,locked:false};
-      if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false,nick:u.nick||''};
-      const locked=!!(u.tr&&!u.paid&&!app);
-      return{name:u.name,exp:locked?0:u.exp,active:!locked&&u.exp>now,created:u.created,trial:!!(u.tr&&!u.paid),locked,nick:u.nick||''};
+      if(b.free)return{name:u.name,exp:0,active:false,created:u.created,trial:false,locked:false,paid:false};
+      if(!SUBS_ON)return{name:u.name,exp:now+3650*864e5,active:true,created:u.created,trial:false,locked:false,nick:u.nick||'',paid:!!u.paid};
+      const locked=!!(u.tr&&!u.paid);
+      return{name:u.name,exp:locked?0:u.exp,active:!locked&&u.exp>now,created:u.created,trial:!!(u.tr&&!u.paid),locked,nick:u.nick||'',paid:!!u.paid};
     };
     const adm=(u)=>({name:u.name,exp:u.exp,active:u.exp>now,created:u.created,tr:!!u.tr,paid:!!u.paid});
     const newSv=()=>b64u(crypto.getRandomValues(new Uint8Array(9)));
@@ -223,7 +223,7 @@ export class AuthDO{
     };
     const make=async(n,p,days)=>{
       const salt=crypto.getRandomValues(new Uint8Array(16));
-      const u={name:String(n).trim(),salt:b64u(salt),hash:await this.hash(String(p),salt),exp:days>0?now+days*864e5:0,created:now};
+      const u={name:String(n).trim(),salt:b64u(salt),hash:await this.hash(String(p),salt),exp:days>0?now+days*864e5:0,created:now,paid:days>0?1:0};
       await st.put(key(n),u);
       return u;
     };
