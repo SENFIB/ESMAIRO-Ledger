@@ -1,4 +1,4 @@
-name: Build ESMAIRO Party Admin
+name: Build ESMAIRO Admin Ledger
 
 on:
   workflow_dispatch:
@@ -62,9 +62,9 @@ jobs:
           cd adm
           cat > package.json <<'EOF'
           {
-            "name": "esmairo-party-admin",
+            "name": "esmairo-admin-ledger",
             "version": "1.0.0",
-            "description": "ESMAIRO Party Admin",
+            "description": "ESMAIRO Admin Ledger",
             "author": "ESMAIRO",
             "main": "main.js",
             "devDependencies": { "electron": "^31.0.0" }
@@ -74,7 +74,7 @@ jobs:
           const {app,BrowserWindow,shell,Menu}=require('electron');
           const path=require('path');
           const URL='https://senparty.efmfib-1373.workers.dev/admin';
-          const TITLE='ESMAIRO Party Admin';
+          const TITLE='ESMAIRO Admin Ledger';
           let win=null;
           function offline(){
             const h=`<meta charset=utf-8><body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0b14;color:#fff;font:16px Tahoma,sans-serif;direction:rtl"><h2>اتصال برقرار نشد</h2><p>اینترنت را بررسی کنید.</p><button onclick='location.href=${JSON.stringify(URL)}' style="padding:10px 26px;border-radius:20px;border:1px solid #d4af37;background:#1b1628;color:#f5d77a;font:inherit;cursor:pointer">تلاش دوباره</button>`;
@@ -114,13 +114,13 @@ jobs:
           cd adm
           ICON=""
           if [ -f icon.ico ]; then ICON="--icon=icon.ico"; fi
-          npx @electron/packager . "ESMAIRO Party Admin" --platform=win32 --arch=x64 --out=out --overwrite --asar $ICON
+          npx @electron/packager . "ESMAIRO Admin Ledger" --platform=win32 --arch=x64 --out=out --overwrite --asar $ICON
           echo "### Admin Windows size" >> "$GITHUB_STEP_SUMMARY"
           du -sh out/* >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ESMAIRO-Party-Admin-windows
+          name: ESMAIRO-Admin-Ledger-windows
           path: adm/out
           if-no-files-found: error
           retention-days: 30
@@ -174,12 +174,12 @@ jobs:
           npm init -y >/dev/null
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           cat > www/index.html <<'EOF'
-          <!doctype html><meta charset="utf-8"><title>ESMAIRO Party Admin</title><body style="background:#0b0b14;color:#fff">ESMAIRO Party Admin</body>
+          <!doctype html><meta charset="utf-8"><title>ESMAIRO Admin Ledger</title><body style="background:#0b0b14;color:#fff">ESMAIRO Admin Ledger</body>
           EOF
           cat > capacitor.config.json <<'EOF'
           {
-            "appId": "com.sen.party.admin",
-            "appName": "ESMAIRO Party Admin",
+            "appId": "com.esmairo.ledger.admin",
+            "appName": "ESMAIRO Admin Ledger",
             "webDir": "www",
             "server": {
               "url": "https://senparty.efmfib-1373.workers.dev/admin",
@@ -207,7 +207,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ESMAIRO-Party-Admin-android
+          name: ESMAIRO-Admin-Ledger-android
           path: admin-android/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
