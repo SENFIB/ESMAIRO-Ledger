@@ -8,6 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
+/** سیگنال: زدن آیتم قفل‌شده → دیالوگ لایسنس دوباره باز شود */
+internal val licenseGateSignal = androidx.compose.runtime.mutableStateOf(0)
+
 /**
  * وضعیت اشتراک (لایسنس) کاربر.
  * - تا اولین پاسخ سرور: همه‌چیز باز است (آفلاین کار نمی‌کند).
@@ -21,6 +24,8 @@ object License {
     /** لایسنس پرداخت/اعطا‌شده — فقط paid=1 یعنی مجوز واقعی */
     var paid by mutableStateOf(true)
     var checking by mutableStateOf(false)
+    /** تاریخ انقضا (میلی‌ثانیه epoch) */
+    var exp by mutableStateOf(0L)
 
     /** حالت محدود: پاسخ آمده و اشتراک فعال نیست */
     val restricted: Boolean get() = known && !(active && paid)
@@ -33,6 +38,7 @@ object License {
         known = p.getBoolean("led_lic_known", false)
         active = p.getBoolean("led_lic_active", true)
         paid = p.getBoolean("led_lic_paid", true)
+        exp = p.getLong("led_lic_exp", 0L)
     }
 
     private fun save(ctx: Context) {
@@ -40,6 +46,7 @@ object License {
             .putBoolean("led_lic_known", known)
             .putBoolean("led_lic_active", active)
             .putBoolean("led_lic_paid", paid)
+            .putLong("led_lic_exp", exp)
             .apply()
     }
 
@@ -57,6 +64,7 @@ object License {
             known = true
             active = u.optBoolean("active")
             paid = u.optBoolean("paid", false)
+            exp = u.optLong("exp", 0L)
             save(ctx)
             true
         } finally {
@@ -80,6 +88,7 @@ object License {
                 known = true
                 active = u?.optBoolean("active") ?: true
                 paid = u?.optBoolean("paid") ?: true
+                exp = u?.optLong("exp") ?: 0L
                 save(ctx)
                 "ok"
             }
