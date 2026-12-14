@@ -37,7 +37,7 @@ object License {
         val p = prefs(ctx)
         known = p.getBoolean("led_lic_known", false)
         active = p.getBoolean("led_lic_active", true)
-        paid = p.getBoolean("led_lic_paid", true)
+        paid = p.getBoolean("led_lic_paid", false)
         exp = p.getLong("led_lic_exp", 0L)
     }
 

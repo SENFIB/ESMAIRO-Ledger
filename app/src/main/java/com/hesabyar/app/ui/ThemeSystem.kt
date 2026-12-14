@@ -60,17 +60,6 @@ class Palette(val name: Loc, val light: ModeColors, val dark: ModeColors)
 
 val PALETTES = listOf(
     Palette(
-        Loc("زمرد", "Emerald", "زمردي"),
-        light = ModeColors(
-            Color(0xFF0F766E), Color(0xFFCCEBE6), Color(0xFF0B3B36),
-            Color(0xFFFFFFFF), Color(0xFFE3F3EF), Color(0xFFF6FBFA)
-        ),
-        dark = ModeColors(
-            Color(0xFF5EEAD4), Color(0xFF134E48), Color(0xFFCCFBF1),
-            Color(0xFF1E293B), Color(0xFF0B1F2A), Color(0xFF111827)
-        )
-    ),
-    Palette(
         Loc("اقیانوس", "Ocean", "محيط"),
         light = ModeColors(
             Color(0xFF1D4ED8), Color(0xFFDBEAFE), Color(0xFF1E3A8A),
@@ -79,6 +68,17 @@ val PALETTES = listOf(
         dark = ModeColors(
             Color(0xFF93C5FD), Color(0xFF1E3A8A), Color(0xFFDBEAFE),
             Color(0xFF1E293B), Color(0xFF0B1A33), Color(0xFF0F172A)
+        )
+    ),
+    Palette(
+        Loc("زمرد", "Emerald", "زمردي"),
+        light = ModeColors(
+            Color(0xFF0F766E), Color(0xFFCCEBE6), Color(0xFF0B3B36),
+            Color(0xFFFFFFFF), Color(0xFFE3F3EF), Color(0xFFF6FBFA)
+        ),
+        dark = ModeColors(
+            Color(0xFF5EEAD4), Color(0xFF134E48), Color(0xFFCCFBF1),
+            Color(0xFF1E293B), Color(0xFF0B1F2A), Color(0xFF111827)
         )
     ),
     Palette(
