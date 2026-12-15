@@ -3,75 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESMAIRO Ledger — Windows</title>
+<title>ESMAIRO Ledger</title>
 <style>
   :root{
-    --bg:#f4f6fb; --card:#ffffff; --text:#111827; --muted:#6b7280;
-    --primary:#2563eb; --primary-ink:#ffffff; --danger:#dc2626; --ok:#16a34a;
-    --border:#e5e7eb; --chip:#eef2ff;
+    --primary:#1D4ED8; --container:#DBEAFE; --onContainer:#1E3A8A;
+    --surface:#ffffff; --bgTop:#E0ECFF; --bgBottom:#F5F9FF;
+    --text:#111827; --muted:#6b7280; --border:#dbe6f7;
+    --danger:#dc2626; --ok:#16a34a; --chip:#DBEAFE; --chipInk:#1E3A8A;
+    --glass:rgba(255,255,255,.72); --shadow:0 4px 18px rgba(29,78,216,.08);
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#0f172a; --card:#1e293b; --text:#e5e7eb; --muted:#94a3b8;
-      --primary:#3b82f6; --chip:#1e3a5f; --border:#334155; }
+  html[data-theme="dark"]{
+    --primary:#93C5FD; --container:#1E3A8A; --onContainer:#DBEAFE;
+    --surface:#1E293B; --bgTop:#0B1A33; --bgBottom:#0F172A;
+    --text:#E5E7EB; --muted:#94a3b8; --border:#334155;
+    --chip:#1E3A8A; --chipInk:#DBEAFE;
+    --glass:rgba(15,23,42,.72); --shadow:0 4px 18px rgba(0,0,0,.35);
   }
   *{ box-sizing:border-box; }
+  html,body{ height:100%; }
   body{
-    margin:0; background:var(--bg); color:var(--text);
+    margin:0; color:var(--text);
+    background:linear-gradient(180deg, var(--bgTop), var(--bgBottom));
+    background-attachment:fixed;
     font-family:Vazirmatn, Tahoma, "Segoe UI", sans-serif;
     font-size:15px; line-height:1.6;
   }
-  header{
-    position:sticky; top:0; z-index:5; background:var(--card);
+  header.glass{
+    position:sticky; top:0; z-index:20;
+    background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
     border-bottom:1px solid var(--border);
-    display:flex; align-items:center; gap:12px; padding:10px 16px; flex-wrap:wrap;
+    display:flex; align-items:center; gap:10px; padding:9px 16px; flex-wrap:wrap;
   }
-  .brand{ font-weight:800; font-size:17px; color:var(--primary); letter-spacing:.2px; }
-  nav{ display:flex; gap:6px; flex:1; flex-wrap:wrap; }
-  nav button{
-    border:1px solid var(--border); background:var(--bg); color:var(--text);
-    padding:7px 14px; border-radius:999px; cursor:pointer; font-size:14px;
+  .brand{ font-weight:800; font-size:17px; color:var(--primary); letter-spacing:.2px;
+    display:flex; align-items:center; gap:8px; }
+  .brand img{ width:26px; height:26px; border-radius:7px; }
+  .clock{ flex:1; text-align:center; font-size:13px; color:var(--muted); min-width:150px; }
+  .clock b{ color:var(--text); font-size:15px; }
+  .hbtn{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    padding:6px 11px; border-radius:10px; cursor:pointer; font-size:13px; font-family:inherit;
+    display:flex; align-items:center; gap:5px;
   }
-  nav button.active{ background:var(--primary); color:var(--primary-ink); border-color:var(--primary); font-weight:700; }
-  #langBtn{ border:1px solid var(--border); background:var(--bg); color:var(--text);
-    padding:7px 12px; border-radius:10px; cursor:pointer; }
-  main{ max-width:980px; margin:0 auto; padding:16px; }
-  .card{ background:var(--card); border:1px solid var(--border); border-radius:14px;
-    padding:16px; margin-bottom:14px; }
-  h2{ margin:0 0 10px; font-size:18px; }
-  h3{ margin:14px 0 8px; font-size:15px; }
+  .hbtn:hover{ border-color:var(--primary); color:var(--primary); }
+  main{ max-width:1000px; margin:0 auto; padding:14px 14px calc(84px + env(safe-area-inset-bottom)); }
+  nav.tabbar{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:30;
+    display:flex; gap:4px; padding:6px; width:min(430px, calc(100% - 24px));
+    background:var(--glass); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow);
+  }
+  nav.tabbar button{
+    flex:1; border:0; background:transparent; color:var(--text); cursor:pointer;
+    padding:7px 4px; border-radius:16px; font-family:inherit; font-size:12.5px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  nav.tabbar button svg{ width:21px; height:21px; fill:currentColor; }
+  nav.tabbar button.active{ background:color-mix(in srgb, var(--primary) 16%, transparent); font-weight:800; color:var(--primary); }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:16px; margin-bottom:13px; box-shadow:var(--shadow);
+  }
+  h2{ margin:0 0 10px; font-size:17px; display:flex; align-items:center; gap:8px; }
+  h3{ margin:14px 0 8px; font-size:14.5px; }
   .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
-  input, select, textarea{
+  .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  @media (max-width:640px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+  input,select,textarea{
     width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:10px;
-    background:var(--bg); color:var(--text); font-family:inherit; font-size:14px;
+    background:var(--bgBottom); color:var(--text); font-family:inherit; font-size:14px;
   }
+  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea{ background:#0f172a; }
   textarea{ min-height:60px; resize:vertical; }
   button.btn{
-    border:0; background:var(--primary); color:var(--primary-ink);
+    border:0; background:var(--primary); color:#fff;
     padding:10px 16px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:700;
     font-family:inherit;
   }
-  button.btn.secondary{ background:var(--bg); color:var(--text); border:1px solid var(--border); font-weight:400; }
-  button.btn.danger{ background:var(--danger); }
+  html[data-theme="dark"] button.btn{ color:#0b1a33; }
+  button.btn.secondary{ background:var(--surface); color:var(--text); border:1px solid var(--border); font-weight:400; }
+  button.btn.danger{ background:var(--danger); color:#fff; }
   button.btn:disabled{ opacity:.6; cursor:default; }
   .chips{ display:flex; gap:6px; flex-wrap:wrap; }
   .chip{
-    border:1px solid var(--border); background:var(--bg); color:var(--text);
-    padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px; font-family:inherit;
   }
-  .chip.on{ background:var(--chip); border-color:var(--primary); color:var(--primary); font-weight:700; }
+  .chip.on{ background:var(--chip); border-color:var(--primary); color:var(--chipInk); font-weight:700; }
   .summary{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   @media (max-width:640px){ .summary{ grid-template-columns:1fr; } }
-  .sum{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .sum{ background:var(--bgBottom); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  html[data-theme="dark"] .sum{ background:#0f172a; }
   .sum .lbl{ font-size:12px; color:var(--muted); }
   .sum .val{ font-size:20px; font-weight:800; }
   .val.pos{ color:var(--ok); } .val.neg{ color:var(--danger); }
   ul.list{ list-style:none; margin:0; padding:0; }
-  ul.list li{
-    display:flex; align-items:center; gap:10px; padding:9px 4px;
-    border-bottom:1px solid var(--border);
-  }
+  ul.list li{ display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--border); }
   ul.list li:last-child{ border-bottom:0; }
   ul.list .main{ flex:1; min-width:0; }
   ul.list .t{ font-weight:700; }
@@ -80,216 +107,537 @@
   ul.list .amt.pos{ color:var(--ok); } ul.list .amt.neg{ color:var(--danger); }
   .done .t{ text-decoration:line-through; color:var(--muted); }
   .iconbtn{
-    border:1px solid var(--border); background:var(--bg); color:var(--muted);
-    border-radius:8px; padding:4px 9px; cursor:pointer; font-size:13px;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    border-radius:8px; padding:4px 9px; cursor:pointer; font-size:13px; font-family:inherit;
   }
+  .iconbtn:hover{ color:var(--danger); border-color:var(--danger); }
   .hint{ font-size:13px; color:var(--muted); }
   .msg{ padding:10px 12px; border-radius:10px; font-size:14px; margin-top:10px; display:none; }
   .msg.ok{ display:block; background:#dcfce7; color:#14532d; }
   .msg.err{ display:block; background:#fee2e2; color:#7f1d1d; }
-  @media (prefers-color-scheme: dark){
-    .msg.ok{ background:#14532d; color:#dcfce7; } .msg.err{ background:#7f1d1d; color:#fee2e2; }
+  html[data-theme="dark"] .msg.ok{ background:#14532d; color:#dcfce7; }
+  html[data-theme="dark"] .msg.err{ background:#7f1d1d; color:#fee2e2; }
+  .empty{ color:var(--muted); font-size:14px; padding:8px 0; text-align:center; }
+  footer{ text-align:center; color:var(--muted); font-size:12px; padding:6px 10px 90px; }
+  /* ---- box grids (accounting + tools) ---- */
+  .boxgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:12px; }
+  .box{
+    position:relative; text-align:start; cursor:pointer; font-family:inherit;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:14px; box-shadow:var(--shadow); color:var(--text);
+    display:flex; gap:12px; align-items:center; transition:transform .06s ease, border-color .1s;
   }
-  .empty{ color:var(--muted); font-size:14px; padding:8px 0; }
-  footer{ text-align:center; color:var(--muted); font-size:12px; padding:18px 10px 30px; }
+  .box:hover{ border-color:var(--primary); transform:translateY(-1px); }
+  .box .g{ font-size:30px; line-height:1; width:44px; text-align:center; flex:none; }
+  .box .tt{ font-weight:800; font-size:15px; }
+  .box .ss{ font-size:12.5px; color:var(--muted); }
+  .box .lock{
+    position:absolute; top:9px; inset-inline-end:10px; font-size:14px;
+    background:var(--chip); color:var(--chipInk); border-radius:8px; padding:1px 7px; font-weight:700;
+  }
+  .box.locked{ opacity:.75; }
+  /* ---- tool page header ---- */
+  .toolhead{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .toolhead .back{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    border-radius:10px; padding:7px 13px; cursor:pointer; font-size:14px; font-family:inherit;
+  }
+  .toolhead .name{ font-size:17px; font-weight:800; }
+  /* ---- calculator ---- */
+  .calc{ max-width:340px; margin:0 auto; }
+  .calc .screen{
+    background:var(--bgBottom); border:1px solid var(--border); border-radius:14px;
+    padding:14px; text-align:dir; min-height:64px; word-break:break-all;
+    font-size:26px; font-weight:800; direction:ltr; text-align:right; margin-bottom:10px;
+  }
+  html[data-theme="dark"] .calc .screen{ background:#0f172a; }
+  .calc .screen .sub{ font-size:13px; font-weight:400; color:var(--muted); min-height:18px; }
+  .keys{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .keys.sci{ grid-template-columns:repeat(5,1fr); }
+  .keys button{
+    padding:14px 4px; font-size:17px; border-radius:12px; cursor:pointer; font-family:inherit;
+    border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:700;
+  }
+  .keys button.op{ background:var(--chip); color:var(--chipInk); border-color:var(--primary); }
+  .keys button.eq{ background:var(--primary); color:#fff; border-color:var(--primary); }
+  html[data-theme="dark"] .keys button.eq{ color:#0b1a33; }
+  .keys button.fn{ font-size:14px; background:var(--bgBottom); }
+  html[data-theme="dark"] .keys button.fn{ background:#0f172a; }
+  /* ---- weather ---- */
   .wx{ font-size:34px; }
   .wxrow{ display:flex; align-items:center; gap:14px; }
   .days{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px; }
   @media (max-width:640px){ .days{ grid-template-columns:repeat(2,1fr); } }
-  .day{ background:var(--bg); border:1px solid var(--border); border-radius:10px;
-    padding:8px; text-align:center; font-size:13px; }
+  .day{ background:var(--bgBottom); border:1px solid var(--border); border-radius:10px; padding:8px; text-align:center; font-size:13px; }
+  html[data-theme="dark"] .day{ background:#0f172a; }
   .searchres{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
-  .searchres button{ text-align:start; }
+  /* ---- dialog ---- */
+  .overlay{
+    position:fixed; inset:0; z-index:60; background:rgba(2,8,23,.55);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .dialog{
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    padding:20px; width:min(430px,100%); box-shadow:0 18px 50px rgba(0,0,0,.35);
+    max-height:86vh; overflow:auto;
+  }
+  .dialog h3{ margin:0 0 8px; font-size:17px; }
+  .dialog .acts{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  /* ---- report bars ---- */
+  .bars{ display:flex; flex-direction:column; gap:7px; margin-top:8px; }
+  .barRow{ display:flex; align-items:center; gap:8px; font-size:13px; }
+  .barRow .nm{ width:110px; flex:none; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .barRow .tr{ flex:1; background:var(--bgBottom); border-radius:8px; height:16px; overflow:hidden; }
+  html[data-theme="dark"] .barRow .tr{ background:#0f172a; }
+  .barRow .fl{ height:100%; background:var(--primary); border-radius:8px; }
+  .barRow .vl{ width:90px; flex:none; text-align:dir; font-weight:700; direction:ltr; text-align:right; }
+  /* ---- misc ---- */
+  .seg{ display:flex; gap:6px; flex-wrap:wrap; }
+  .rateCard{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .rateCard input{ width:140px; }
+  .kpi{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+  .aboutLogo{ width:74px; height:74px; border-radius:18px; display:block; margin:4px auto 10px; }
+  .swatchRow{ display:flex; gap:8px; flex-wrap:wrap; }
+  .swatch{ width:34px; height:34px; border-radius:50%; border:2px solid var(--border); cursor:pointer; }
+  .swatch.on{ border-color:var(--text); outline:2px solid var(--primary); }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">ESMAIRO Ledger</div>
-  <nav id="tabs"></nav>
-  <button id="langBtn" title="Language"></button>
+<header class="glass">
+  <div class="brand"><img src="icon.png" alt="" onerror="this.style.display='none'">ESMAIRO Ledger</div>
+  <div class="clock" id="clockBox"></div>
+  <button class="hbtn" id="wxChip" title="Weather">--°</button>
+  <button class="hbtn" id="themeBtn" title="Theme">◐</button>
+  <button class="hbtn" id="langBtn"></button>
 </header>
 
 <main id="app"></main>
-
+<nav class="tabbar" id="tabbar"></nav>
 <footer id="foot"></footer>
 
 <script>
 "use strict";
+/* ==================================================================
+   ESMAIRO Ledger — Windows (mirror of the Android app)
+   tabs: 0 accounting · 1 tools · 2 settings   (same as Android)
+   ================================================================== */
+const LANGS = ["fa","en","ar"];
+const LANG_IDX = { fa:0, en:1, ar:2 };
+const DIRS = ["rtl","ltr","rtl"];
+function L(k){
+  const a = T[k];
+  if (!a) return k;
+  return a[LANG_IDX[state.lang]] || a[0];
+}
+function tr3(fa,en,ar){ return [fa,en,ar]; }
 
-/* ================= state ================= */
+/* ---------------- i18n (fa, en, ar) ---------------- */
+const T = {
+  tabLedger: tr3("حسابداری","Ledger","دفتر الحسابات"),
+  tabTools:  tr3("ابزار","Tools","الأدوات"),
+  tabSettings: tr3("تنظیمات","Settings","الإعدادات"),
+  foot: tr3("نسخه ویندوز — داده‌ها فقط روی همین کامپیوتر (مرورگر) ذخیره می‌شود.",
+            "Windows version — data is stored only on this computer (browser).",
+            "نسخة ويندوز — تُحفظ البيانات على هذا الجهاز فقط (المتصفح)."),
+  /* accounting home */
+  accTx: tr3("تراکنش‌ها","Transactions","المعاملات"),
+  accTxSub: tr3("ثبت دریافت و پرداخت","Income and expense","قيد المقبوضات والمدفوعات"),
+  accRep: tr3("گزارش‌ها","Reports","التقارير"),
+  accRepSub: tr3("گزارش‌های مالی","Financial reports","التقارير المالية"),
+  accChq: tr3("چک و سفته","Cheques & notes","الشيكات والسندات"),
+  accChqSub: tr3("مدیریت چک و سفته","Cheque management","إدارة الشيكات"),
+  accSms: tr3("پیامک‌ها","SMS","الرسائل"),
+  accSmsSub: tr3("خوانش پیامک بانکی","Bank SMS parsing","قراءة رسائل البنك"),
+  accInv: tr3("کالاها","Inventory","المخزون"),
+  accInvSub: tr3("کالا و انبار","Goods and stock","المخزون"),
+  accSal: tr3("حقوق و دستمزد","Salary & wages","الرواتب والأجور"),
+  accSalSub: tr3("حقوق کارکنان","Employee payroll","رواتب الموظفين"),
+  accHome: tr3("حسابداری","Accounting","المحاسبة"),
+  /* transactions */
+  balance: tr3("مانده","Balance","الرصيد"),
+  income: tr3("درآمد","Income","الدخل"),
+  expense: tr3("هزینه","Expense","المصروف"),
+  newTx: tr3("تراکنش جدید","New transaction","معاملة جديدة"),
+  title: tr3("عنوان","Description","البيان"),
+  amount: tr3("مبلغ","Amount","المبلغ"),
+  amountT: tr3("مبلغ (تومان)","Amount (Toman)","المبلغ (تومان)"),
+  category: tr3("دسته‌بندی","Category","الفئة"),
+  add: tr3("افزودن","Add","إضافة"),
+  del: tr3("حذف","Delete","حذف"),
+  cancel: tr3("لغو","Cancel","إلغاء"),
+  typeExpense: tr3("هزینه","Expense","مصروف"),
+  typeIncome: tr3("درآمد","Income","دخل"),
+  empty: tr3("هنوز تراکنشی ثبت نشده است.","No transactions yet.","لا توجد معاملات بعد."),
+  period: tr3("بازه گزارش","Report period","الفترة"),
+  daily: tr3("امروز","Today","اليوم"),
+  weekly: tr3("هفته","Week","الأسبوع"),
+  monthly: tr3("ماه","Month","الشهر"),
+  yearly: tr3("سال","Year","السنة"),
+  all: tr3("همه","All","الكل"),
+  count: tr3("تعداد","Count","العدد"),
+  custom: tr3("از تا","Custom","مخصص"),
+  fromD: tr3("از تاریخ","From","من"),
+  toD: tr3("تا تاریخ","To","إلى"),
+  searchPhoto: tr3("جست‌وجو با عکس","Search by photo","بحث بالصورة"),
+  /* reports */
+  repT: tr3("گزارش‌های مالی","Financial reports","التقارير المالية"),
+  totalIn: tr3("مجموع درآمد","Total income","إجمالي الدخل"),
+  totalEx: tr3("مجموع هزینه","Total expense","إجمالي المصروف"),
+  balanceEx: tr3("مانده (درآمد منهای هزینه)","Balance (income minus expense)","الرصيد (الدخل ناقص المصروف)"),
+  byCat: tr3("بر اساس دسته‌بندی","By category","حسب الفئة"),
+  listTx: tr3("فهرست تراکنش‌ها","Transactions","المعاملات"),
+  noneInPeriod: tr3("موردی در این بازه نیست.","No items in this period.","لا توجد عناصر في هذه الفترة."),
+  sortDate: tr3("بر اساس تاریخ","By date","حسب التاريخ"),
+  sortAmount: tr3("بر اساس مبلغ","By amount","حسب المبلغ"),
+  /* cheques */
+  chqT: tr3("چک و سفته","Cheques & notes","الشيكات والسندات"),
+  chqPay: tr3("پرداختی (صادر)","Issued","صادر"),
+  chqGet: tr3("دریافتی (وصول)","Received","وارد"),
+  chqDue: tr3("سررسید","Due date","تاريخ الاستحقاق"),
+  chqAdd: tr3("افزودن چک","Add cheque","إضافة شيك"),
+  chqDone: tr3("تسویه شد","Settled","تم التسوية"),
+  chqOpen: tr3("باز","Open","مفتوح"),
+  chqEmpty: tr3("چکی ثبت نشده است.","No cheques yet.","لا توجد شيكات بعد."),
+  /* sms (device limited) */
+  smsT: tr3("پیامک‌های بانکی","Bank SMS","رسائل البنك"),
+  smsNote: tr3("خوانش خودکار پیامک بانکی فقط در نسخه اندروید (با دسترسی پیامک) ممکن است. در نسخه ویندوز می‌توانید پیام را دستی وارد کنید.",
+               "Automatic bank-SMS parsing only exists in the Android version (SMS permission). On Windows you can enter the message manually.",
+               "قراءة رسائل البنك تلقائياً متاحة في نسخة أندرويد فقط (صلاحية الرسائل). في ويندوز أدخل الرسالة يدوياً."),
+  smsText: tr3("متن پیام","Message text","نص الرسالة"),
+  smsParse: tr3("تشخیص تراکنش","Parse transaction","تحليل المعاملة"),
+  smsParsed: tr3("مبلغ تشخیص داده شد — برای ثبت، عنوان را بنویسید.","Amount detected — enter a description to save.","تم اكتشاف المبلغ — أدخل البيان للحفظ."),
+  smsNoAmt: tr3("مبلغی در متن پیدا نشد.","No amount found in the text.","لم يُعثر على مبلغ في النص."),
+  /* inventory */
+  invT: tr3("کالاها و انبار","Inventory","المخزون"),
+  invName: tr3("نام کالا","Item name","اسم الصنف"),
+  invQty: tr3("تعداد","Qty","الكمية"),
+  invPrice: tr3("قیمت واحد","Unit price","سعر الوحدة"),
+  invAdd: tr3("افزودن کالا","Add item","إضافة صنف"),
+  invValue: tr3("ارزش کل","Total value","القيمة الإجمالية"),
+  invEmpty: tr3("کالایی ثبت نشده است.","No items yet.","لا توجد أصناف بعد."),
+  /* salary */
+  salT: tr3("حقوق و دستمزد","Salary & wages","الرواتب والأجور"),
+  salName: tr3("نام کارمند","Employee name","اسم الموظف"),
+  salRate: tr3("نرخ ساعتی","Hourly rate","الأجر بالساعة"),
+  salHours: tr3("ساعت کار","Hours worked","ساعات العمل"),
+  salPay: tr3("دستمزد","Wage","الأجر"),
+  salAdd: tr3("افزودن کارمند","Add employee","إضافة موظف"),
+  salTotal: tr3("مجموع دستمزدها","Total wages","إجمالي الأجر"),
+  salEmpty: tr3("کارمندی ثبت نشده است.","No employees yet.","لا يوجد موظفون بعد."),
+  /* tools */
+  toolsT: tr3("ابزار","Tools","الأدوات"),
+  toolsSub: tr3("همه ابزارهای کاربردی","All everyday tools","جميع الأدوات اليومية"),
+  locked: tr3("قفل","Locked","مقفل"),
+  gateTitle: tr3("اشتراک فعال نیست","Subscription inactive","الاشتراك غير نشط"),
+  gateBody: tr3("برای استفاده از این بخش، اشتراک فعال داشته باشید یا کد لایسنس را وارد کنید.",
+                "Activate a subscription or enter your license code to use this section.",
+                "فعّل الاشتراك أو أدخل رمز التخيص لاستخدام هذا القسم."),
+  activate: tr3("فعال‌سازی","Activate","تفعيل"),
+  later: tr3("بعداً","Later","لاحقاً"),
+  buySub: tr3("خرید اشتراک","Buy subscription","شراء الاشتراك"),
+  licCode: tr3("کد لایسنس","License code","رمز الترخيص"),
+  /* tool titles (same as Android toolBoxes) */
+  tWeather: tr3("آب‌وهوا","Weather","الطقس"),
+  tWeatherSub: tr3("هوا، دما و پیش‌بینی","Temperature and forecast","الحرارة والتنبؤ"),
+  tNotes: tr3("یادداشت‌ها","Notes","الملاحظات"),
+  tNotesSub: tr3("یادآور و هشدار","Reminders and alerts","التذكير والتنبيه"),
+  tBrowser: tr3("مرورگر","Browser","المتصفح"),
+  tBrowserSub: tr3("گشت‌وگذار در وب","Browse the web","تصفح الإنترنت"),
+  tDownloads: tr3("دانلودها","Downloads","التنزيلات"),
+  tDownloadsSub: tr3("فایل‌های دریافتی","Downloaded files","الملفات المُنزلة"),
+  tCalc: tr3("ماشین حساب","Calculator","الآلة الحاسبة"),
+  tCalcSub: tr3("حساب سریع روزمره","Quick everyday math","حساب سريع يومي"),
+  tPercent: tr3("درصد و تخفیف","Percent & discount","النسبة والخصم"),
+  tPercentSub: tr3("مالیات، تخفیف، کمیسیون","VAT, discount, commission","الضريبة والخصم"),
+  tDateconv: tr3("تبدیل تاریخ","Date converter","تحويل التاريخ"),
+  tDateconvSub: tr3("شمسی، میلادی، قمری","Persian, Gregorian, Hijri","شمسي وميلادي وهجري"),
+  tCurrency: tr3("تبدیل ارز","Currency converter","تحويل العملات"),
+  tCurrencySub: tr3("نرخ دستی، بدون اینترنت","Manual rate, offline","سعر يدوي بدون إنترنت"),
+  tStopwatch: tr3("کرنومتر و تایمر","Stopwatch & timer","الساعة والإؤقت"),
+  tStopwatchSub: tr3("زمان‌سنج کار","Time tracking","قياس الوقت"),
+  tUnits: tr3("تبدیل واحد","Unit converter","تحويل الوحدات"),
+  tUnitsSub: tr3("طول، وزن، حجم","Length, weight, volume","الطول والوزن والحجم"),
+  tDatediff: tr3("فاصله دو تاریخ","Days between dates","الفصل بين تاريخين"),
+  tDatediffSub: tr3("سررسید و مهلت","Deadlines","المواعيد النهائية"),
+  tInterest: tr3("سود و بهره","Interest calculator","حاسبة الفائدة"),
+  tInterestSub: tr3("ساده و مرکب","Simple & compound","بسيطة ومركبة"),
+  tSumlist: tr3("جمع لیست اعداد","Number list sum","جمع قائمة أرقام"),
+  tSumlistSub: tr3("جمع و میانگین","Sum and average","المجموع والمتوسط"),
+  tMoney: tr3("تبدیل مبلغ","Money units","تحويل المبالغ"),
+  tMoneySub: tr3("هزار، میلیون، میلیارد","Thousand, million, billion","ألف ومليار"),
+  tUnitprice: tr3("قیمت هر واحد","Unit price","سعر الوحدة"),
+  tUnitpriceSub: tr3("مبلغ تقسیم بر تعداد","Total divided by qty","الإقساط على الكمية"),
+  tMargin: tr3("حاشیه سود","Profit margin","هامش الربح"),
+  tMarginSub: tr3("سود و درصد فروش","Profit and margin","الربح والنسبة"),
+  tPassword: tr3("تولید رمز عبور","Password generator","مولّد كلمة المرور"),
+  tPasswordSub: tr3("قوی و تصادفی","Strong and random","قوي وعشوائي"),
+  tScientific: tr3("ماشین حساب علمی","Scientific calculator","حاسبة علمية"),
+  tScientificSub: tr3("مثلثات، لگاریتم، توان","Trig, log, power","مثلثات ولوغاريتم"),
+  tTemp: tr3("تبدیل دما","Temperature","تحويل الحرارة"),
+  tTempSub: tr3("سلسیوس، فارنهایت، کلوین","Celsius, Fahrenheit, Kelvin","سلسيوس وفارنهایت"),
+  tWorktime: tr3("کارکرد و دستمزد","Hours & wages","ساعات العمل والأجر"),
+  tWorktimeSub: tr3("ساعت کار × نرخ","Hours × rate","الساعات × السعر"),
+  /* weather */
+  city: tr3("نام شهر را بنویسید","Type a city name","اكتب اسم المدينة"),
+  search: tr3("جستجو","Search","بحث"),
+  now: tr3("الان","Now","الآن"),
+  forecast: tr3("پیش‌بینی ۵ روز","5-day forecast","تنبؤ 5 أيام"),
+  wSearchFail: tr3("شهر پیدا نشد. دوباره امتحان کنید.","City not found. Try again.","المدينة غير موجودة. حاول مجدداً."),
+  wErr: tr3("دریافت آب‌وهوا ممکن نیست (اینترنت را بررسی کنید).","Could not load weather. Check your internet.","تعذر جلب الطقس. تحقق من الإنترنت."),
+  pickCity: tr3("برای دیدن آب‌وهوا، شهر را جستجو کنید.","Search a city to see the weather.","ابحث عن مدينة لعرض الطقس."),
+  /* notes */
+  newNote: tr3("یادداشت جدید","New note","ملاحظة جديدة"),
+  details: tr3("توضیح (اختیاری)","Details (optional)","التفاصيل (اختياري)"),
+  due: tr3("زمان یادآوری","Remind me at","وقت التذكير"),
+  saveNote: tr3("ثبت یادداشت","Save note","حفظ الملاحظة"),
+  active: tr3("یادداشت‌های فعال","Active notes","الملاحظات النشطة"),
+  finished: tr3("انجام‌شده‌ها","Finished","المنجزة"),
+  done: tr3("انجام شد","Done","تم"),
+  reopen: tr3("بازگردن","Reopen","إعادة الفتح"),
+  notesEmpty: tr3("یادداشتی وجود ندارد.","No notes yet.","لا توجد ملاحظات."),
+  notifOn: tr3("فعال‌سازی اعلان مرورگر","Enable browser notifications","تفعيل إشعارات المتصفح"),
+  notifHint: tr3("اعلان فقط وقتی این صفحه باز است نمایش داده می‌شود.","Notifications only show while this page is open.","تظهر الإشعارات أثناء فتح هذه الصفحة فقط."),
+  /* browser */
+  browseUrl: tr3("آدرس وب را بنویسید","Enter a web address","أدخل عنوان الويب"),
+  go: tr3("برو","Go","اذهب"),
+  openExternal: tr3("باز کردن در مرورگر سیستم","Open in system browser","فتح في متصفح النظام"),
+  frameErr: tr3("این سایت نمایش داخل برنامه را نمی‌پذیرد؛ از دکمه بالا استفاده کنید.",
+                "This site blocks in-app display; use the button above.",
+                "هذا الموقع يمنع العرض داخل البرنامج؛ استخدم الزر أعلاه."),
+  /* downloads */
+  dlEmpty: tr3("فایلی دانلود نشده است.","No downloads yet.","لا توجد تنزيلات."),
+  dlOpenFolder: tr3("نمایش در پوشه","Show in folder","إظهار في المجلد"),
+  dlNote: tr3("فایل‌هایی که از مرورگر داخل برنامه دانلود می‌کنید اینجا دیده می‌شوند.","Files downloaded from the in-app browser appear here.","تظهر هنا الملفات المنزّلة من متصفح البرنامج."),
+  /* calculator tools */
+  clear: tr3("پاک","C","C"),
+  calcErr: tr3("خطا","Error","خطأ"),
+  discount: tr3("تخفیف (٪)","Discount (%)","الخصم (%)"),
+  vat: tr3("مالیات/ارزش افزوده (٪)","VAT (%)","الضريبة (%)"),
+  commission: tr3("کمیسیون (٪)","Commission (%)","العمولة (%)"),
+  baseAmt: tr3("مبلغ پایه","Base amount","المبلغ الأساسي"),
+  result: tr3("نتیجه","Result","النتيجة"),
+  withVat: tr3("با احتساب مالیات","With VAT","مع الضريبة"),
+  afterDiscount: tr3("پس از تخفیف","After discount","بعد الخصم"),
+  /* date tools */
+  dIn: tr3("تاریخ ورودی","Input date","تاريخ الإدخال"),
+  dOut: tr3("تاریخ خروجی","Output date","تاريخ الإخراج"),
+  conv: tr3("تبدیل","Convert","تحويل"),
+  greg: tr3("میلادی","Gregorian","ميلادي"),
+  pers: tr3("شمسی","Persian","شمسي"),
+  hijr: tr3("قمری","Hijri","هجري"),
+  daysBetween: tr3("فاصله (روز)","Days apart","الفصل (أيام)"),
+  years: tr3("سال","Years","سنة"),
+  months: tr3("ماه","Months","شهر"),
+  days: tr3("روز","Days","يوم"),
+  /* currency */
+  fromCur: tr3("از ارز","From currency","من العملة"),
+  toCur: tr3("به ارز","To currency","إلى العملة"),
+  rateLbl: tr3("نرخ (ارزش ۱ واحد ارز مقصد به تومان)","Rate (1 target unit in Toman)","السعر (وحدة العملة الهدف بالريال)"),
+  manualRate: tr3("نرخ دستی — بدون اینترنت","Manual rate — offline","سعر يدوي — بدون إنترنت"),
+  /* stopwatch */
+  start: tr3("شروع","Start","بدء"),
+  pause: tr3("توقف","Pause","إيقاف"),
+  resume: tr3("ادامه","Resume","متابعة"),
+  reset: tr3("صفر","Reset","تصفير"),
+  timer: tr3("تایمر","Timer","مؤقت"),
+  stopwatchL: tr3("کرنومتر","Stopwatch","ساعة إيقاف"),
+  minutes: tr3("دقیقه","Minutes","دقيقة"),
+  seconds: tr3("ثانیه","Seconds","ثانية"),
+  timeUp: tr3("زمان تمام شد!","Time's up!","انتهى الوقت!"),
+  /* units */
+  length: tr3("طول","Length","الطول"),
+  weight: tr3("وزن","Weight","الوزن"),
+  volume: tr3("حجم","Volume","الحجم"),
+  /* interest */
+  principal: tr3("سرمایه اولیه","Principal","رأس المال"),
+  rateYear: tr3("نرخ سالانه (٪)","Annual rate (%)","النسبة السنوية (%)"),
+  yearsL: tr3("مدت (سال)","Years","المدة (سنوات)"),
+  simple: tr3("ساده","Simple","بسيطة"),
+  compound: tr3("مرکب","Compound","مركبة"),
+  interestOut: tr3("سود","Interest","الفائدة"),
+  totalOut: tr3("جمع کل","Total","الإجمالي"),
+  perYear: tr3("در سال","per year","سنوياً"),
+  /* sum list */
+  numbers: tr3("اعداد (هر خط یک عدد)","Numbers (one per line)","أرقام (رقم في كل سطر)"),
+  sum: tr3("جمع","Sum","المجموع"),
+  average: tr3("میانگین","Average","المتوسط"),
+  /* money units */
+  tomanIn: tr3("مبلغ به تومان","Amount in Toman","المبلغ بالريال"),
+  thousand: tr3("هزار","Thousand","ألف"),
+  million: tr3("میلیون","Million","مليون"),
+  billion: tr3("میلیارد","Billion","مليار"),
+  /* unit price / margin / worktime */
+  totalAmt: tr3("مبلغ کل","Total amount","المبلغ الإجمالي"),
+  qty: tr3("تعداد","Quantity","الكمية"),
+  unitOut: tr3("قیمت هر واحد","Price per unit","سعر الوحدة"),
+  sellPrice: tr3("قیمت فروش","Sale price","سعر البيع"),
+  costPrice: tr3("قیمت تمام‌شده","Cost price","التكلفة"),
+  profit: tr3("سود","Profit","الربح"),
+  marginOut: tr3("حاشیه سود (٪)","Margin (%)","هامش الربح (%)"),
+  hoursW: tr3("ساعت کار","Hours","ساعات العمل"),
+  hourlyRate: tr3("نرخ ساعتی","Hourly rate","الأجر بالساعة"),
+  wageOut: tr3("دستمزد","Wage","الأجر"),
+  /* password */
+  gen: tr3("تولید","Generate","توليد"),
+  copy: tr3("کپی","Copy","نسخ"),
+  copied: tr3("کپی شد ✓","Copied ✓","تم النسخ ✓"),
+  len: tr3("طول","Length","الطول"),
+  useNumbers: tr3("ارقام","Numbers","أرقام"),
+  useSymbols: tr3("نمادها","Symbols","رموز"),
+  /* scientific */
+  /* temp */
+  celsius: tr3("سلسیوس","Celsius","سلسيوس"),
+  fahrenheit: tr3("فارنهایت","Fahrenheit","فهرنهايت"),
+  kelvin: tr3("کلوین","Kelvin","كلفن"),
+  /* settings */
+  statusT: tr3("وضعیت لایسنس","License status","حالة الترخيص"),
+  checking: tr3("در حال بررسی...","Checking...","...جاري الفحص"),
+  licActive: tr3("لایسنس فعال است","License active","الترخيص مفعّل"),
+  licInactive: tr3("لایسنس فعال نیست","License not active","الترخيص غير مفعّل"),
+  expires: tr3("تاریخ انقضا: ","Expires: ","تنتهي في: "),
+  recheck: tr3("بررسی مجدد لایسنس","Recheck license","إعادة فحص الترخيص"),
+  activateCode: tr3("فعال‌سازی با کد","Activate with code","التفعيل بالرمز"),
+  codePh: tr3("کد لایسنس (مثال: ESM-XXXX-XXXX-XXXX)","License code (e.g. ESM-XXXX-XXXX-XXXX)","رمز الترخيص (مثال: ESM-XXXX-XXXX-XXXX)"),
+  codeOk: tr3("لایسنس فعال شد ✓","License activated ✓","تم تفعيل الرمز ✓"),
+  codeBad: tr3("کد نامعتبر است","Invalid code","الرمز غير صالح"),
+  codeUsed: tr3("این کد قبلاً استفاده شده","This code was already used","تم استخدام هذا الرمز سابقاً"),
+  noConn: tr3("اتصال برقرار نشد","No connection","لا يوجد اتصال"),
+  plansT: tr3("پلن‌های اشتراک","Subscription plans","خطط الاشتراك"),
+  buy: tr3("خرید","Buy","شراء"),
+  expired: tr3("اشتراک منقضی شده — یک پلن بخرید.","Subscription expired — choose a plan.","انتهى الاشتراك — اختر خطة."),
+  activeUntil: tr3("اشتراک فعال ✓ — تا: ","Subscription active ✓ — until: ","الاشتراك فعال ✓ — حتى: "),
+  trialLbl: tr3("دوره آزمایشی","Trial period","فترة تجريبية"),
+  mailT: tr3("درخواست خرید اشتراک","Subscription request","طلب اشتراك"),
+  mailHint: tr3("پلن انتخاب شد. فقط ایمیل خود را وارد کنید؛ موضوع و متن ایمیل از پیش تعیین شده است.",
+                "Plan selected. Just enter your email; subject and body are predefined.",
+                "تم اختيار الخطة. أدخل بريدك فقط؛ الموضوع والنص محدّدان مسبقاً."),
+  emailLbl: tr3("ایمیل شما","Your email","بريدك الإلكتروني"),
+  sendReq: tr3("ارسال درخواست","Send request","إرسال الطلب"),
+  payT: tr3("پرداخت تتر (USDT — شبکه TRC20)","USDT payment (TRC20 network)","الدفع بـ USDT (شبكة TRC20)"),
+  amountLbl: tr3("مبلغ","Amount","المبلغ"),
+  copyAddr: tr3("کپی آدرس","Copy address","نسخ العنوان"),
+  waitMsg: tr3("در انتظار پرداخت... هر ۱۰ ثانیه بررسی می‌شود؛ پس از تأیید، اشتراک خودکار فعال می‌شود.",
+               "Waiting for payment... checked every 10 seconds; subscription activates automatically.",
+               "في انتظار الدفع... يُفحص كل 10 ثوانٍ ويُفعّل الاشتراك تلقائياً بعد التأكيد."),
+  paidMsg: tr3("پرداخت تأیید شد — اشتراک فعال شد ✓","Payment confirmed — subscription active ✓","تم تأكيد الدفع — الاشتراك فعال ✓"),
+  orderFail: tr3("ساخت سفارش ناموفق بود؛ دوباره تلاش کنید.","Could not create order — retry.","تعذر إنشاء الطلب — أعد المحاولة."),
+  fbT: tr3("ارسال بازخورد","Send feedback","إرسال ملاحظات"),
+  fbHint: tr3("ایرادات، مشکلات یا پیشنهادهای خود را بنویسید؛ ایمیل و متن شما برای پشتیبانی ارسال می‌شود.",
+              "Write your bugs, issues or suggestions; your email and message are sent to support.",
+              "اكتب ملاحظاتك ومشاكلك؛ يُرسل بريدك ورسالتك للدعم."),
+  fbMsgLbl: tr3("متن پیام","Message","نص الرسالة"),
+  fbSend: tr3("ارسال","Send","إرسال"),
+  fbSent: tr3("بازخورد ارسال شد ✓","Feedback sent ✓","تم إرسال الملاحظات ✓"),
+  fbRate: tr3("تعداد درخواست‌ها زیاد بود؛ کمی بعد دوباره تلاش کنید.","Too many requests — try again later.","طلبات كثيرة — حاول لاحقاً."),
+  fbWriteErr: tr3("متن پیام را بنویسید.","Write a message.","اكتب رسالة."),
+  offline: tr3("اتصال برقرار نشد","No connection","لا يوجد اتصال"),
+  badEmail: tr3("ایمیل معتبر نیست","Invalid email address","البريد غير صالح"),
+  sendFail: tr3("ارسال ناموفق بود؛ بعداً تلاش کنید","Send failed — try again later","فشل الإرسال — حاول لاحقاً"),
+  rateSub: tr3("هر ۲۴ ساعت فقط یک درخواست خرید می‌توانید بفرستید","Only one purchase request per 24 hours","طلب شراء واحد كل 24 ساعة فقط"),
+  tomanLbl: tr3("تومان","Toman","تومان"),
+  sentSub: tr3("ارسال شد ✓ — پس از بررسی، اشتراک فعال می‌شود","Sent ✓ — subscription activates after review","تم الإرسال ✓ — يُفعّل الاشتراك بعد المراجعة"),
+  ratesT: tr3("نرخ‌ها و درصدها","Rates & percentages","النِسب والأسعار"),
+  taxRate: tr3("مالیات بر ارزش افزوده (٪)","VAT percentage (%)","ضريبة القيمة المضافة (%)"),
+  interestRate: tr3("نرخ بهره سالانه پیش‌فرض (٪)","Default annual interest (%)","نسبة الفائدة السنوية (%)"),
+  fxRate: tr3("نرخ ارز پیش‌فرض (تومان)","Default FX rate (Toman)","سعر الصرف الافتراضي (تومان)"),
+  saved: tr3("ذخیره شد ✓","Saved ✓","تم الحفظ ✓"),
+  backupT: tr3("پشتیبان‌گیری و انتقال بین دستگاه‌ها","Backup and transfer between devices","النسخ الاحتياطي والنقل بين الأجهزة"),
+  backupHint: tr3("همین فایل بین نسخه اندروید و ویندوز جابه‌جا می‌شود: از گوشی به کامپیوتر و از کامپیوتر به گوشی.",
+                  "This file moves between Android and Windows: phone to computer and computer to phone.",
+                  "ينتقل هذا الملف بين أندرويد وويندوز: من الهاتف إلى الحاسوب والعكس."),
+  exportT: tr3("خروجی گرفتن","Create backup","إنشاء نسخة احتياطية"),
+  export: tr3("ذخیره فایل پشتیبان (JSON)","Save backup file (JSON)","حفظ ملف النسخة (JSON)"),
+  exportHint: tr3("فایل ذخیره‌شده را در گوشی انتخاب کنید و از تنظیمات ← پشتیبان‌گیری ← بازیابی از فایل بازیابی کنید.",
+                  "Open the saved file on the phone via Settings → Backup → Restore from file.",
+                  "افتح الملف المحفوظ في الهاتف من الإعدادات ← النسخ الاحتياطي ← الاستعادة من ملف."),
+  importT: tr3("بازیابی","Restore","استعادة"),
+  import: tr3("انتخاب فایل پشتیبان (.json یا .esmairo)","Choose a backup file (.json or .esmairo)","اختر ملف نسخة احتياطية"),
+  importHint: tr3("فایل ساخته‌شده در اندروید یا ویندوز. اطلاعات جدید به فعلی اضافه و رکوردهای هم‌شناسه جایگزین می‌شوند.",
+                  "A file made on Android or Windows. New data is added; records with the same ID are replaced.",
+                  "ملف من أندرويد أو ويندوز. تُضاف البيانات الجديدة وتُستبدل السجلات المتطابقة."),
+  importOk: tr3("بازیابی انجام شد ✓","Restore complete ✓","تمت الاستعادة ✓"),
+  importErr: tr3("این فایل، پشتیبان ESMAIRO Ledger نیست.","This file is not an ESMAIRO Ledger backup.","هذا ملف ليس نسخة ESMAIRO Ledger."),
+  zipErr: tr3("این مرورگر فایل فشرده را باز نمی‌کند؛ در اندروید از «خروجی JSON» استفاده کنید.",
+              "This browser cannot open zip files; use “JSON export” on Android instead.",
+              "لا يفتح هذا المتصفح ملفات ZIP؛ استخدم «تصدير JSON» في أندرويد."),
+  counts: tr3("در حال حاضر: ","Currently: ","حالياً: "),
+  resetT: tr3("پاک کردن همه داده‌ها","Clear all data","مسح كل البيانات"),
+  reset: tr3("پاک کردن داده‌های این کامپیوتر","Clear data on this computer","مسح بيانات هذا الجهاز"),
+  resetConfirm: tr3("همه داده‌های این کامپیوتر پاک شود؟","Clear all data on this computer?","هل تمسح كل بيانات هذا الجهاز؟"),
+  delConfirm: tr3("این مورد حذف شود؟","Delete this item?","هل يُحذف هذا العنصر؟"),
+  amountErr: tr3("مبلغ معتبر وارد کنید","Enter a valid amount","أدخل مبلغاً صالحاً"),
+  titleErr: tr3("عنوان را وارد کنید","Enter a description","أدخل البيان"),
+  dateErr: tr3("زمان را وارد کنید","Enter a time","أدخل الوقت"),
+  langT: tr3("زبان","Language","اللغة"),
+  langName: tr3("English","فارسی","العربية"),
+  appearT: tr3("ظاهر","Appearance","المظهر"),
+  autoTh: tr3("خودکار (سیستم)","Automatic (system)","تلقائي (النظام)"),
+  lightTh: tr3("روشن","Light","فاتح"),
+  darkTh: tr3("تیره","Dark","داكن"),
+  aboutT: tr3("درباره","About","حول"),
+  aboutBody: tr3("ESMAIRO Ledger — نسخه ویندوز، هم‌سان با نسخه اندروید. داده‌ها فقط روی همین کامپیوتر ذخیره می‌شود.",
+                 "ESMAIRO Ledger — Windows edition, same as the Android app. Data stays on this computer.",
+                 "ESMAIRO Ledger — نسخة ويندوز، مطابقة لنسخة أندرويد. تبقى البيانات على هذا الجهاز."),
+  version: tr3("نسخه","Version","الإصدار"),
+  langNameShort: tr3("FA","EN","AR")
+};
+/* ---------------- state ---------------- */
 const LS_KEY = "esmairo_win_v1";
 let state = {
   lang: "fa",
-  tab: "ledger",
-  tx: [],        // {id,title,amount,isIncome(0/1),category,dateMillis}
-  notes: [],     // {id,title,note,due_millis,lead_days,level,done(0/1),lang}
-  imported: null,// {databases:{...}, prefs:{...}} — data from imported backups (round-trip)
-  weather: null  // {lat,lon,place}
+  tab: "ledger",          // ledger | tools | settings   (Android: 3 tabs)
+  accPage: "",            // "" | tx | rep | chq | sms | inv | sal | backup
+  tool: "",               // selected tool key ("" = grid)
+  theme: "auto",          // auto | light | dark
+  tx: [],                 // {id,title,amount,isIncome,category,dateMillis}
+  notes: [],              // {id,title,note,due_millis,lead_days,level,done,lang}
+  cheques: [],            // {id,title,amount,kind(pay/get),due_millis,done}
+  goods: [],              // {id,name,qty,price}
+  salary: [],             // {id,name,rate,hours}
+  rates: { tax: 9, interest: 0, fx: "" },
+  imported: null,         // round-trip backup data from Android
+  weather: null           // {lat,lon,place}
 };
-
-function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function load(){
   try{
     const raw = localStorage.getItem(LS_KEY);
-    if (raw) state = Object.assign(state, JSON.parse(raw));
+    if (raw){
+      const s = JSON.parse(raw);
+      state = Object.assign(state, s);
+      state.rates = Object.assign({tax:9,interest:0,fx:""}, s.rates || {});
+      // migrate old tabs (notes/weather were tabs, backup was a tab)
+      if (state.tab === "notes"){ state.tab = "tools"; state.tool = "notes"; }
+      else if (state.tab === "weather"){ state.tab = "tools"; state.tool = "weather"; }
+      else if (state.tab === "backup"){ state.tab = "settings"; state.accPage = "backup"; }
+      if (!LANGS.includes(state.lang)) state.lang = "fa";
+      if (!["ledger","tools","settings"].includes(state.tab)) state.tab = "ledger";
+    }
   }catch(e){}
 }
 load();
 
-/* ================= i18n ================= */
-const T = {
-  fa: {
-    dir:"rtl", tabLedger:"حسابداری", tabNotes:"یادداشت‌ها", tabWeather:"آب‌وهوا", tabBackup:"پشتیبان",
-    balance:"موجودی", income:"درآمد", expense:"هزینه",
-    newTx:"تراکنش جدید", title:"عنوان", amount:"مبلغ (تومان)", category:"دسته‌بندی",
-    add:"افزودن", del:"حذف", cancel:"لغو",
-    typeExpense:"هزینه", typeIncome:"درآمد",
-    empty:"هنوز تراکنشی ثبت نشده است.",
-    period:"بازه گزارش", daily:"امروز", weekly:"هفته", monthly:"ماه", yearly:"سال", all:"همه",
-    count:"تعداد",
-    newNote:"یادداشت جدید", details:"توضیح (اختیاری)", due:"زمان یادآوری",
-    saveNote:"ثبت یادداشت", active:"یادداشت‌های فعال", finished:"انجام‌شده‌ها",
-    done:"انجام شد", reopen:"بازگردن", notesEmpty:"یادداشتی وجود ندارد.",
-    notifOn:"فعال‌سازی اعلان مرورگر", notifHint:"اعلان فقط وقتی این صفحه باز است نمایش داده می‌شود.",
-    city:"نام شهر را بنویسید", search:"جستجو", now:"الان", forecast:"پیش‌بینی ۵ روز",
-    wSearchFail:"شهر پیدا نشد. دوباره امتحان کنید.", wErr:"دریافت آب‌وهوا ممکن نیست (اینترنت را بررسی کنید).",
-    pickCity:"برای دیدن آب‌وهوا، شهر را جستجو کنید.",
-    backupT:"پشتیبان‌گیری و انتقال بین دستگاه‌ها",
-    backupHint:"همین فایل بین نسخه اندروید و ویندوز جابه‌جا می‌شود: از گوشی به کامپیوتر و از کامپیوتر به گوشی.",
-    exportT:"خروجی گرفتن", export:"ذخیره فایل پشتیبان (JSON)",
-    exportHint:"فایل ذخیره‌شده را در گوشی انتخاب کنید و از تنظیمات ← پشتیبان‌گیری ← بازیابی از فایل بازیابی کنید.",
-    importT:"بازیابی", import:"انتخاب فایل پشتیبان (.json یا .esmairo)",
-    importHint:"فایل ساخته‌شده در اندروید یا ویندوز. اطلاعات جدید به فعلی اضافه و رکوردهای هم‌شناسه جایگزین می‌شوند.",
-    importOk:"بازیابی انجام شد ✓", importErr:"این فایل، پشتیبان ESMAIRO Ledger نیست.",
-    zipErr:"این مرورگر فایل فشرده را باز نمی‌کند؛ در اندروید از «خروجی JSON» استفاده کنید.",
-    counts:"در حال حاضر: ",
-    resetT:"پاک کردن همه داده‌ها", reset:"پاک کردن داده‌های این کامپیوتر",
-    resetConfirm:"همه داده‌های این کامپیوتر پاک شود؟",
-    delConfirm:"این مورد حذف شود؟",
-    amountErr:"مبلغ معتبر وارد کنید", titleErr:"عنوان را وارد کنید", dateErr:"زمان را وارد کنید",
-    foot:"نسخه ویندوز — داده‌ها فقط روی همین کامپیوتر (مرورگر) ذخیره می‌شود.",
-    tabSettings:"تنظیمات",
-    statusT:"وضعیت اشتراک", checking:"در حال بررسی...",
-    plansT:"پلن‌های اشتراک", buy:"خرید",
-    expired:"اشتراک منقضی شده — یک پلن بخرید.",
-    activeUntil:"اشتراک فعال ✓ — تا: ", trialLbl:"دوره آزمایشی",
-    mailT:"درخواست خرید اشتراک",
-    mailHint:"پلن انتخاب شد. فقط ایمیل خود را وارد کنید؛ موضوع و متن ایمیل از پیش تعیین شده است.",
-    emailLbl:"ایمیل شما", sendReq:"ارسال درخواست",
-    payT:"پرداخت تتر (USDT — شبکه TRC20)", amountLbl:"مبلغ", copyAddr:"کپی آدرس",
-    waitMsg:"در انتظار پرداخت... هر ۱۰ ثانیه بررسی می‌شود؛ پس از تأیید، اشتراک خودکار فعال می‌شود.",
-    paidMsg:"پرداخت تأیید شد — اشتراک فعال شد ✓", orderFail:"ساخت سفارش ناموفق بود؛ دوباره تلاش کنید.",
-    fbT:"ارسال بازخورد", fbHint:"ایرادات، مشکلات یا پیشنهادهای خود را بنویسید؛ ایمیل و متن شما برای پشتیبانی ارسال می‌شود.",
-    fbMsgLbl:"متن پیام", fbSend:"ارسال", fbSent:"بازخورد ارسال شد ✓",
-    fbRate:"تعداد درخواست‌ها زیاد بود؛ کمی بعد دوباره تلاش کنید.", fbWriteErr:"متن پیام را بنویسید.",
-    offline:"اتصال برقرار نشد", badEmail:"ایمیل معتبر نیست",
-    sendFail:"ارسال ناموفق بود؛ بعداً تلاش کنید",
-    rateSub:"هر ۲۴ ساعت فقط یک درخواست خرید می‌توانید بفرستید",
-    tomanLbl:"تومان", sentSub:"ارسال شد ✓ — پس از بررسی، اشتراک فعال می‌شود",
-    langName:"English",
-    catLabels:{}
-  },
-  en: {
-    dir:"ltr", tabLedger:"Ledger", tabNotes:"Notes", tabWeather:"Weather", tabBackup:"Backup",
-    balance:"Balance", income:"Income", expense:"Expense",
-    newTx:"New transaction", title:"Description", amount:"Amount", category:"Category",
-    add:"Add", del:"Delete", cancel:"Cancel",
-    typeExpense:"Expense", typeIncome:"Income",
-    empty:"No transactions yet.",
-    period:"Report period", daily:"Daily", weekly:"Weekly", monthly:"Monthly", yearly:"Yearly", all:"All",
-    count:"Count",
-    newNote:"New note", details:"Details (optional)", due:"Remind me at",
-    saveNote:"Save note", active:"Active notes", finished:"Finished",
-    done:"Done", reopen:"Reopen", notesEmpty:"No notes yet.",
-    notifOn:"Enable browser notifications", notifHint:"Notifications only show while this page is open.",
-    city:"Type a city name", search:"Search", now:"Now", forecast:"5-day forecast",
-    wSearchFail:"City not found. Try again.", wErr:"Could not load weather. Check your internet.",
-    pickCity:"Search a city to see the weather.",
-    backupT:"Backup and transfer between devices",
-    backupHint:"This file moves between Android and Windows: phone to computer and computer to phone.",
-    exportT:"Create backup", export:"Save backup file (JSON)",
-    exportHint:"Open the saved file on the phone via Settings → Backup → Restore from file.",
-    importT:"Restore", import:"Choose a backup file (.json or .esmairo)",
-    importHint:"A file made on Android or Windows. New data is added; records with the same ID are replaced.",
-    importOk:"Restore complete ✓", importErr:"This file is not an ESMAIRO Ledger backup.",
-    zipErr:"This browser cannot open zip files; use “JSON export” on Android instead.",
-    counts:"Currently: ",
-    resetT:"Clear all data", reset:"Clear data on this computer",
-    resetConfirm:"Clear all data on this computer?",
-    delConfirm:"Delete this item?",
-    amountErr:"Enter a valid amount", titleErr:"Enter a description", dateErr:"Enter a time",
-    foot:"Windows version — data is stored only on this computer (browser).",
-    tabSettings:"Settings",
-    statusT:"Subscription status", checking:"Checking...",
-    plansT:"Subscription plans", buy:"Buy",
-    expired:"Subscription expired — choose a plan.",
-    activeUntil:"Subscription active ✓ — until: ", trialLbl:"Trial period",
-    mailT:"Subscription request",
-    mailHint:"Plan selected. Just enter your email; subject and body are predefined.",
-    emailLbl:"Your email", sendReq:"Send request",
-    payT:"USDT payment (TRC20 network)", amountLbl:"Amount", copyAddr:"Copy address",
-    waitMsg:"Waiting for payment... checked every 10 seconds; subscription activates automatically.",
-    paidMsg:"Payment confirmed — subscription active ✓", orderFail:"Could not create order — retry.",
-    fbT:"Send feedback", fbHint:"Write your bugs, issues or suggestions; your email and message are sent to support.",
-    fbMsgLbl:"Message", fbSend:"Send", fbSent:"Feedback sent ✓",
-    fbRate:"Too many requests — try again later.", fbWriteErr:"Write a message.",
-    offline:"No connection", badEmail:"Invalid email address",
-    sendFail:"Send failed — try again later",
-    rateSub:"Only one purchase request per 24 hours",
-    tomanLbl:"Toman", sentSub:"Sent ✓ — subscription activates after review",
-    langName:"فارسی",
-    catLabels:{}
-  }
-};
-
-// دسته‌بندی‌ها با همان کلیدهای نسخه اندروید
-const CATS = [
-  ["salary","حقوق","Salary","in"],
-  ["sale","فروش","Sale","in"],
-  ["gift","هدیه","Gift","in"],
-  ["other_income","سایر درآمدها","Other income","in"],
-  ["food","خوراک","Food","ex"],
-  ["transport","حمل‌ونقل","Transport","ex"],
-  ["bill","قبض","Bills","ex"],
-  ["shopping","خرید","Shopping","ex"],
-  ["entertainment","تفریح","Entertainment","ex"],
-  ["health","سلامت","Health","ex"],
-  ["other_expense","سایر هزینه‌ها","Other expenses","ex"]
-];
-function catLabel(key){
-  if (key.startsWith("custom:")) return key.slice(7);
-  const c = CATS.find(c => c[0] === key);
-  if (!c) return key;
-  return state.lang === "fa" ? c[1] : c[2];
-}
-function t(k){ return T[state.lang][k]; }
-
-/* ================= helpers ================= */
+/* ---------------- helpers ---------------- */
 function esc(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 function money(n){
-  try{ return Number(n).toLocaleString(state.lang === "fa" ? "fa-IR" : "en-US"); }
+  try{ return Number(n).toLocaleString(state.lang === "fa" ? "fa-IR" : state.lang === "ar" ? "ar-EG" : "en-US"); }
   catch(e){ return String(n); }
 }
 function pad(n){ return n < 10 ? "0" + n : "" + n; }
 function timeText(ms){
   const d = new Date(ms);
+  const h24 = true;
   return pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 function dateText(ms){
   const d = new Date(ms);
-  const y = d.getFullYear(), m = pad(d.getMonth()+1), day = pad(d.getDate());
   if (state.lang === "fa"){
-    try{
-      const p = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-      return p;
-    }catch(e){}
+    try{ return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){}
   }
   if (state.lang === "ar"){
-    try{
-      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-    }catch(e){}
+    try{ return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){}
   }
-  return y + "/" + m + "/" + day;
+  return d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate());
 }
 function dateTimeText(ms){ return dateText(ms) + " " + timeText(ms); }
 function toLocalInput(ms){
@@ -297,592 +645,26 @@ function toLocalInput(ms){
   return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 function nextId(arr){ return arr.reduce((m,x) => Math.max(m, x.id|0), 0) + 1; }
-function msg(el, text, ok){
-  el.textContent = text;
-  el.className = "msg " + (ok ? "ok" : "err");
+function msg(el, text, ok){ if (!el) return; el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.from((root || document).querySelectorAll(sel)); }
+function confirmDel(){ return confirm(L("delConfirm")); }
+
+/* ---------------- theme ---------------- */
+function applyTheme(){
+  const t = state.theme === "auto"
+    ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : state.theme;
+  document.documentElement.setAttribute("data-theme", t);
+}
+if (window.matchMedia){
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (state.theme === "auto") applyTheme(); });
 }
 
-/* ================= tabs / render ================= */
-function renderHeader(){
-  const tabs = document.getElementById("tabs");
-  const items = [["ledger",t("tabLedger")],["notes",t("tabNotes")],["weather",t("tabWeather")],["settings",t("tabSettings")],["backup",t("tabBackup")]];
-  tabs.innerHTML = items.map(([k,l]) =>
-    `<button data-tab="${k}" class="${state.tab===k?"active":""}">${esc(l)}</button>`).join("");
-  tabs.querySelectorAll("button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; save(); render(); });
-  document.getElementById("langBtn").textContent = t("langName");
-  document.getElementById("foot").textContent = t("foot");
-  document.documentElement.lang = state.lang;
-  document.documentElement.dir = T[state.lang].dir;
-}
-
-function render(){
-  renderHeader();
-  const app = document.getElementById("app");
-  if (ledPoll){ clearInterval(ledPoll); ledPoll = null; }
-  if (state.tab === "ledger") renderLedger(app);
-  else if (state.tab === "notes") renderNotes(app);
-  else if (state.tab === "weather") renderWeather(app);
-  else if (state.tab === "settings") renderSettings(app);
-  else renderBackup(app);
-}
-
-document.getElementById("langBtn").onclick = () => {
-  state.lang = state.lang === "fa" ? "en" : "fa";
-  save(); render();
-};
-
-/* ================= ledger ================= */
-let ledgerPeriod = "all";
-
-function periodStart(p){
-  const d = new Date();
-  d.setHours(0,0,0,0);
-  if (p === "daily") return d.getTime();
-  if (p === "weekly"){ d.setDate(d.getDate() - 6); return d.getTime(); }
-  if (p === "monthly"){ d.setDate(1); return d.getTime(); }
-  if (p === "yearly"){ d.setMonth(0,1); return d.getTime(); }
-  return 0;
-}
-
-function renderLedger(root){
-  const rows = state.tx
-    .filter(x => x.dateMillis >= periodStart(ledgerPeriod))
-    .sort((a,b) => b.dateMillis - a.dateMillis || b.id - a.id);
-  const inc = rows.filter(x => x.isIncome).reduce((s,x) => s + x.amount, 0);
-  const exp = rows.filter(x => !x.isIncome).reduce((s,x) => s + x.amount, 0);
-
-  const incCats = CATS.filter(c => c[3] === "in");
-  const exCats  = CATS.filter(c => c[3] === "ex");
-
-  root.innerHTML = `
-  <div class="card">
-    <div class="summary">
-      <div class="sum"><div class="lbl">${esc(t("balance"))}</div>
-        <div class="val ${inc-exp>=0?"pos":"neg"}">${money(inc-exp)}</div></div>
-      <div class="sum"><div class="lbl">${esc(t("income"))}</div>
-        <div class="val pos">${money(inc)}</div></div>
-      <div class="sum"><div class="lbl">${esc(t("expense"))}</div>
-        <div class="val neg">${money(exp)}</div></div>
-    </div>
-    <div class="hint" style="margin-top:8px">${esc(t("period"))}: ${esc(t(ledgerPeriod==="daily"?"daily":ledgerPeriod==="weekly"?"weekly":ledgerPeriod==="monthly"?"monthly":ledgerPeriod==="yearly"?"yearly":"all"))} · ${esc(t("count"))} ${rows.length}</div>
-    <div class="chips" style="margin-top:8px">
-      ${["daily","weekly","monthly","yearly","all"].map(p =>
-        `<button class="chip ${ledgerPeriod===p?"on":""}" data-p="${p}">${esc(t(p))}</button>`).join("")}
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>${esc(t("newTx"))}</h2>
-    <div class="chips" style="margin-bottom:8px">
-      <button class="chip on" id="txEx">${esc(t("typeExpense"))}</button>
-      <button class="chip" id="txIn">${esc(t("typeIncome"))}</button>
-    </div>
-    <div class="grid2">
-      <input id="txTitle" placeholder="${esc(t("title"))}">
-      <input id="txAmount" type="number" min="1" step="1" placeholder="${esc(t("amount"))}">
-      <select id="txCat"></select>
-      <input id="txDate" type="datetime-local" value="${toLocalInput(Date.now())}">
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button class="btn" id="txAdd">${esc(t("add"))}</button>
-      <span class="hint" id="txErr"></span>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>${esc(t("tabLedger"))}</h2>
-    ${rows.length === 0 ? `<div class="empty">${esc(t("empty"))}</div>` : `
-    <ul class="list">${rows.map(x => `
-      <li>
-        <div class="main">
-          <div class="t">${esc(x.title)}</div>
-          <div class="s">${esc(catLabel(x.category))} · ${esc(dateTimeText(x.dateMillis))}</div>
-        </div>
-        <div class="amt ${x.isIncome?"pos":"neg"}">${x.isIncome?"+":"−"}${money(x.amount)}</div>
-        <button class="iconbtn" data-del="${x.id}">✕</button>
-      </li>`).join("")}</ul>`}
-  </div>`;
-
-  root.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { ledgerPeriod = b.dataset.p; render(); });
-
-  let isIncome = false;
-  const catSel = root.querySelector("#txCat");
-  function fillCats(){
-    const list = isIncome ? incCats : exCats;
-    catSel.innerHTML = list.map(c => `<option value="${c[0]}">${esc(state.lang==="fa"?c[1]:c[2])}</option>`).join("");
-  }
-  fillCats();
-  const bEx = root.querySelector("#txEx"), bIn = root.querySelector("#txIn");
-  bEx.onclick = () => { isIncome = false; bEx.classList.add("on"); bIn.classList.remove("on"); fillCats(); };
-  bIn.onclick = () => { isIncome = true; bIn.classList.add("on"); bEx.classList.remove("on"); fillCats(); };
-
-  root.querySelector("#txAdd").onclick = () => {
-    const title = root.querySelector("#txTitle").value.trim();
-    const amount = Math.floor(Number(root.querySelector("#txAmount").value));
-    const dateVal = root.querySelector("#txDate").value;
-    const err = root.querySelector("#txErr");
-    if (!title){ err.textContent = t("titleErr"); return; }
-    if (!amount || amount <= 0){ err.textContent = t("amountErr"); return; }
-    if (!dateVal){ err.textContent = t("dateErr"); return; }
-    err.textContent = "";
-    state.tx.push({
-      id: nextId(state.tx),
-      title, amount,
-      isIncome: isIncome ? 1 : 0,
-      category: catSel.value,
-      dateMillis: new Date(dateVal).getTime()
-    });
-    save(); render();
-  };
-
-  root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
-    if (!confirm(t("delConfirm"))) return;
-    const id = Number(b.dataset.del);
-    state.tx = state.tx.filter(x => x.id !== id);
-    save(); render();
-  });
-}
-
-/* ================= notes ================= */
-let noteTimers = [];
-
-function scheduleNoteNotifications(){
-  noteTimers.forEach(clearTimeout);
-  noteTimers = [];
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const now = Date.now();
-  state.notes.filter(n => !n.done && n.due_millis > now).forEach(n => {
-    const delay = n.due_millis - now;
-    if (delay > 0 && delay < 2147483000){
-      noteTimers.push(setTimeout(() => {
-        try{ new Notification("ESMAIRO Ledger", { body: n.title + (n.note ? "\n" + n.note : "") }); }catch(e){}
-      }, delay));
-    }
-  });
-}
-
-function renderNotes(root){
-  const active = state.notes.filter(n => !n.done).sort((a,b) => a.due_millis - b.due_millis);
-  const finished = state.notes.filter(n => n.done).sort((a,b) => b.due_millis - a.due_millis);
-
-  root.innerHTML = `
-  <div class="card">
-    <h2>${esc(t("newNote"))}</h2>
-    <div class="grid2">
-      <input id="nTitle" placeholder="${esc(t("title"))}">
-      <input id="nDue" type="datetime-local" value="${toLocalInput(Date.now() + 3600000)}">
-    </div>
-    <textarea id="nNote" placeholder="${esc(t("details"))}" style="margin-top:8px"></textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="btn" id="nAdd">${esc(t("saveNote"))}</button>
-      <button class="btn secondary" id="nNotif">${esc(t("notifOn"))}</button>
-      <span class="hint">${esc(t("notifHint"))}</span>
-    </div>
-    <div class="hint" id="nErr" style="margin-top:6px"></div>
-  </div>
-
-  <div class="card">
-    <h2>${esc(t("active"))}</h2>
-    ${active.length === 0 ? `<div class="empty">${esc(t("notesEmpty"))}</div>` : `
-    <ul class="list">${active.map(n => `
-      <li>
-        <div class="main">
-          <div class="t">${esc(n.title)}</div>
-          ${n.note ? `<div class="s">${esc(n.note)}</div>` : ""}
-          <div class="s">🔔 ${esc(dateTimeText(n.due_millis))}</div>
-        </div>
-        <button class="iconbtn" data-done="${n.id}">✓</button>
-        <button class="iconbtn" data-del="${n.id}">✕</button>
-      </li>`).join("")}</ul>`}
-    ${finished.length ? `<h3>${esc(t("finished"))} (${finished.length})</h3>
-    <ul class="list">${finished.map(n => `
-      <li class="done">
-        <div class="main">
-          <div class="t">${esc(n.title)}</div>
-          <div class="s">🔔 ${esc(dateTimeText(n.due_millis))}</div>
-        </div>
-        <button class="iconbtn" data-reopen="${n.id}">↩</button>
-        <button class="iconbtn" data-del="${n.id}">✕</button>
-      </li>`).join("")}</ul>` : ""}
-  </div>`;
-
-  root.querySelector("#nAdd").onclick = () => {
-    const title = root.querySelector("#nTitle").value.trim();
-    const due = root.querySelector("#nDue").value;
-    const err = root.querySelector("#nErr");
-    if (!title){ err.textContent = t("titleErr"); return; }
-    if (!due){ err.textContent = t("dateErr"); return; }
-    const ms = new Date(due).getTime();
-    if (ms <= Date.now()){ err.textContent = t("dateErr"); return; }
-    err.textContent = "";
-    state.notes.push({
-      id: nextId(state.notes),
-      title,
-      note: root.querySelector("#nNote").value.trim(),
-      due_millis: ms,
-      lead_days: 0, level: 2, done: 0,
-      lang: state.lang
-    });
-    save(); render(); scheduleNoteNotifications();
-  };
-
-  root.querySelector("#nNotif").onclick = async () => {
-    if (!("Notification" in window)){ alert("Notification API unavailable"); return; }
-    await Notification.requestPermission();
-    scheduleNoteNotifications();
-    render();
-  };
-
-  root.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
-    const n = state.notes.find(x => x.id === Number(b.dataset.done));
-    if (n){ n.done = 1; save(); render(); scheduleNoteNotifications(); }
-  });
-  root.querySelectorAll("[data-reopen]").forEach(b => b.onclick = () => {
-    const n = state.notes.find(x => x.id === Number(b.dataset.reopen));
-    if (n){ n.done = 0; save(); render(); scheduleNoteNotifications(); }
-  });
-  root.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
-    if (!confirm(t("delConfirm"))) return;
-    const id = Number(b.dataset.del);
-    state.notes = state.notes.filter(x => x.id !== id);
-    save(); render(); scheduleNoteNotifications();
-  });
-}
-
-/* ================= weather (Open-Meteo) ================= */
-function wxInfo(code){
-  if (code === 0) return ["☀️", state.lang==="fa"?"صاف":"Clear"];
-  if (code <= 3) return ["⛅", state.lang==="fa"?"نیمه‌ابری":"Cloudy"];
-  if (code === 45 || code === 48) return ["🌫️", state.lang==="fa"?"مه":"Fog"];
-  if (code <= 67) return ["🌧️", state.lang==="fa"?"باران":"Rain"];
-  if (code <= 77) return ["❄️", state.lang==="fa"?"برف":"Snow"];
-  if (code <= 82) return ["🌦️", state.lang==="fa"?"باران پراکنده":"Showers"];
-  if (code <= 99) return ["⛈️", state.lang==="fa"?"طوفان":"Storm"];
-  return ["🌡️", ""];
-}
-function dayName(ms){
-  const d = new Date(ms);
-  if (state.lang === "fa"){
-    try{ return new Intl.DateTimeFormat("fa-IR",{weekday:"short"}).format(d); }catch(e){}
-  }
-  try{ return new Intl.DateTimeFormat(state.lang==="ar"?"ar":"en",{weekday:"short"}).format(d); }catch(e){}
-  return "";
-}
-
-let wxSearchResults = [];
-
-async function renderWeather(root){
-  root.innerHTML = `
-  <div class="card">
-    <h2>${esc(t("tabWeather"))}</h2>
-    <div class="row">
-      <input id="wCity" placeholder="${esc(t("city"))}" style="flex:1" value="">
-      <button class="btn" id="wSearch">${esc(t("search"))}</button>
-    </div>
-    <div class="searchres" id="wRes"></div>
-    <div class="hint" style="margin-top:8px">${esc(t("pickCity"))}</div>
-  </div>
-  <div class="card" id="wNow"><div class="empty">…</div></div>`;
-
-  root.querySelector("#wSearch").onclick = async () => {
-    const q = root.querySelector("#wCity").value.trim();
-    if (!q) return;
-    const resBox = root.querySelector("#wRes");
-    resBox.innerHTML = `<div class="hint">…</div>`;
-    try{
-      const url = "https://geocoding-api.open-meteo.com/v1/search?count=5&language=" +
-        encodeURIComponent(state.lang) + "&format=json&name=" + encodeURIComponent(q);
-      const r = await fetch(url);
-      const j = await r.json();
-      wxSearchResults = j.results || [];
-      if (!wxSearchResults.length){ resBox.innerHTML = `<div class="hint">${esc(t("wSearchFail"))}</div>`; return; }
-      resBox.innerHTML = wxSearchResults.map((c,i) =>
-        `<button class="btn secondary" data-i="${i}">${esc(c.name)}${c.admin1 ? "، " + esc(c.admin1) : ""}</button>`).join("");
-      resBox.querySelectorAll("button").forEach(b => b.onclick = () => {
-        const c = wxSearchResults[Number(b.dataset.i)];
-        state.weather = { lat: c.latitude, lon: c.longitude, place: c.name };
-        save(); renderWeather(root);
-      });
-    }catch(e){
-      resBox.innerHTML = `<div class="hint">${esc(t("wErr"))}</div>`;
-    }
-  };
-
-  const nowBox = root.querySelector("#wNow");
-  if (!state.weather){
-    nowBox.innerHTML = `<div class="empty">${esc(t("pickCity"))}</div>`;
-    return;
-  }
-  try{
-    const w = state.weather;
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + w.lat + "&longitude=" + w.lon +
-      "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5";
-    const r = await fetch(url);
-    const j = await r.json();
-    const cur = j.current, daily = j.daily;
-    const [icon] = wxInfo(cur.weather_code);
-    const [iconDay, word] = wxInfo(daily.weather_code[0]);
-    nowBox.innerHTML = `
-      <div class="wxrow">
-        <div class="wx">${icon}</div>
-        <div>
-          <div style="font-size:30px;font-weight:800">${Math.round(cur.temperature_2m)}°C</div>
-          <div class="hint">${esc(w.place)} · ${esc(word)}</div>
-        </div>
-      </div>
-      <h3>${esc(t("forecast"))}</h3>
-      <div class="days">
-        ${daily.time.map((d,i) => {
-          const [ic] = wxInfo(daily.weather_code[i]);
-          return `<div class="day">
-            <div>${esc(dayName(new Date(d + "T12:00:00").getTime()))}</div>
-            <div style="font-size:20px">${ic}</div>
-            <div><b>${Math.round(daily.temperature_2m_max[i])}°</b> / ${Math.round(daily.temperature_2m_min[i])}°</div>
-          </div>`;
-        }).join("")}
-      </div>`;
-  }catch(e){
-    nowBox.innerHTML = `<div class="empty">${esc(t("wErr"))}</div>`;
-  }
-}
-
-/* ================= backup ================= */
-const TX_SQL = "CREATE TABLE `transactions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `amount` INTEGER NOT NULL, `isIncome` INTEGER NOT NULL, `category` TEXT NOT NULL, `dateMillis` INTEGER NOT NULL)";
-const REM_SQL = "CREATE TABLE reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, note TEXT NOT NULL, due_millis INTEGER NOT NULL, lead_days INTEGER NOT NULL, level INTEGER NOT NULL, done INTEGER NOT NULL, lang TEXT NOT NULL)";
-
-function buildExport(){
-  const dbs = JSON.parse(JSON.stringify((state.imported && state.imported.databases) || {}));
-
-  const txTable = {
-    name: "transactions", sql: TX_SQL, indexes: [],
-    columns: ["id","title","amount","isIncome","category","dateMillis"],
-    rows: state.tx.map(x => ({
-      id: x.id, title: x.title, amount: x.amount,
-      isIncome: x.isIncome ? 1 : 0, category: x.category, dateMillis: x.dateMillis
-    }))
-  };
-  const main = dbs["hesabyar.db"] || { version: 2, tables: [] };
-  main.tables = (main.tables || []).filter(t => t.name !== "transactions");
-  main.tables.push(txTable);
-  main.version = Math.max(main.version || 0, 2);
-  dbs["hesabyar.db"] = main;
-
-  const remTable = {
-    name: "reminders", sql: REM_SQL, indexes: [],
-    columns: ["id","title","note","due_millis","lead_days","level","done","lang"],
-    rows: state.notes.map(n => ({
-      id: n.id, title: n.title, note: n.note, due_millis: n.due_millis,
-      lead_days: n.lead_days, level: n.level, done: n.done ? 1 : 0, lang: n.lang
-    }))
-  };
-  const rem = dbs["hesabyar_reminders.db"] || { version: 1, tables: [] };
-  rem.tables = (rem.tables || []).filter(t => t.name !== "reminders");
-  rem.tables.push(remTable);
-  rem.version = Math.max(rem.version || 0, 1);
-  dbs["hesabyar_reminders.db"] = rem;
-
-  const counts = { transactions: state.tx.length, reminders: state.notes.length };
-  for (const dbName of Object.keys(dbs)){
-    for (const tb of (dbs[dbName].tables || [])){
-      if (tb.name !== "transactions" && tb.name !== "reminders" && !String(dbName).startsWith("room_")){
-        counts[tb.name] = (tb.rows || []).length;
-      }
-    }
-  }
-
-  return {
-    app: "hesabyar", format: 2, period: "ALL",
-    createdAt: Date.now(), counts, images: 0,
-    databases: dbs,
-    prefs: (state.imported && state.imported.prefs) || {}
-  };
-}
-
-async function unzipText(buf, entryName){
-  const dv = new DataView(buf);
-  const u8 = new Uint8Array(buf);
-  let eocd = -1;
-  const min = Math.max(0, buf.byteLength - 22 - 65536);
-  for (let i = buf.byteLength - 22; i >= min; i--){
-    if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
-  }
-  if (eocd < 0) throw new Error("zip");
-  const count = dv.getUint16(eocd + 10, true);
-  let p = dv.getUint32(eocd + 16, true);
-  for (let i = 0; i < count; i++){
-    if (dv.getUint32(p, true) !== 0x02014b50) break;
-    const method = dv.getUint16(p + 10, true);
-    const compSize = dv.getUint32(p + 20, true);
-    const nameLen = dv.getUint16(p + 28, true);
-    const extraLen = dv.getUint16(p + 30, true);
-    const commentLen = dv.getUint16(p + 32, true);
-    const localOff = dv.getUint32(p + 42, true);
-    const fname = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
-    if (fname === entryName){
-      const lnLen = dv.getUint16(localOff + 26, true);
-      const leLen = dv.getUint16(localOff + 28, true);
-      const dataOff = localOff + 30 + lnLen + leLen;
-      const raw = u8.subarray(dataOff, dataOff + compSize);
-      if (method === 0) return new TextDecoder().decode(raw);
-      if (method === 8){
-        if (typeof DecompressionStream === "undefined") throw new Error("nodeflate");
-        const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-        return await new Response(stream).text();
-      }
-      throw new Error("method");
-    }
-    p += 46 + nameLen + extraLen + commentLen;
-  }
-  throw new Error("notfound");
-}
-
-function mergeTx(rows){
-  rows.forEach(r => {
-    if (r == null || r.title == null) return;
-    const item = {
-      id: Number(r.id) || 0,
-      title: String(r.title),
-      amount: Number(r.amount) || 0,
-      isIncome: (r.isIncome === 1 || r.isIncome === true || r.isIncome === "1") ? 1 : 0,
-      category: String(r.category || "other_expense"),
-      dateMillis: Number(r.dateMillis) || Date.now()
-    };
-    const idx = state.tx.findIndex(x => x.id === item.id);
-    if (idx >= 0) state.tx[idx] = item; else state.tx.push(item);
-  });
-}
-function mergeNotes(rows){
-  rows.forEach(r => {
-    if (r == null || r.title == null) return;
-    const item = {
-      id: Number(r.id) || 0,
-      title: String(r.title),
-      note: String(r.note || ""),
-      due_millis: Number(r.due_millis) || Date.now(),
-      lead_days: Number(r.lead_days) || 0,
-      level: Number(r.level) || 2,
-      done: (r.done === 1 || r.done === true) ? 1 : 0,
-      lang: String(r.lang || state.lang)
-    };
-    const idx = state.notes.findIndex(x => x.id === item.id);
-    if (idx >= 0) state.notes[idx] = item; else state.notes.push(item);
-  });
-}
-
-async function importBackup(file){
-  const buf = await file.arrayBuffer();
-  const u8 = new Uint8Array(buf);
-  let text;
-  if (u8.length >= 2 && u8[0] === 0x50 && u8[1] === 0x4B){
-    try{
-      text = await unzipText(buf, "data.json");
-    }catch(e){
-      if (String(e.message) === "nodeflate") throw new Error("nodeflate");
-      throw new Error("bad");
-    }
-  }else{
-    text = new TextDecoder().decode(buf);
-  }
-  let root;
-  try{ root = JSON.parse(text); }catch(e){ throw new Error("bad"); }
-  if (root.app && root.app !== "hesabyar") throw new Error("bad");
-
-  if (root.databases){
-    const txT = (root.databases["hesabyar.db"] || {}).tables || [];
-    const remT = (root.databases["hesabyar_reminders.db"] || {}).tables || [];
-    const txTable = txT.find(x => x.name === "transactions");
-    const remTable = remT.find(x => x.name === "reminders");
-    mergeTx((txTable && txTable.rows) || []);
-    mergeNotes((remTable && remTable.rows) || []);
-    // بقیه داده‌ها (کالاها، چک‌ها، …) برای برگرداندن دست‌نخورده نگه داشته می‌شوند
-    state.imported = JSON.parse(JSON.stringify({
-      databases: root.databases,
-      prefs: root.prefs || {}
-    }));
-  }else if (Array.isArray(root.transactions)){
-    mergeTx(root.transactions);
-  }else{
-    throw new Error("bad");
-  }
-  save();
-}
-
-function download(name, text){
-  const blob = new Blob([text], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
-
-function renderBackup(root){
-  const d = new Date();
-  const fname = "esmairo_all_" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) +
-    "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
-  root.innerHTML = `
-  <div class="card">
-    <h2>${esc(t("backupT"))}</h2>
-    <p class="hint">${esc(t("backupHint"))}</p>
-    <div class="summary" style="margin-top:8px">
-      <div class="sum"><div class="lbl">${esc(t("tabLedger"))}</div><div class="val">${state.tx.length}</div></div>
-      <div class="sum"><div class="lbl">${esc(t("tabNotes"))}</div><div class="val">${state.notes.length}</div></div>
-      <div class="sum"><div class="lbl">${esc(t("tabBackup"))}</div><div class="val">JSON</div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>${esc(t("exportT"))}</h2>
-    <button class="btn" id="bExp">${esc(t("export"))}</button>
-    <p class="hint">${esc(t("exportHint"))}</p>
-    <div class="msg" id="bMsg"></div>
-  </div>
-
-  <div class="card">
-    <h2>${esc(t("importT"))}</h2>
-    <input type="file" id="bFile" accept=".json,.esmairo,.hesabyar,application/json,application/zip">
-    <p class="hint">${esc(t("importHint"))}</p>
-  </div>
-
-  <div class="card">
-    <h2 style="color:var(--danger)">${esc(t("resetT"))}</h2>
-    <button class="btn danger" id="bReset">${esc(t("reset"))}</button>
-  </div>`;
-
-  const m = root.querySelector("#bMsg");
-  root.querySelector("#bExp").onclick = () => {
-    try{
-      download(fname, JSON.stringify(buildExport(), null, 2));
-      msg(m, t("importOk").replace(" ✓","") + " → " + fname, true);
-    }catch(e){
-      msg(m, String(e), false);
-    }
-  };
-  root.querySelector("#bFile").onchange = async (ev) => {
-    const f = ev.target.files && ev.target.files[0];
-    if (!f) return;
-    try{
-      await importBackup(f);
-      msg(m, t("importOk"), true);
-      scheduleNoteNotifications();
-    }catch(e){
-      msg(m, e.message === "nodeflate" ? t("zipErr") : t("importErr"), false);
-    }
-    ev.target.value = "";
-  };
-  root.querySelector("#bReset").onclick = () => {
-    if (!confirm(t("resetConfirm"))) return;
-    localStorage.removeItem(LS_KEY);
-    state.tx = []; state.notes = []; state.imported = null; state.weather = null;
-    save(); render();
-  };
-}
-
-
-/* ================= server: premium + feedback ================= */
+/* ---------------- server + license (same as Android) ---------------- */
 const SERVER = "https://esmairo-admin-ledger.pocof5-2302.workers.dev";
 let ledPoll = null;
+let lic = { checking: true, active: false, exp: "", trial: false };
 
 function ledHex(buf){ return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2,"0")).join(""); }
 function ledDev(){
@@ -912,171 +694,1841 @@ async function ledEnsure(){
   localStorage.setItem("esmairo_led_token", r.token);
   return r.token;
 }
-function ledErrText(r, rateKey){
-  if (!r) return t("offline");
-  if (r.err === "rate") return t(rateKey);
-  if (r.err === "bad_email") return t("badEmail");
-  if (r.err === "send") return t("sendFail");
-  return t("sendFail");
-}
-function ledPrice(plan, fa){
-  if (fa){
-    const v = plan.irt != null ? Number(plan.irt) : 0;
-    return (v ? v.toLocaleString("en-US") : "—") + " " + t("tomanLbl");
-  }
-  const u = (plan.usdt % 1 === 0) ? plan.usdt : plan.usdt;
-  return u + " USDT";
-}
-
-async function renderSettings(root){
-  const fa = state.lang === "fa";
-  root.innerHTML = `
-  <div class="card">
-    <h2>${esc(t("statusT"))}</h2>
-    <div class="msg" id="pStatus">${esc(t("checking"))}</div>
-  </div>
-  <div class="card">
-    <h2>${esc(t("plansT"))}</h2>
-    <div id="pList"><p class="hint">${esc(t("checking"))}</p></div>
-    <div id="pMail" style="display:none;margin-top:10px">
-      <p class="hint">${esc(t("mailHint"))}</p>
-      <input id="pMailIn" type="email" placeholder="${esc(t("emailLbl"))}">
-      <button class="btn" id="pMailSend">${esc(t("sendReq"))}</button>
-      <div class="msg" id="pMailMsg"></div>
-    </div>
-    <div id="pUsdt" style="display:none;margin-top:10px">
-      <h3 style="margin:4px 0">${esc(t("payT"))}</h3>
-      <div class="msg" id="pUsdtMsg">${esc(t("waitMsg"))}</div>
-      <p class="hint" id="pUsdtInfo" style="word-break:break-all"></p>
-      <button class="btn secondary" id="pCopy">${esc(t("copyAddr"))}</button>
-    </div>
-    <div class="msg" id="pBuyMsg"></div>
-  </div>
-  <div class="card">
-    <h2>${esc(t("fbT"))}</h2>
-    <p class="hint">${esc(t("fbHint"))}</p>
-    <input id="fbEmail" type="email" placeholder="${esc(t("emailLbl"))}">
-    <textarea id="fbText" rows="4" placeholder="${esc(t("fbMsgLbl"))}" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px"></textarea>
-    <button class="btn" id="fbSend">${esc(t("fbSend"))}</button>
-    <div class="msg" id="fbMsg"></div>
-  </div>`;
-
-  const st = root.querySelector("#pStatus");
-  const list = root.querySelector("#pList");
-  const buyMsg = root.querySelector("#pBuyMsg");
+async function refreshLicense(){
+  lic.checking = true;
   const token = await ledEnsure();
-  if (!token){ msg(st, t("offline"), false); list.innerHTML = ""; return; }
+  if (!token){ lic = {checking:false, active:false, exp:"", trial:false}; render(); return; }
+  const me = await ledPost("/api/me", {}, token);
+  if (me && me.ok === 1 && me.user){
+    const u = me.user;
+    lic = { checking:false, active: !!u.active, exp: u.exp || "", trial: !!u.trial };
+  }else{
+    if (me && me.ok !== 1){ localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); }
+    lic = {checking:false, active:false, exp:"", trial:false};
+  }
+  render();
+}
+function restricted(){ return !lic.active; }   // fail-closed, same as Android
+function ledErrText(r, rateKey){
+  if (!r) return L("offline");
+  if (r.err === "rate") return L(rateKey);
+  if (r.err === "bad_email") return L("badEmail");
+  return L("sendFail");
+}
+function ledPrice(plan){
+  if (state.lang === "fa"){
+    const v = plan.irt != null ? Number(plan.irt) : 0;
+    return (v ? v.toLocaleString("en-US") : "—") + " " + L("tomanLbl");
+  }
+  return plan.usdt + " USDT";
+}
 
-  // ---- پلن‌ها ----
-  const pl = await ledPost("/api/plans", {}, token);
-  if (!pl){ msg(st, t("offline"), false); list.innerHTML = ""; return; }
-  const plans = (pl.plans || []).map(x => ({
-    m: x.m, usdt: x.usdt, days: x.days,
-    irt: pl.irt ? pl.irt[String(x.m)] : null
-  }));
-  list.innerHTML = plans.map((p,i) => `
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
-      <div style="flex:1">
-        <div style="font-weight:700">${esc(fa ? p.m + " ماهه" : p.m + " months")}</div>
-        <div style="color:var(--primary);font-weight:800">${esc(ledPrice(p, fa))}</div>
+/* ---------------- license gate dialog ---------------- */
+function openGate(){
+  const ov = document.createElement("div");
+  ov.className = "overlay";
+  ov.innerHTML = `
+    <div class="dialog">
+      <h3>${esc(L("gateTitle"))}</h3>
+      <p class="hint">${esc(L("gateBody"))}</p>
+      <input id="gateCode" placeholder="${esc(L("codePh"))}" style="margin-top:8px">
+      <div class="msg" id="gateMsg"></div>
+      <div class="acts">
+        <button class="btn" id="gateAct">${esc(L("activate"))}</button>
+        <button class="btn secondary" id="gateBuy">${esc(L("buySub"))}</button>
+        <button class="btn secondary" id="gateLater">${esc(L("later"))}</button>
       </div>
-      <button class="btn" data-buy="${i}">${esc(t("buy"))}</button>
-    </div>`).join("");
-  list.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
-    const plan = plans[Number(b.dataset.buy)];
-    if (fa){
-      root.querySelector("#pUsdt").style.display = "none";
-      const box = root.querySelector("#pMail");
-      box.style.display = "";
-      box.dataset.months = plan.m;
-      root.querySelector("#pMailMsg").textContent = "";
-    }else{
-      root.querySelector("#pMail").style.display = "none";
-      startUsdt(root, token, plan);
+    </div>`;
+  document.body.appendChild(ov);
+  const m = $("#gateMsg", ov);
+  $("#gateLater", ov).onclick = () => ov.remove();
+  $("#gateBuy", ov).onclick = () => { ov.remove(); state.tab = "settings"; state.accPage = "premium"; save(); render(); };
+  $("#gateAct", ov).onclick = async () => {
+    const code = ($("#gateCode", ov).value || "").trim().toUpperCase();
+    if (code.length < 8){ msg(m, L("codeBad"), false); return; }
+    msg(m, "...", true);
+    const token = await ledEnsure();
+    if (!token){ msg(m, L("noConn"), false); return; }
+    const r = await ledPost("/api/redeem", {code: code}, token);
+    if (r && r.ok === 1){ msg(m, L("codeOk"), true); await refreshLicense(); setTimeout(() => ov.remove(), 900); }
+    else if (r && r.err === "bad_code") msg(m, L("codeBad"), false);
+    else if (r && r.err === "used_code") msg(m, L("codeUsed"), false);
+    else msg(m, L("noConn"), false);
+  };
+}
+function gated(){ if (restricted()){ openGate(); return true; } return false; }
+
+/* ---------------- categories (same keys as Android) ---------------- */
+const CATS = [
+  ["salary","حقوق","Salary","in"], ["sale","فروش","Sale","in"], ["gift","هدیه","Gift","in"],
+  ["other_income","سایر درآمدها","Other income","in"],
+  ["food","خوراک","Food","ex"], ["transport","حمل‌ونقل","Transport","ex"], ["bill","قبض","Bills","ex"],
+  ["shopping","خرید","Shopping","ex"], ["entertainment","تفریح","Entertainment","ex"],
+  ["health","سلامت","Health","ex"], ["other_expense","سایر هزینه‌ها","Other expenses","ex"]
+];
+function catLabel(key){
+  if (key.startsWith("custom:")) return key.slice(7);
+  const c = CATS.find(c => c[0] === key);
+  if (!c) return key;
+  return state.lang === "fa" ? c[1] : state.lang === "ar" ? (c[3] === "in" ? c[2] : c[2]) : c[2];
+}
+function catAr(key){
+  // Arabic labels for expense/income cats (simple mapping)
+  const AR = { salary:"راتب", sale:"بيع", gift:"هدية", other_income:"دخل آخر",
+    food:"طعام", transport:"نقل", bill:"فواتير", shopping:"تسوق", entertainment:"ترفيه",
+    health:"صحة", other_expense:"مصروف آخر" };
+  if (key.startsWith("custom:")) return key.slice(7);
+  return AR[key] || key;
+}
+function catLabelL(key){
+  if (state.lang === "ar") return catAr(key);
+  return catLabel(key);
+}
+
+/* ---------------- header / tabbar / router ---------------- */
+const ICONS = {
+  ledger: '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+  tools:  '<svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>',
+  settings:'<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>'
+};
+
+function renderHeader(){
+  $("#langBtn").textContent = L("langName");
+  $("#themeBtn").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "☀" : "◐";
+  const wx = state.weather;
+  $("#wxChip").textContent = (wx && wx.temp != null) ? Math.round(wx.temp) + "°" : "--°";
+  $("#wxChip").title = wx && wx.place ? wx.place : L("tWeather");
+  $("#foot").textContent = L("foot");
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = DIRS[LANG_IDX[state.lang]];
+}
+function tickClock(){
+  const now = Date.now();
+  let day;
+  try{
+    const loc = state.lang === "fa" ? "fa-IR" : state.lang === "ar" ? "ar" : "en";
+    day = new Intl.DateTimeFormat(loc, {weekday:"long", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date(now));
+  }catch(e){ day = dateText(now); }
+  $("#clockBox").innerHTML = `<b>${esc(timeText(now))}</b> · ${esc(day)}`;
+}
+function renderTabbar(){
+  const tabs = [["ledger","tabLedger"],["tools","tabTools"],["settings","tabSettings"]];
+  $("#tabbar").innerHTML = tabs.map(([k,l]) =>
+    `<button data-tab="${k}" class="${state.tab===k?"active":""}">${ICONS[k]}<span>${esc(L(l))}</span></button>`).join("");
+  $$("#tabbar button").forEach(b => b.onclick = () => {
+    const k = b.dataset.tab;
+    if (state.tab === k){
+      // retap → back to that tab's home (same as Android PR#20)
+      if (k === "ledger") state.accPage = "";
+      else if (k === "tools") state.tool = "";
+      else state.accPage = "";
+    }
+    state.tab = k; save(); render();
+  });
+}
+
+function render(){
+  applyTheme();
+  renderHeader();
+  renderTabbar();
+  tickClock();
+  const app = $("#app");
+  if (ledPoll){ /* keep polling alive across renders */ }
+  if (state.tab === "ledger") renderAccounting(app);
+  else if (state.tab === "tools") renderTools(app);
+  else renderSettings(app);
+}
+
+$("#langBtn").onclick = () => {
+  state.lang = LANGS[(LANG_IDX[state.lang] + 1) % 3];
+  save(); render();
+};
+$("#themeBtn").onclick = () => {
+  state.theme = state.theme === "dark" ? "light" : state.theme === "light" ? "auto" : "dark";
+  save(); render();
+};
+$("#wxChip").onclick = () => { state.tab = "tools"; state.tool = "weather"; save(); render(); };
+
+/* ================= ACCOUNTING (tab 0) ================= */
+function periodStart(p){
+  const d = new Date(); d.setHours(0,0,0,0);
+  if (p === "daily") return d.getTime();
+  if (p === "weekly"){ d.setDate(d.getDate() - 6); return d.getTime(); }
+  if (p === "monthly"){ d.setDate(1); return d.getTime(); }
+  if (p === "yearly"){ d.setMonth(0,1); return d.getTime(); }
+  return 0;
+}
+const ACC_ITEMS = [
+  { key:"tx",  g:"💳", t:"accTx",  s:"accTxSub",  free:true  },
+  { key:"rep", g:"📊", t:"accRep", s:"accRepSub", free:true  },
+  { key:"chq", g:"📝", t:"accChq", s:"accChqSub", free:false },
+  { key:"sms", g:"💬", t:"accSms", s:"accSmsSub", free:false },
+  { key:"inv", g:"📦", t:"accInv", s:"accInvSub", free:false },
+  { key:"sal", g:"👥", t:"accSal", s:"accSalSub", free:true  }
+];
+function renderAccounting(root){
+  if (state.accPage === "tx") return renderTx(root);
+  if (state.accPage === "rep") return renderReports(root);
+  if (state.accPage === "chq") return renderCheques(root);
+  if (state.accPage === "sms") return renderSms(root);
+  if (state.accPage === "inv") return renderInventory(root);
+  if (state.accPage === "sal") return renderSalary(root);
+  if (state.accPage === "backup") return renderBackup(root);
+  // home grid (mirror of Android accounting home)
+  root.innerHTML = `
+    <div class="card">
+      <h2>${esc(L("accHome"))}</h2>
+      <div class="boxgrid">
+        ${ACC_ITEMS.map(it => `
+          <button class="box ${(!it.free && restricted()) ? "locked" : ""}" data-acc="${it.key}">
+            ${(!it.free && restricted()) ? `<span class="lock">🔒 ${esc(L("locked"))}</span>` : ""}
+            <span class="g">${it.g}</span>
+            <span><span class="tt">${esc(L(it.t))}</span><br><span class="ss">${esc(L(it.s))}</span></span>
+          </button>`).join("")}
+      </div>
+      <p class="hint" style="margin-top:10px">${esc(L("counts"))}${state.tx.length} ${esc(L("accTx"))} · ${state.cheques.length} ${esc(L("accChq"))} · ${state.goods.length} ${esc(L("accInv"))} · ${state.salary.length} ${esc(L("accSal"))}</p>
+    </div>`;
+  $$("[data-acc]", root).forEach(b => b.onclick = () => {
+    const key = b.dataset.acc;
+    const item = ACC_ITEMS.find(x => x.key === key);
+    if (item && !item.free && gated()) return;
+    state.accPage = key; save(); render();
+  });
+}
+function accBack(root, title, html, wire){
+  root.innerHTML = `
+    <div class="toolhead">
+      <button class="back" id="accBack">→ ${esc(L("tabLedger"))}</button>
+      <span class="name">${esc(title)}</span>
+    </div>
+    ${html}`;
+  $("#accBack", root).onclick = () => { state.accPage = ""; save(); render(); };
+  if (wire) wire(root);
+}
+
+/* ---- transactions ---- */
+let txFilter = { period: "all", sort: "date", from: "", to: "" };
+function txInRange(t){
+  if (txFilter.from && t.dateMillis < new Date(txFilter.from + "T00:00:00").getTime()) return false;
+  if (txFilter.to && t.dateMillis > new Date(txFilter.to + "T23:59:59").getTime()) return false;
+  if (!txFilter.from && !txFilter.to){
+    const s = periodStart(txFilter.period);
+    if (s && t.dateMillis < s) return false;
+  }
+  return true;
+}
+function txFiltered(){ return state.tx.filter(txInRange); }
+function txSums(list){
+  let inc = 0, ex = 0;
+  list.forEach(t => { if (t.isIncome) inc += t.amount; else ex += t.amount; });
+  return { inc, ex, bal: inc - ex };
+}
+function renderTx(root){
+  const list = txFiltered().slice().sort((a,b) => txFilter.sort === "amount"
+    ? (b.amount - a.amount) : (b.dateMillis - a.dateMillis));
+  const s = txSums(list);
+  const cats = CATS.filter(c => c[3] === (state.txIsIncome ? "in" : "ex"));
+  const html = `
+    <div class="summary">
+      <div class="sum"><div class="lbl">${esc(L("totalIn"))}</div><div class="val pos">${money(s.inc)}</div></div>
+      <div class="sum"><div class="lbl">${esc(L("totalEx"))}</div><div class="val neg">${money(s.ex)}</div></div>
+      <div class="sum"><div class="lbl">${esc(L("balance"))}</div><div class="val">${money(s.bal)}</div></div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("newTx"))}</h3>
+      <div class="seg" style="margin-bottom:8px">
+        <button class="chip ${state.txIsIncome ? "" : "on"}" data-kin="0">${esc(L("typeExpense"))}</button>
+        <button class="chip ${state.txIsIncome ? "on" : ""}" data-kin="1">${esc(L("typeIncome"))}</button>
+      </div>
+      <div class="row">
+        <input id="txTitle" placeholder="${esc(L("title"))}" style="flex:2;min-width:170px">
+        <input id="txAmount" type="number" min="1" step="1" placeholder="${esc(L("amountT"))}" style="flex:1;min-width:130px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="txCat" style="flex:2;min-width:170px">
+          ${cats.map(c => `<option value="${c[0]}">${esc(state.lang==="fa"?c[1]:c[2])}</option>`).join("")}
+          <option value="__custom">— ${esc(L("category"))} —</option>
+        </select>
+        <input id="txCustom" placeholder="${esc(L("category"))}" style="display:none;flex:1">
+        <input id="txDate" type="datetime-local" value="${toLocalInput(Date.now())}" style="flex:1;min-width:170px">
+        <button class="btn" id="txAdd">${esc(L("add"))}</button>
+      </div>
+      <div class="msg" id="txMsg"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="chips">
+          ${[["daily","daily"],["weekly","weekly"],["monthly","monthly"],["yearly","yearly"],["all","all"]].map(([k,l]) =>
+            `<button class="chip ${txFilter.period===k && !txFilter.from ? "on":""}" data-per="${k}">${esc(L(l))}</button>`).join("")}
+        </div>
+        <div class="row">
+          <select id="txSort" style="width:auto">
+            <option value="date" ${txFilter.sort==="date"?"selected":""}>${esc(L("sortDate"))}</option>
+            <option value="amount" ${txFilter.sort==="amount"?"selected":""}>${esc(L("sortAmount"))}</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="txFrom" type="date" value="${txFilter.from}" placeholder="${esc(L("fromD"))}" style="flex:1">
+        <input id="txTo" type="date" value="${txFilter.to}" placeholder="${esc(L("toD"))}" style="flex:1">
+      </div>
+      <h3>${esc(L("listTx"))} (${money(list.length)})</h3>
+      <ul class="list">
+        ${list.length ? list.map(t => `
+          <li>
+            <div class="main">
+              <div class="t">${esc(t.title)}</div>
+              <div class="s">${esc(catLabelL(t.category))} · ${esc(dateTimeText(t.dateMillis))}</div>
+            </div>
+            <span class="amt ${t.isIncome?"pos":"neg"}">${t.isIncome?"+":"−"}${money(t.amount)}</span>
+            <button class="iconbtn" data-del="${t.id}">✕</button>
+          </li>`).join("") : `<li class="empty">${esc(L("empty"))}</li>`}
+      </ul>
+    </div>`;
+  accBack(root, L("accTx"), html, r => {
+    $$("[data-kin]", r).forEach(b => b.onclick = () => { state.txIsIncome = b.dataset.kin === "1"; save(); render(); });
+    const sel = $("#txCat", r), cust = $("#txCustom", r);
+    sel.onchange = () => { cust.style.display = sel.value === "__custom" ? "" : "none"; };
+    $("#txAdd", r).onclick = () => {
+      const title = $("#txTitle", r).value.trim();
+      const amount = parseInt($("#txAmount", r).value, 10);
+      const when = new Date($("#txDate", r).value || Date.now()).getTime();
+      if (!title){ msg($("#txMsg", r), L("titleErr"), false); return; }
+      if (!amount || amount <= 0){ msg($("#txMsg", r), L("amountErr"), false); return; }
+      let cat = sel.value;
+      if (cat === "__custom"){
+        const c = cust.value.trim();
+        if (!c){ msg($("#txMsg", r), L("titleErr"), false); return; }
+        cat = "custom:" + c;
+      }
+      state.tx.push({ id: nextId(state.tx), title, amount, isIncome: !!state.txIsIncome, category: cat, dateMillis: when });
+      save(); render();
+    };
+    $$("[data-per]", r).forEach(b => b.onclick = () => { txFilter.period = b.dataset.per; txFilter.from = ""; txFilter.to = ""; render(); });
+    $("#txSort", r).onchange = e => { txFilter.sort = e.target.value; render(); };
+    $("#txFrom", r).onchange = e => { txFilter.from = e.target.value; render(); };
+    $("#txTo", r).onchange = e => { txFilter.to = e.target.value; render(); };
+    $$("[data-del]", r).forEach(b => b.onclick = () => {
+      if (!confirmDel()) return;
+      state.tx = state.tx.filter(t => t.id != b.dataset.del); save(); render();
+    });
+  });
+}
+state.txIsIncome = false;
+
+/* ---- reports ---- */
+let repPeriod = "monthly";
+function renderReports(root){
+  const list = state.tx.filter(t => t.dateMillis >= periodStart(repPeriod));
+  const s = txSums(list);
+  const byCat = {};
+  list.forEach(t => { const k = catLabelL(t.category); byCat[k] = (byCat[k] || 0) + t.amount; });
+  const top = Object.entries(byCat).sort((a,b) => b[1] - a[1]).slice(0, 5);
+  const max = top.length ? top[0][1] : 1;
+  const html = `
+    <div class="card">
+      <div class="chips">
+        ${[["daily","daily"],["weekly","weekly"],["monthly","monthly"],["yearly","yearly"],["all","all"]].map(([k,l]) =>
+          `<button class="chip ${repPeriod===k?"on":""}" data-per="${k}">${esc(L(l))}</button>`).join("")}
+      </div>
+      <div class="summary" style="margin-top:12px">
+        <div class="sum"><div class="lbl">${esc(L("totalIn"))}</div><div class="val pos">${money(s.inc)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("totalEx"))}</div><div class="val neg">${money(s.ex)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("balance"))}</div><div class="val">${money(s.bal)}</div></div>
+      </div>
+      <div class="summary" style="margin-top:8px">
+        <div class="sum"><div class="lbl">${esc(L("count"))}</div><div class="val">${money(list.length)}</div></div>
+      </div>
+      ${top.length ? `<h3>${esc(L("byCat"))}</h3><div class="bars">
+        ${top.map(([k,v]) => `<div class="barRow"><span class="nm">${esc(k)}</span><span class="tr"><span class="fl" style="width:${Math.round(v/max*100)}%"></span></span><span class="vl">${money(v)}</span></div>`).join("")}
+      </div>` : `<p class="empty">${esc(L("noneInPeriod"))}</p>`}
+    </div>
+    <div class="card">
+      <h3>${esc(L("listTx"))}</h3>
+      <ul class="list">
+        ${list.length ? list.slice().sort((a,b) => b.dateMillis - a.dateMillis).map(t => `
+          <li><div class="main"><div class="t">${esc(t.title)}</div>
+          <div class="s">${esc(catLabelL(t.category))} · ${esc(dateTimeText(t.dateMillis))}</div></div>
+          <span class="amt ${t.isIncome?"pos":"neg"}">${t.isIncome?"+":"−"}${money(t.amount)}</span></li>`).join("")
+          : `<li class="empty">${esc(L("noneInPeriod"))}</li>`}
+      </ul>
+    </div>`;
+  accBack(root, L("repT"), html, r => {
+    $$("[data-per]", r).forEach(b => b.onclick = () => { repPeriod = b.dataset.per; render(); });
+  });
+}
+
+/* ---- cheques ---- */
+function renderCheques(root){
+  const html = `
+    <div class="card">
+      <h3>${esc(L("chqAdd"))}</h3>
+      <div class="row">
+        <input id="chqTitle" placeholder="${esc(L("title"))}" style="flex:2;min-width:150px">
+        <input id="chqAmount" type="number" min="1" placeholder="${esc(L("amountT"))}" style="flex:1;min-width:120px">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="chqKind" style="flex:1">
+          <option value="get">${esc(L("chqGet"))}</option>
+          <option value="pay">${esc(L("chqPay"))}</option>
+        </select>
+        <input id="chqDue" type="date" style="flex:1">
+        <button class="btn" id="chqAdd">${esc(L("add"))}</button>
+      </div>
+      <div class="msg" id="chqMsg"></div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("chqT"))}</h3>
+      <ul class="list">
+        ${state.cheques.length ? state.cheques.slice().sort((a,b) => a.due_millis - b.due_millis).map(c => `
+          <li class="${c.done ? "done" : ""}">
+            <div class="main"><div class="t">${c.kind==="get"?"📥":"📤"} ${esc(c.title)}</div>
+            <div class="s">${esc(L(c.kind==="get"?"chqGet":"chqPay"))} · ${esc(L("chqDue"))}: ${esc(dateText(c.due_millis))} · ${esc(c.done?L("chqDone"):L("chqOpen"))}</div></div>
+            <span class="amt ${c.kind==="get"?"pos":"neg"}">${money(c.amount)}</span>
+            <button class="iconbtn" data-done="${c.id}">${c.done?"↩":"✓"}</button>
+            <button class="iconbtn" data-del="${c.id}">✕</button>
+          </li>`).join("") : `<li class="empty">${esc(L("chqEmpty"))}</li>`}
+      </ul>
+    </div>`;
+  accBack(root, L("chqT"), html, r => {
+    $("#chqAdd", r).onclick = () => {
+      const title = $("#chqTitle", r).value.trim();
+      const amount = parseInt($("#chqAmount", r).value, 10);
+      const due = $("#chqDue", r).value;
+      if (!title){ msg($("#chqMsg", r), L("titleErr"), false); return; }
+      if (!amount || amount <= 0){ msg($("#chqMsg", r), L("amountErr"), false); return; }
+      if (!due){ msg($("#chqMsg", r), L("dateErr"), false); return; }
+      state.cheques.push({ id: nextId(state.cheques), title, amount, kind: $("#chqKind", r).value,
+        due_millis: new Date(due + "T12:00:00").getTime(), done: false });
+      save(); render();
+    };
+    $$("[data-done]", r).forEach(b => b.onclick = () => {
+      const c = state.cheques.find(x => x.id == b.dataset.done); if (c){ c.done = !c.done; save(); render(); }
+    });
+    $$("[data-del]", r).forEach(b => b.onclick = () => {
+      if (!confirmDel()) return;
+      state.cheques = state.cheques.filter(x => x.id != b.dataset.del); save(); render();
+    });
+  });
+}
+
+/* ---- sms (manual parse; auto-read is Android-only) ---- */
+let smsParsedAmt = 0;
+function renderSms(root){
+  const html = `
+    <div class="card">
+      <p class="hint">${esc(L("smsNote"))}</p>
+      <h3>${esc(L("smsText"))}</h3>
+      <textarea id="smsText" placeholder="${esc(L("smsText"))}"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn secondary" id="smsParse">${esc(L("smsParse"))}</button>
+        <button class="btn" id="smsAdd" style="display:none">${esc(L("add"))}</button>
+      </div>
+      <div class="msg" id="smsMsg"></div>
+      <div class="row" id="smsForm" style="display:none;margin-top:8px">
+        <input id="smsTitle" placeholder="${esc(L("title"))}" style="flex:2">
+        <input id="smsAmount" type="number" min="1" placeholder="${esc(L("amountT"))}" style="flex:1">
+      </div>
+    </div>`;
+  accBack(root, L("smsT"), html, r => {
+    $("#smsParse", r).onclick = () => {
+      const txt = $("#smsText", r).value;
+      const m = txt.replace(/,/g,"").match(/(\d{3,})/);
+      if (!m){ smsParsedAmt = 0; msg($("#smsMsg", r), L("smsNoAmt"), false); return; }
+      smsParsedAmt = parseInt(m[1], 10);
+      $("#smsAmount", r).value = smsParsedAmt;
+      $("#smsForm", r).style.display = "";
+      $("#smsAdd", r).style.display = "";
+      msg($("#smsMsg", r), L("smsParsed"), true);
+    };
+    $("#smsAdd", r).onclick = () => {
+      const title = $("#smsTitle", r).value.trim();
+      const amount = parseInt($("#smsAmount", r).value, 10);
+      if (!title){ msg($("#smsMsg", r), L("titleErr"), false); return; }
+      if (!amount || amount <= 0){ msg($("#smsMsg", r), L("amountErr"), false); return; }
+      state.tx.push({ id: nextId(state.tx), title, amount, isIncome: false,
+        category: "custom:" + L("accSms"), dateMillis: Date.now() });
+      save();
+      state.accPage = "tx"; save(); render();
+    };
+  });
+}
+
+/* ---- inventory ---- */
+function renderInventory(root){
+  const total = state.goods.reduce((s,g) => s + g.qty * g.price, 0);
+  const html = `
+    <div class="card">
+      <h3>${esc(L("invAdd"))}</h3>
+      <div class="row">
+        <input id="invName" placeholder="${esc(L("invName"))}" style="flex:2;min-width:150px">
+        <input id="invQty" type="number" min="0" placeholder="${esc(L("invQty"))}" style="flex:1;min-width:80px">
+        <input id="invPrice" type="number" min="0" placeholder="${esc(L("invPrice"))}" style="flex:1;min-width:110px">
+        <button class="btn" id="invAdd">${esc(L("add"))}</button>
+      </div>
+      <div class="msg" id="invMsg"></div>
+      <div class="summary" style="margin-top:10px">
+        <div class="sum"><div class="lbl">${esc(L("invValue"))}</div><div class="val">${money(total)}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("invT"))}</h3>
+      <ul class="list">
+        ${state.goods.length ? state.goods.map(g => `
+          <li><div class="main"><div class="t">${esc(g.name)}</div>
+          <div class="s">${money(g.qty)} × ${money(g.price)}</div></div>
+          <span class="amt">${money(g.qty * g.price)}</span>
+          <button class="iconbtn" data-del="${g.id}">✕</button></li>`).join("")
+          : `<li class="empty">${esc(L("invEmpty"))}</li>`}
+      </ul>
+    </div>`;
+  accBack(root, L("invT"), html, r => {
+    $("#invAdd", r).onclick = () => {
+      const name = $("#invName", r).value.trim();
+      const qty = parseInt($("#invQty", r).value, 10);
+      const price = parseInt($("#invPrice", r).value, 10);
+      if (!name){ msg($("#invMsg", r), L("titleErr"), false); return; }
+      if (!(qty >= 0) || !(price >= 0)){ msg($("#invMsg", r), L("amountErr"), false); return; }
+      state.goods.push({ id: nextId(state.goods), name, qty, price });
+      save(); render();
+    };
+    $$("[data-del]", r).forEach(b => b.onclick = () => {
+      if (!confirmDel()) return;
+      state.goods = state.goods.filter(g => g.id != b.dataset.del); save(); render();
+    });
+  });
+}
+
+/* ---- salary ---- */
+function renderSalary(root){
+  const total = state.salary.reduce((s,e) => s + e.rate * e.hours, 0);
+  const html = `
+    <div class="card">
+      <h3>${esc(L("salAdd"))}</h3>
+      <div class="row">
+        <input id="salName" placeholder="${esc(L("salName"))}" style="flex:2;min-width:140px">
+        <input id="salRate" type="number" min="0" placeholder="${esc(L("salRate"))}" style="flex:1;min-width:100px">
+        <input id="salHours" type="number" min="0" placeholder="${esc(L("salHours"))}" style="flex:1;min-width:90px">
+        <button class="btn" id="salAdd">${esc(L("add"))}</button>
+      </div>
+      <div class="msg" id="salMsg"></div>
+      <div class="summary" style="margin-top:10px">
+        <div class="sum"><div class="lbl">${esc(L("salTotal"))}</div><div class="val">${money(total)}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("salT"))}</h3>
+      <ul class="list">
+        ${state.salary.length ? state.salary.map(e => `
+          <li><div class="main"><div class="t">${esc(e.name)}</div>
+          <div class="s">${money(e.hours)} × ${money(e.rate)}</div></div>
+          <span class="amt">${money(e.rate * e.hours)}</span>
+          <button class="iconbtn" data-del="${e.id}">✕</button></li>`).join("")
+          : `<li class="empty">${esc(L("salEmpty"))}</li>`}
+      </ul>
+    </div>`;
+  accBack(root, L("salT"), html, r => {
+    $("#salAdd", r).onclick = () => {
+      const name = $("#salName", r).value.trim();
+      const rate = parseInt($("#salRate", r).value, 10);
+      const hours = parseInt($("#salHours", r).value, 10);
+      if (!name){ msg($("#salMsg", r), L("titleErr"), false); return; }
+      if (!(rate >= 0) || !(hours >= 0)){ msg($("#salMsg", r), L("amountErr"), false); return; }
+      state.salary.push({ id: nextId(state.salary), name, rate, hours });
+      save(); render();
+    };
+    $$("[data-del]", r).forEach(b => b.onclick = () => {
+      if (!confirmDel()) return;
+      state.salary = state.salary.filter(e => e.id != b.dataset.del); save(); render();
+    });
+  });
+}
+
+/* ================= TOOLS (tab 1) ================= */
+const TOOLS = [
+  {k:"weather",   g:"⛅", t:"tWeather",   s:"tWeatherSub"},
+  {k:"notes",     g:"🔔", t:"tNotes",     s:"tNotesSub"},
+  {k:"browser",   g:"🌐", t:"tBrowser",   s:"tBrowserSub"},
+  {k:"downloads", g:"⬇", t:"tDownloads", s:"tDownloadsSub"},
+  {k:"calc",      g:"🧮", t:"tCalc",      s:"tCalcSub"},
+  {k:"percent",   g:"٪",  t:"tPercent",   s:"tPercentSub"},
+  {k:"dateconv",  g:"📅", t:"tDateconv",  s:"tDateconvSub"},
+  {k:"currency",  g:"💵", t:"tCurrency",  s:"tCurrencySub"},
+  {k:"stopwatch", g:"⏱", t:"tStopwatch", s:"tStopwatchSub"},
+  {k:"units",     g:"📐", t:"tUnits",     s:"tUnitsSub"},
+  {k:"datediff",  g:"📅", t:"tDatediff",  s:"tDatediffSub"},
+  {k:"interest",  g:"🏦", t:"tInterest",  s:"tInterestSub"},
+  {k:"sumlist",   g:"🔢", t:"tSumlist",   s:"tSumlistSub"},
+  {k:"money",     g:"💵", t:"tMoney",     s:"tMoneySub"},
+  {k:"unitprice", g:"🏷", t:"tUnitprice", s:"tUnitpriceSub"},
+  {k:"margin",    g:"📈", t:"tMargin",    s:"tMarginSub"},
+  {k:"password",  g:"🔐", t:"tPassword",  s:"tPasswordSub"},
+  {k:"scientific",g:"🧪", t:"tScientific",s:"tScientificSub"},
+  {k:"temp",      g:"🌡", t:"tTemp",      s:"tTempSub"},
+  {k:"worktime",  g:"👔", t:"tWorktime",  s:"tWorktimeSub"}
+];
+function renderTools(root){
+  const sel = TOOLS.find(x => x.k === state.tool);
+  if (sel) return renderTool(root, sel);
+  root.innerHTML = `
+    <div class="card">
+      <h2>${esc(L("toolsT"))} <span class="hint">· ${esc(L("toolsSub"))}</span></h2>
+      <div class="boxgrid">
+        ${TOOLS.map(t => `
+          <button class="box ${restricted() ? "locked" : ""}" data-tool="${t.k}">
+            ${restricted() ? `<span class="lock">🔒 ${esc(L("locked"))}</span>` : ""}
+            <span class="g">${t.g}</span>
+            <span><span class="tt">${esc(L(t.t))}</span><br><span class="ss">${esc(L(t.s))}</span></span>
+          </button>`).join("")}
+      </div>
+    </div>`;
+  $$("[data-tool]", root).forEach(b => b.onclick = () => {
+    if (gated()) return;
+    state.tool = b.dataset.tool; save(); render();
+  });
+}
+function toolShell(root, tool, body, wire){
+  root.innerHTML = `
+    <div class="toolhead">
+      <button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button>
+      <span class="g" style="font-size:24px">${tool.g}</span>
+      <span class="name">${esc(L(tool.t))}</span>
+    </div>
+    <div class="card">${body}</div>`;
+  $("#toolBack", root).onclick = () => { state.tool = ""; save(); render(); };
+  if (wire) wire(root);
+}
+
+/* ----1 weather ---- */
+async function wxFetch(q){
+  const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=1&language=" + state.lang + "&format=json")).json();
+  if (!geo.results || !geo.results.length) return null;
+  const g = geo.results[0];
+  const wx = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + g.latitude + "&longitude=" + g.longitude + "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto")).json();
+  return { place: g.name, lat: g.latitude, lon: g.longitude, temp: wx.current.temperature_2m, code: wx.current.weather_code,
+           days: wx.daily.time.map((d,i) => ({ d, code: wx.daily.weather_code[i], max: wx.daily.temperature_2m_max[i], min: wx.daily.temperature_2m_min[i] })) };
+}
+function wxIcon(code){
+  if (code === 0) return "☀️"; if (code <= 2) return "⛅"; if (code === 3) return "☁️";
+  if (code >= 45 && code <= 48) return "🌫️"; if (code >= 51 && code <= 67) return "🌧️";
+  if (code >= 71 && code <= 77) return "❄️"; if (code >= 80 && code <= 82) return "🌦️";
+  if (code >= 95) return "⛈️"; return "⛅";
+}
+function wxDayName(d){
+  try{ return new Intl.DateTimeFormat(state.lang==="fa"?"fa-IR":state.lang==="ar"?"ar":"en",{weekday:"short"}).format(new Date(d+"T12:00:00")); }
+  catch(e){ return d; }
+}
+function renderWeather(root){
+  const w = state.weather;
+  const html = `
+    <div class="row">
+      <input id="wxCity" placeholder="${esc(L("city"))}" value="${w?esc(w.place):""}" style="flex:1">
+      <button class="btn" id="wxGo">${esc(L("search"))}</button>
+    </div>
+    <div class="msg" id="wxMsg"></div>
+    ${w && w.days ? `
+      <div class="wxrow" style="margin-top:14px">
+        <span class="wx">${wxIcon(w.code)}</span>
+        <div><div style="font-size:34px;font-weight:800">${money(Math.round(w.temp))}°</div>
+        <div class="hint">${esc(w.place)} · ${esc(L("now"))}</div></div>
+      </div>
+      <h3>${esc(L("forecast"))}</h3>
+      <div class="days">
+        ${w.days.map(d => `<div class="day"><div>${esc(wxDayName(d.d))}</div><div style="font-size:22px">${wxIcon(d.code)}</div>
+        <div><b>${money(Math.round(d.max))}°</b> / ${money(Math.round(d.min))}°</div></div>`).join("")}
+      </div>` : `<p class="empty">${esc(L("pickCity"))}</p>`}`;
+  toolShell(root, TOOLS.find(t=>t.k==="weather"), html, r => {
+    $("#wxGo", r).onclick = async () => {
+      const q = $("#wxCity", r).value.trim();
+      if (!q){ msg($("#wxMsg", r), L("wSearchFail"), false); return; }
+      msg($("#wxMsg", r), "…", true);
+      try{
+        const res = await wxFetch(q);
+        if (!res){ msg($("#wxMsg", r), L("wSearchFail"), false); return; }
+        state.weather = res; save(); render();
+      }catch(e){ msg($("#wxMsg", r), L("wErr"), false); }
+    };
+  });
+}
+
+/* ----2 notes (reminders) ---- */
+let noteTimer = null;
+function noteCheck(){
+  const now = Date.now();
+  let changed = false;
+  state.notes.forEach(n => {
+    if (n.done || !n.due_millis || n.fired) return;
+    if (n.due_millis <= now){
+      n.fired = true; changed = true;
+      const body = (n.note ? n.note + "\n" : "") + (state.lang==="fa"?"یادآوری: ":"Reminder: ") + n.title;
+      try{
+        if (Notification.permission === "granted") new Notification("🔔 " + n.title, { body });
+        else if (Notification.permission !== "denied") Notification.requestPermission();
+      }catch(e){}
     }
   });
-
-  // ---- خرید با ایمیل (فقط فارسی) ----
-  root.querySelector("#pMailSend").onclick = async () => {
-    const box = root.querySelector("#pMail");
-    const mEl = root.querySelector("#pMailMsg");
-    const email = (root.querySelector("#pMailIn").value || "").trim();
-    const months = Number(box.dataset.months || 0);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(mEl, t("badEmail"), false); return; }
-    msg(mEl, "...", true);
-    const r = await ledPost("/api/subscribe-mail", {
-      email: email, user: localStorage.getItem("esmairo_led_user") || "", months: months
-    }, token);
-    if (r && r.ok === 1) msg(mEl, t("sentSub"), true);
-    else msg(mEl, ledErrText(r, "rateSub"), false);
-  };
-
-  // ---- وضعیت ----
-  const me = await ledPost("/api/me", {}, token);
-  if (!me){ msg(st, t("offline"), false); }
-  else if (me.ok !== 1){
-    localStorage.removeItem("esmairo_led_token");
-    localStorage.removeItem("esmairo_led_user");
-    msg(st, t("offline"), false);
-  }else{
-    const u = me.user || {};
-    if (u.active){
-      const d = u.exp ? new Date(u.exp) : null;
-      const ds = d ? d.getFullYear() + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + String(d.getDate()).padStart(2,"0") : "";
-      msg(st, t("activeUntil") + ds + (u.trial ? " · " + t("trialLbl") : ""), true);
-    }else{
-      msg(st, t("expired"), false);
-    }
-  }
-
-  // ---- بازخورد ----
-  root.querySelector("#fbSend").onclick = async () => {
-    const mEl = root.querySelector("#fbMsg");
-    const email = (root.querySelector("#fbEmail").value || "").trim();
-    const txt = (root.querySelector("#fbText").value || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(mEl, t("badEmail"), false); return; }
-    if (txt.length < 3){ msg(mEl, t("fbWriteErr"), false); return; }
-    msg(mEl, "...", true);
-    const r = await ledPost("/api/feedback", {email: email, msg: txt});
-    if (r && r.ok === 1){ msg(mEl, t("fbSent"), true); root.querySelector("#fbText").value = ""; }
-    else msg(mEl, ledErrText(r, "fbRate"), false);
-  };
+  if (changed){ save(); if (state.tab === "tools" && state.tool === "notes") render(); }
+}
+function renderNotes(root){
+  const active = state.notes.filter(n => !n.done).sort((a,b) => (a.due_millis||0) - (b.due_millis||0));
+  const finished = state.notes.filter(n => n.done);
+  const html = `
+    <div class="row">
+      <input id="noteTitle" placeholder="${esc(L("newNote"))}" style="flex:2;min-width:150px">
+      <input id="noteBody" placeholder="${esc(L("details"))}" style="flex:2;min-width:150px">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="noteDue" type="datetime-local" value="${toLocalInput(Date.now() + 3600e3)}" style="flex:1;min-width:170px">
+      <select id="noteLead" style="flex:1">
+        <option value="0">0</option><option value="1">1</option><option value="3">3</option>
+        <option value="7">7</option><option value="14">14</option><option value="30">30</option>
+      </select>
+      <button class="btn" id="noteAdd">${esc(L("saveNote"))}</button>
+    </div>
+    <div class="msg" id="noteMsg"></div>
+    ${Notification && Notification.permission !== "granted" ? `<button class="btn secondary" id="notePerm" style="margin-top:8px">${esc(L("notifOn"))}</button>` : ""}
+    <p class="hint">${esc(L("notifHint"))}</p>
+    <h3>${esc(L("active"))} (${active.length})</h3>
+    <ul class="list">
+      ${active.length ? active.map(n => `
+        <li><div class="main"><div class="t">🔔 ${esc(n.title)}</div>
+        <div class="s">${esc(n.note||"")} · ${esc(n.due_millis ? dateTimeText(n.due_millis) : "")}</div></div>
+        <button class="iconbtn" data-done="${n.id}">✓</button>
+        <button class="iconbtn" data-del="${n.id}">✕</button></li>`).join("")
+        : `<li class="empty">${esc(L("notesEmpty"))}</li>`}
+    </ul>
+    ${finished.length ? `<h3>${esc(L("finished"))}</h3><ul class="list">
+      ${finished.map(n => `<li class="done"><div class="main"><div class="t">${esc(n.title)}</div></div>
+      <button class="iconbtn" data-reopen="${n.id}">↩</button>
+      <button class="iconbtn" data-del="${n.id}">✕</button></li>`).join("")}</ul>` : ""}`;
+  toolShell(root, TOOLS.find(t=>t.k==="notes"), html, r => {
+    const perm = $("#notePerm", r);
+    if (perm) perm.onclick = () => { try{ Notification.requestPermission().then(() => render()); }catch(e){} };
+    $("#noteAdd", r).onclick = () => {
+      const title = $("#noteTitle", r).value.trim();
+      const due = new Date($("#noteDue", r).value || Date.now()).getTime();
+      if (!title){ msg($("#noteMsg", r), L("titleErr"), false); return; }
+      state.notes.push({ id: nextId(state.notes), title, note: $("#noteBody", r).value.trim(),
+        due_millis: due, lead_days: parseInt($("#noteLead", r).value, 10) || 0,
+        level: 1, done: false, lang: state.lang });
+      save(); render();
+    };
+    $$("[data-done]", r).forEach(b => b.onclick = () => {
+      const n = state.notes.find(x => x.id == b.dataset.done); if (n){ n.done = true; save(); render(); }
+    });
+    $$("[data-reopen]", r).forEach(b => b.onclick = () => {
+      const n = state.notes.find(x => x.id == b.dataset.reopen); if (n){ n.done = false; n.fired = false; save(); render(); }
+    });
+    $$("[data-del]", r).forEach(b => b.onclick = () => {
+      if (!confirmDel()) return;
+      state.notes = state.notes.filter(x => x.id != b.dataset.del); save(); render();
+    });
+  });
 }
 
-async function startUsdt(root, token, plan){
-  const box = root.querySelector("#pUsdt");
-  const mEl = root.querySelector("#pUsdtMsg");
-  const info = root.querySelector("#pUsdtInfo");
-  box.style.display = "";
-  msg(mEl, t("waitMsg"), true);
-  info.textContent = "";
-  const r = await ledPost("/api/order", {months: plan.m, days: plan.days, base: plan.usdt}, token);
-  if (!r || r.ok !== 1){ msg(mEl, t("orderFail"), false); return; }
-  const id = r.order && r.order.id, amount = r.order && r.order.amount, addr = r.addr || "";
-  info.textContent = t("amountLbl") + ": " + amount + " USDT — " + addr;
-  root.querySelector("#pCopy").onclick = () => {
-    try{ navigator.clipboard.writeText(addr); }catch(e){}
+/* ----3 browser ---- */
+function renderBrowser(root){
+  const html = `
+    <div class="row">
+      <input id="brUrl" placeholder="${esc(L("browseUrl"))}" value="https://" style="flex:2">
+      <button class="btn" id="brGo">${esc(L("go"))}</button>
+      <button class="btn secondary" id="brExt">${esc(L("openExternal"))}</button>
+    </div>
+    <div class="msg" id="brMsg"></div>
+    <div id="brFrameWrap" style="margin-top:10px;position:relative">
+      <iframe id="brFrame" style="width:100%;height:520px;border:1px solid var(--border);border-radius:14px;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+    <p class="hint">${esc(L("frameErr"))}</p>`;
+  toolShell(root, TOOLS.find(t=>t.k==="browser"), html, r => {
+    const load = () => {
+      let u = $("#brUrl", r).value.trim();
+      if (!u) return;
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      $("#brUrl", r).value = u;
+      const f = $("#brFrame", r);
+      f.src = u;
+      f.onerror = () => msg($("#brMsg", r), L("frameErr"), false);
+    };
+    $("#brGo", r).onclick = load;
+    $("#brUrl", r).onkeydown = e => { if (e.key === "Enter") load(); };
+    $("#brExt", r).onclick = () => {
+      let u = $("#brUrl", r).value.trim();
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      window.open(u, "_blank");
+    };
+  });
+}
+
+/* ----4 downloads (via main-process IPC) ---- */
+function renderDownloads(root){
+  const has = window.api && window.api.dlList;
+  const html = `
+    <p class="hint">${esc(L("dlNote"))}</p>
+    <div id="dlList"><p class="empty">…</p></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="downloads"), html, async r => {
+    const box = $("#dlList", r);
+    if (!has){ box.innerHTML = `<p class="empty">${esc(L("dlEmpty"))}</p>`; return; }
+    try{
+      const list = await window.api.dlList();
+      if (!list || !list.length){ box.innerHTML = `<p class="empty">${esc(L("dlEmpty"))}</p>`; return; }
+      box.innerHTML = `<ul class="list">${list.map(d => `
+        <li><div class="main"><div class="t">${esc(d.name)}</div>
+        <div class="s">${esc(dateTimeText(d.time))} · ${esc(d.path || "")}</div></div>
+        <button class="iconbtn" data-folder="${esc(d.path || "")}">${esc(L("dlOpenFolder"))}</button></li>`).join("")}</ul>`;
+      $$("[data-folder]", box).forEach(b => b.onclick = () => { if (b.dataset.folder) window.api.dlOpen(b.dataset.folder); });
+    }catch(e){ box.innerHTML = `<p class="empty">${esc(L("dlEmpty"))}</p>`; }
+  });
+}
+
+/* ----5 calculator ---- */
+let calcExpr = "";
+function calcEval(expr){
+  if (!/^[0-9+\-*/().%\s]+$/.test(expr)) throw 0;
+  const js = expr.replace(/%/g, "/100");
+  return Function('"use strict";return (' + js + ')')();
+}
+function renderCalc(root){
+  const keys = [
+    ["7","8","9","÷"], ["4","5","6","×"], ["1","2","3","−"], ["0",".","%","+"],
+    ["C","(",")","="]
+  ];
+  const html = `
+    <div class="calc">
+      <div class="screen"><div class="sub" id="calcSub">&nbsp;</div><div id="calcNow">0</div></div>
+      <div class="keys">
+        ${keys.flat().map(k => `<button data-k="${k}" class="${["÷","×","−","+"].includes(k)?"op":""}${k==="="?" eq":""}${k==="C"?" fn":""}">${k}</button>`).join("")}
+      </div>
+      <div class="hint" style="margin-top:8px;text-align:center">${esc(L("tCalcSub"))}</div>
+    </div>
+    <div class="msg" id="calcMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="calc"), html, r => {
+    const now = $("#calcNow", r), sub = $("#calcSub", r);
+    const refresh = () => {
+      now.textContent = calcExpr || "0";
+      try{ if (calcExpr) sub.textContent = money(calcEval(calcExpr)); else sub.innerHTML = "&nbsp;"; }
+      catch(e){ sub.innerHTML = "&nbsp;"; }
+    };
+    refresh();
+    $$("[data-k]", r).forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === "C"){ calcExpr = ""; refresh(); return; }
+      if (k === "="){
+        try{ const v = calcEval(calcExpr); calcExpr = String(v); refresh(); calcExpr = ""; sub.textContent = money(v); now.textContent = String(v); }
+        catch(e){ msg($("#calcMsg", r), L("calcErr"), false); }
+        return;
+      }
+      const map = { "÷":"/", "×":"*", "−":"-" };
+      calcExpr += (map[k] || k);
+      refresh();
+    });
+  });
+}
+
+/* ----6 percent ---- */
+function renderPercent(root){
+  const html = `
+    <div class="row">
+      <input id="pcBase" type="number" value="1000000" placeholder="${esc(L("baseAmt"))}" style="flex:1">
+      <input id="pcVat" type="number" value="${state.rates.tax}" placeholder="${esc(L("vat"))}" style="flex:1">
+      <input id="pcDisc" type="number" value="0" placeholder="${esc(L("discount"))}" style="flex:1">
+      <input id="pcCom" type="number" value="0" placeholder="${esc(L("commission"))}" style="flex:1">
+    </div>
+    <button class="btn" id="pcGo" style="margin-top:10px">${esc(L("result"))}</button>
+    <div class="summary" id="pcOut" style="margin-top:12px"></div>
+    <div class="msg" id="pcMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="percent"), html, r => {
+    $("#pcGo", r).onclick = () => {
+      const base = parseFloat($("#pcBase", r).value);
+      const vat = parseFloat($("#pcVat", r).value) || 0;
+      const disc = parseFloat($("#pcDisc", r).value) || 0;
+      const com = parseFloat($("#pcCom", r).value) || 0;
+      if (!(base >= 0)){ msg($("#pcMsg", r), L("amountErr"), false); return; }
+      const afterDisc = base * (1 - disc / 100);
+      const withVat = afterDisc * (1 + vat / 100);
+      const withCom = withVat * (1 + com / 100);
+      $("#pcOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("afterDiscount"))}</div><div class="val">${money(Math.round(afterDisc))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("withVat"))}</div><div class="val">${money(Math.round(withVat))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("commission"))}</div><div class="val">${money(Math.round(withCom))}</div></div>`;
+      msg($("#pcMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----7 date conversion ---- */
+function j2g(jy, jm, jd){
+  jy += 1595;
+  const days = -355668 + (365 * jy) + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) * 3 + jd +
+    (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+  const gy = 400 * Math.floor(days / 146097);
+  let d = days % 146097;
+  if (d > 36524){ d--; gy += 100 * Math.floor(d / 36524); d = d % 36524; if (d >= 365) d++; }
+  gy += 4 * Math.floor(d / 1461); d %= 1461;
+  if (d > 365){ gy += Math.floor((d - 1) / 365); d = (d - 1) % 365; }
+  const gd = d + 1;
+  const gm = (gd < 147) ? 1 + Math.floor((gd - 1) / 31) : 7 + Math.floor((gd - 146) / 30);
+  const gday = (gd < 147) ? ((gd - 1) % 31) + 1 : ((gd - 146) % 30) + 1;
+  return [gy, gm, gday];
+}
+function g2j(gy, gm, gd){
+  gy += 1600; gm -= 1; gd -= 1;
+  const g_day_no = 365 * gy + Math.floor((gy + 3) / 4) - Math.floor((gy + 99) / 100) +
+    Math.floor((gy + 399) / 400) - 1357 + Math.floor((gm * 306) / 10) + gm + gd;
+  let jy = -1595 + 33 * Math.floor(g_day_no / 12053);
+  let jd = g_day_no % 12053;
+  jy += 4 * Math.floor(jd / 1461); jd %= 1461;
+  if (jd > 365){ jy += Math.floor((jd - 1) / 365); jd = (jd - 1) % 365; }
+  const jm = (jd < 186) ? 1 + Math.floor(jd / 31) : 7 + Math.floor((jd - 186) / 30);
+  const jday = (jd < 186) ? (jd % 31) + 1 : ((jd - 186) % 30) + 1;
+  return [jy, jm, jday];
+}
+function fmtAll(gy, gm, gd){
+  const d = new Date(gy, gm - 1, gd, 12);
+  let g = gy + "/" + pad(gm) + "/" + pad(gd);
+  let p, h;
+  try{ const j = g2j(gy, gm, gd); p = j[0] + "/" + pad(j[1]) + "/" + pad(j[2]); }catch(e){ p = "?"; }
+  try{ h = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){ h = "?"; }
+  return { g, p, h };
+}
+function renderDateconv(root){
+  const html = `
+    <div class="row">
+      <select id="dcIn" style="flex:1">
+        <option value="g">${esc(L("greg"))}</option>
+        <option value="p">${esc(L("pers"))}</option>
+      </select>
+      <input id="dcDate" type="date" value="${toLocalInput(Date.now()).slice(0,10)}" style="flex:2">
+      <button class="btn" id="dcGo">${esc(L("conv"))}</button>
+    </div>
+    <p class="hint">${esc(L("dIn"))}: <span id="dcInLbl"></span></p>
+    <div class="summary" id="dcOut" style="margin-top:8px"></div>
+    <div class="msg" id="dcMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="dateconv"), html, r => {
+    const go = () => {
+      const mode = $("#dcIn", r).value;
+      const v = $("#dcDate", r).value;
+      if (!v){ msg($("#dcMsg", r), L("dateErr"), false); return; }
+      let gy, gm, gd;
+      if (mode === "g"){
+        const p = v.split("-"); gy = +p[0]; gm = +p[1]; gd = +p[2];
+      }else{
+        const p = v.split("-");
+        const j = j2g(+p[0], +p[1], +p[2]);
+        gy = j[0]; gm = j[1]; gd = j[2];
+      }
+      const out = fmtAll(gy, gm, gd);
+      $("#dcInLbl", r).textContent = mode === "g" ? out.g : out.p;
+      $("#dcOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("greg"))}</div><div class="val" style="font-size:16px">${esc(out.g)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("pers"))}</div><div class="val" style="font-size:16px">${esc(out.p)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("hijr"))}</div><div class="val" style="font-size:16px">${esc(out.h)}</div></div>`;
+      msg($("#dcMsg", r), L("saved"), true);
+    };
+    $("#dcGo", r).onclick = go;
+    $("#dcDate", r).onchange = go;
+    go();
+  });
+}
+
+/* ----8 currency ---- */
+function renderCurrency(root){
+  const CURS = ["USD","EUR","GBP","AED","TRY","CAD","JPY","CNY","CHF","SEK","AUD","INR"];
+  const html = `
+    <div class="row">
+      <input id="curAmt" type="number" value="1" style="flex:1">
+      <select id="curFrom" style="flex:1">${CURS.map(c=>`<option>${c}</option>`).join("")}</select>
+      <select id="curTo" style="flex:1"><option>Toman</option>${CURS.map(c=>`<option>${c}</option>`).join("")}</select>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="curRate" type="number" step="any" value="${esc(state.rates.fx || "")}" placeholder="${esc(L("rateLbl"))}" style="flex:2">
+      <span class="hint">${esc(L("manualRate"))}</span>
+    </div>
+    <button class="btn" id="curGo" style="margin-top:10px">${esc(L("result"))}</button>
+    <div class="summary" id="curOut" style="margin-top:12px"></div>
+    <div class="msg" id="curMsg"></div>
+    <p class="hint">${esc(L("fxRate"))}: ${esc(state.rates.fx || "—")}</p>`;
+  toolShell(root, TOOLS.find(t=>t.k==="currency"), html, r => {
+    $("#curGo", r).onclick = () => {
+      const amt = parseFloat($("#curAmt", r).value);
+      const rate = parseFloat($("#curRate", r).value);
+      const from = $("#curFrom", r).value, to = $("#curTo", r).value;
+      if (!(amt >= 0)){ msg($("#curMsg", r), L("amountErr"), false); return; }
+      let out;
+      if (from === to) out = amt;
+      else if (to === "Toman"){
+        if (!(rate > 0)){ msg($("#curMsg", r), L("amountErr"), false); return; }
+        out = amt * rate;
+      }else if (from === "Toman"){
+        if (!(rate > 0)){ msg($("#curMsg", r), L("amountErr"), false); return; }
+        out = amt / rate;
+      }else{
+        if (!(rate > 0)){ msg($("#curMsg", r), L("amountErr"), false); return; }
+        out = (amt * rate) / rate;
+      }
+      $("#curOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(from)} → ${esc(to)}</div>
+        <div class="val">${money(Math.round(out * 100) / 100)}</div></div>`;
+      msg($("#curMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----9 stopwatch / timer ---- */
+let swTimer = null, swBase = 0, swStart = 0;
+let tmTimer = null;
+function fmtSw(ms){
+  const cs = Math.floor(ms / 10) % 100;
+  const s = Math.floor(ms / 1000) % 60;
+  const m = Math.floor(ms / 60000) % 60;
+  const h = Math.floor(ms / 3600000);
+  return pad(h) + ":" + pad(m) + ":" + pad(s) + "." + (cs < 10 ? "0" + cs : cs);
+}
+function renderStopwatch(root){
+  const html = `
+    <div class="seg">
+      <button class="chip on" id="swTab1">${esc(L("stopwatchL"))}</button>
+      <button class="chip" id="swTab2">${esc(L("timer"))}</button>
+    </div>
+    <div id="swPane" style="margin-top:12px"></div>
+    <ul class="list" id="swLaps" style="margin-top:10px"></ul>
+    <div class="msg" id="swMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="stopwatch"), html, r => {
+    let mode = "sw";
+    const pane = $("#swPane", r);
+    const drawSw = () => {
+      pane.innerHTML = `
+        <div class="calc"><div class="screen" style="text-align:center"><div id="swNow">${fmtSw(swBase + (swTimer ? Date.now() - swStart : 0))}</div></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="swTog">${swTimer ? esc(L("pause")) : (swBase ? esc(L("resume")) : esc(L("start")))}</button>
+          <button class="btn secondary" id="swLap">${esc(L("count"))}</button>
+          <button class="btn secondary" id="swRst">${esc(L("reset"))}</button>
+        </div></div>`;
+      $("#swTog", pane).onclick = () => {
+        if (swTimer){ swBase += Date.now() - swStart; clearInterval(swTimer); swTimer = null; }
+        else { swStart = Date.now(); swTimer = setInterval(() => { const el = $("#swNow"); if (el) el.textContent = fmtSw(swBase + Date.now() - swStart); }, 31); }
+        drawSw();
+      };
+      $("#swLap", pane).onclick = () => {
+        const cur = swBase + (swTimer ? Date.now() - swStart : 0);
+        const ul = $("#swLaps", r);
+        const li = document.createElement("li");
+        li.innerHTML = `<div class="main"><div class="t">#${ul.children.length + 1}</div></div><span class="amt">${fmtSw(cur)}</span>`;
+        ul.prepend(li);
+      };
+      $("#swRst", pane).onclick = () => { if (swTimer){ clearInterval(swTimer); swTimer = null; } swBase = 0; drawSw(); $("#swLaps", r).innerHTML = ""; };
+    };
+    const drawTm = () => {
+      pane.innerHTML = `
+        <div class="row" style="justify-content:center">
+          <input id="tmMin" type="number" min="0" value="5" style="width:90px">
+          <span class="hint">${esc(L("minutes"))}</span>
+          <input id="tmSec" type="number" min="0" max="59" value="0" style="width:90px">
+          <span class="hint">${esc(L("seconds"))}</span>
+          <button class="btn" id="tmStart">${esc(L("start"))}</button>
+        </div>
+        <div class="calc" style="margin-top:10px"><div class="screen" style="text-align:center"><div id="tmNow">--:--</div></div></div>`;
+      $("#tmStart", pane).onclick = () => {
+        let left = (parseInt($("#tmMin", pane).value, 10) || 0) * 60 + (parseInt($("#tmSec", pane).value, 10) || 0);
+        if (left <= 0){ msg($("#swMsg", r), L("amountErr"), false); return; }
+        if (tmTimer) clearInterval(tmTimer);
+        const tick = () => {
+          const el = $("#tmNow");
+          if (!el){ clearInterval(tmTimer); tmTimer = null; return; }
+          if (left <= 0){ clearInterval(tmTimer); tmTimer = null; el.textContent = "00:00"; msg($("#swMsg", r), L("timeUp"), true); try{ if (Notification.permission === "granted") new Notification("⏱ " + L("timeUp")); }catch(e){} return; }
+          el.textContent = pad(Math.floor(left / 60)) + ":" + pad(left % 60);
+          left--;
+        };
+        tick();
+        tmTimer = setInterval(tick, 1000);
+        msg($("#swMsg", r), "…", true);
+      };
+    };
+    $("#swTab1", r).onclick = () => { mode = "sw"; $("#swTab1", r).classList.add("on"); $("#swTab2", r).classList.remove("on"); drawSw(); };
+    $("#swTab2", r).onclick = () => { mode = "tm"; $("#swTab2", r).classList.add("on"); $("#swTab1", r).classList.remove("on"); drawTm(); };
+    drawSw();
+  });
+}
+
+/* ----10 units ---- */
+function renderUnits(root){
+  const UNITS = {
+    length: [["m",1,"m"],["km",1000,"km"],["cm",0.01,"cm"],["mm",0.001,"mm"],["mi",1609.344,"mi"],["ft",0.3048,"ft"],["in",0.0254,"in"],["yd",0.9144,"yd"]],
+    weight: [["kg",1,"kg"],["g",0.001,"g"],["mg",0.000001,"mg"],["t",1000,"t"],["lb",0.45359237,"lb"],["oz",0.028349523125,"oz"]],
+    volume: [["l",1,"l"],["ml",0.001,"ml"],["m3",1000,"m3"],["gal",3.785411784,"gal"],["cup",0.24,"cup"]]
   };
+  let cat = "length";
+  const html = `
+    <div class="seg" id="uCat">
+      ${Object.keys(UNITS).map(k => `<button class="chip ${k===cat?"on":""}" data-cat="${k}">${esc(L(k==="length"?"length":k==="weight"?"weight":"volume"))}</button>`).join("")}
+    </div>
+    <div class="row" style="margin-top:12px">
+      <input id="uVal" type="number" value="1" style="flex:1">
+      <select id="uFrom" style="flex:1"></select>
+      <select id="uTo" style="flex:1"></select>
+    </div>
+    <button class="btn" id="uGo" style="margin-top:10px">${esc(L("conv"))}</button>
+    <div class="summary" id="uOut" style="margin-top:12px"></div>
+    <div class="msg" id="uMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="units"), html, r => {
+    const fill = () => {
+      const opts = UNITS[cat].map(u => `<option value="${u[0]}">${u[2]}</option>`).join("");
+      $("#uFrom", r).innerHTML = opts; $("#uTo", r).innerHTML = opts;
+      $("#uTo", r).selectedIndex = Math.min(1, UNITS[cat].length - 1);
+    };
+    fill();
+    $$("[data-cat]", r).forEach(b => b.onclick = () => {
+      cat = b.dataset.cat;
+      $$("[data-cat]", r).forEach(x => x.classList.toggle("on", x.dataset.cat === cat));
+      fill();
+    });
+    $("#uGo", r).onclick = () => {
+      const v = parseFloat($("#uVal", r).value);
+      if (isNaN(v)){ msg($("#uMsg", r), L("amountErr"), false); return; }
+      const f = UNITS[cat].find(u => u[0] === $("#uFrom", r).value)[1];
+      const t = UNITS[cat].find(u => u[0] === $("#uTo", r).value)[1];
+      const out = v * f / t;
+      $("#uOut", r).innerHTML = `<div class="sum"><div class="lbl">${esc($("#uFrom", r).value)} → ${esc($("#uTo", r).value)}</div>
+        <div class="val">${money(Math.round(out * 1e6) / 1e6)}</div></div>`;
+      msg($("#uMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----11 date difference ---- */
+function renderDatediff(root){
+  const d1 = toLocalInput(Date.now()).slice(0,10);
+  const d2 = toLocalInput(Date.now() + 30*864e5).slice(0,10);
+  const html = `
+    <div class="row">
+      <input id="ddA" type="date" value="${d1}" style="flex:1">
+      <input id="ddB" type="date" value="${d2}" style="flex:1">
+      <button class="btn" id="ddGo">${esc(L("conv"))}</button>
+    </div>
+    <div class="summary" id="ddOut" style="margin-top:12px"></div>
+    <div class="msg" id="ddMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="datediff"), html, r => {
+    $("#ddGo", r).onclick = () => {
+      const a = new Date($("#ddA", r).value + "T12:00:00").getTime();
+      const b = new Date($("#ddB", r).value + "T12:00:00").getTime();
+      if (isNaN(a) || isNaN(b)){ msg($("#ddMsg", r), L("dateErr"), false); return; }
+      let days = Math.round(Math.abs(b - a) / 864e5);
+      const y = Math.floor(days / 365); days -= y * 365;
+      const m = Math.floor(days / 30); const dd = days - m * 30;
+      $("#ddOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("daysBetween"))}</div><div class="val">${money(Math.round(Math.abs(b - a) / 864e5))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("years"))} / ${esc(L("months"))} / ${esc(L("days"))}</div>
+        <div class="val">${money(y)} / ${money(m)} / ${money(dd)}</div></div>`;
+      msg($("#ddMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----12 interest ---- */
+function renderInterest(root){
+  const html = `
+    <div class="seg">
+      <button class="chip on" data-mode="simple">${esc(L("simple"))}</button>
+      <button class="chip" data-mode="compound">${esc(L("compound"))}</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <input id="inP" type="number" value="10000000" placeholder="${esc(L("principal"))}" style="flex:1">
+      <input id="inR" type="number" step="any" value="${state.rates.interest || 0}" placeholder="${esc(L("rateYear"))}" style="flex:1">
+      <input id="inY" type="number" value="1" placeholder="${esc(L("yearsL"))}" style="flex:1">
+    </div>
+    <button class="btn" id="inGo" style="margin-top:10px">${esc(L("result"))}</button>
+    <div class="summary" id="inOut" style="margin-top:12px"></div>
+    <div class="msg" id="inMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="interest"), html, r => {
+    let mode = "simple";
+    $$("[data-mode]", r).forEach(b => b.onclick = () => {
+      mode = b.dataset.mode;
+      $$("[data-mode]", r).forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+    });
+    $("#inGo", r).onclick = () => {
+      const p = parseFloat($("#inP", r).value);
+      const rate = parseFloat($("#inR", r).value);
+      const y = parseFloat($("#inY", r).value);
+      if (!(p >= 0) || isNaN(rate) || !(y >= 0)){ msg($("#inMsg", r), L("amountErr"), false); return; }
+      let interest;
+      if (mode === "simple") interest = p * rate / 100 * y;
+      else interest = p * (Math.pow(1 + rate / 100, y) - 1);
+      $("#inOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("interestOut"))}</div><div class="val pos">${money(Math.round(interest))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("totalOut"))}</div><div class="val">${money(Math.round(p + interest))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("interestOut"))} ${esc(L("perYear"))}</div><div class="val">${money(Math.round(interest / (y || 1)))}</div></div>`;
+      msg($("#inMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----13 sum list ---- */
+function renderSumlist(root){
+  const html = `
+    <textarea id="slIn" rows="8" placeholder="${esc(L("numbers"))}" style="direction:ltr"></textarea>
+    <button class="btn" id="slGo" style="margin-top:10px">${esc(L("result"))}</button>
+    <div class="summary" id="slOut" style="margin-top:12px"></div>
+    <div class="msg" id="slMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="sumlist"), html, r => {
+    $("#slGo", r).onclick = () => {
+      const nums = $("#slIn", r).value.split(/[\s,;\n]+/).map(x => parseFloat(x)).filter(x => !isNaN(x));
+      if (!nums.length){ msg($("#slMsg", r), L("amountErr"), false); return; }
+      const sum = nums.reduce((a,b) => a + b, 0);
+      $("#slOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("sum"))}</div><div class="val">${money(Math.round(sum * 100) / 100)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("average"))}</div><div class="val">${money(Math.round(sum / nums.length * 100) / 100)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("count"))}</div><div class="val">${money(nums.length)}</div></div>`;
+      msg($("#slMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----14 money units ---- */
+function renderMoney(root){
+  const html = `
+    <div class="row">
+      <input id="mnIn" type="number" value="150000000" placeholder="${esc(L("tomanIn"))}" style="flex:1">
+      <button class="btn" id="mnGo">${esc(L("conv"))}</button>
+    </div>
+    <div class="summary" id="mnOut" style="margin-top:12px"></div>
+    <div class="msg" id="mnMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="money"), html, r => {
+    $("#mnGo", r).onclick = () => {
+      const v = parseFloat($("#mnIn", r).value);
+      if (isNaN(v)){ msg($("#mnMsg", r), L("amountErr"), false); return; }
+      $("#mnOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("thousand"))}</div><div class="val">${money(Math.round(v / 1000 * 100) / 100)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("million"))}</div><div class="val">${money(Math.round(v / 1e6 * 100) / 100)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("billion"))}</div><div class="val">${money(Math.round(v / 1e9 * 1000) / 1000)}</div></div>`;
+      msg($("#mnMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----15 unit price ---- */
+function renderUnitprice(root){
+  const html = `
+    <div class="row">
+      <input id="upTotal" type="number" placeholder="${esc(L("totalAmt"))}" style="flex:1">
+      <input id="upQty" type="number" min="1" placeholder="${esc(L("qty"))}" style="flex:1">
+      <button class="btn" id="upGo">${esc(L("result"))}</button>
+    </div>
+    <div class="summary" id="upOut" style="margin-top:12px"></div>
+    <div class="msg" id="upMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="unitprice"), html, r => {
+    $("#upGo", r).onclick = () => {
+      const t = parseFloat($("#upTotal", r).value);
+      const q = parseFloat($("#upQty", r).value);
+      if (!(t >= 0) || !(q > 0)){ msg($("#upMsg", r), L("amountErr"), false); return; }
+      $("#upOut", r).innerHTML = `<div class="sum"><div class="lbl">${esc(L("unitOut"))}</div>
+        <div class="val">${money(Math.round(t / q * 100) / 100)}</div></div>`;
+      msg($("#upMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----16 margin ---- */
+function renderMargin(root){
+  const html = `
+    <div class="row">
+      <input id="mgSell" type="number" placeholder="${esc(L("sellPrice"))}" style="flex:1">
+      <input id="mgCost" type="number" placeholder="${esc(L("costPrice"))}" style="flex:1">
+      <button class="btn" id="mgGo">${esc(L("result"))}</button>
+    </div>
+    <div class="summary" id="mgOut" style="margin-top:12px"></div>
+    <div class="msg" id="mgMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="margin"), html, r => {
+    $("#mgGo", r).onclick = () => {
+      const s = parseFloat($("#mgSell", r).value);
+      const c = parseFloat($("#mgCost", r).value);
+      if (!(s > 0) || !(c >= 0)){ msg($("#mgMsg", r), L("amountErr"), false); return; }
+      const profit = s - c;
+      const margin = profit / s * 100;
+      $("#mgOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("profit"))}</div><div class="val ${profit>=0?"pos":"neg"}">${money(Math.round(profit * 100) / 100)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("marginOut"))}</div><div class="val">${money(Math.round(margin * 100) / 100)}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("commission"))}</div><div class="val">${money(Math.round(c > 0 ? (profit / c * 10000) : 0) / 100)}٪</div></div>`;
+      msg($("#mgMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----17 password ---- */
+function renderPassword(root){
+  const html = `
+    <div class="row">
+      <label class="hint">${esc(L("len"))}</label>
+      <input id="pwLen" type="number" min="6" max="64" value="16" style="width:80px">
+      <label class="hint"><input type="checkbox" id="pwNum" checked style="width:auto"> ${esc(L("useNumbers"))}</label>
+      <label class="hint"><input type="checkbox" id="pwSym" checked style="width:auto"> ${esc(L("useSymbols"))}</label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="pwOut" readonly style="flex:2;direction:ltr;font-weight:800;letter-spacing:1px">
+      <button class="btn" id="pwGen">${esc(L("gen"))}</button>
+      <button class="btn secondary" id="pwCopy">${esc(L("copy"))}</button>
+    </div>
+    <div class="msg" id="pwMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="password"), html, r => {
+    const gen = () => {
+      const len = Math.min(64, Math.max(6, parseInt($("#pwLen", r).value, 10) || 16));
+      let chars = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+      if ($("#pwNum", r).checked) chars += "23456789";
+      if ($("#pwSym", r).checked) chars += "!@#$%^&*-_=+?";
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      $("#pwOut", r).value = Array.from(arr).map(x => chars[x % chars.length]).join("");
+    };
+    $("#pwGen", r).onclick = gen;
+    $("#pwCopy", r).onclick = async () => {
+      try{ await navigator.clipboard.writeText($("#pwOut", r).value); msg($("#pwMsg", r), L("copied"), true); }
+      catch(e){ $("#pwOut", r).select(); msg($("#pwMsg", r), L("copied"), true); }
+    };
+    gen();
+  });
+}
+
+/* ----18 scientific ---- */
+let sciExpr = "";
+function renderScientific(root){
+  const rows = [
+    ["sin","cos","tan","ln","log"],
+    ["asin","acos","atan","√","x²"],
+    ["π","e","(",")","^"],
+    ["7","8","9","÷","C"],
+    ["4","5","6","×","⌫"],
+    ["1","2","3","−","="],
+    ["0",".","%","+"]
+  ];
+  const html = `
+    <div class="calc">
+      <div class="screen"><div class="sub" id="sciSub">&nbsp;</div><div id="sciNow" style="direction:ltr;text-align:right">0</div></div>
+      <div class="keys sci">
+        ${rows.map(row => row.map(k => `<button data-k="${k}" class="${["sin","cos","tan","asin","acos","atan","ln","log","√","x²","π","e","^"].includes(k)?"fn":""}${["÷","×","−","+"].includes(k)?" op":""}${k==="="?" eq":""}">${k}</button>`).join("")).join("")}
+      </div>
+    </div>
+    <div class="msg" id="sciMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="scientific"), html, r => {
+    const now = $("#sciNow", r), sub = $("#sciSub", r);
+    const refresh = () => { now.textContent = sciExpr || "0"; };
+    refresh();
+    const evalSci = (e) => {
+      let s = e;
+      s = s.replace(/π/g, "(" + Math.PI + ")").replace(/\be\b/g, "(" + Math.E + ")");
+      s = s.replace(/(\d+(?:\.\d+)?)\s*\^\s*/g, "Math.pow($1,");
+      // close unbalanced pow — handled below by Function with replaced text
+      s = s.replace(/√/g, "Math.sqrt");
+      s = s.replace(/x²/g, "**2");
+      s = s.replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\btan\b/g, "Math.tan");
+      s = s.replace(/\basin\b/g, "Math.asin").replace(/\bacos\b/g, "Math.acos").replace(/\batan\b/g, "Math.atan");
+      s = s.replace(/\bln\b/g, "Math.log").replace(/\blog\b/g, "Math.log10");
+      s = s.replace(/%/g, "/100");
+      // fix pow: "Math.pow(2,3" needs closing — count opens from pow
+      const opens = (s.match(/Math\.pow\(/g) || []).length;
+      const closes = (s.match(/\)/g) || []).length;
+      if (opens > closes) s += ")".repeat(opens - closes);
+      if (!/^[0-9+\-*/().,\sA-Za-z_]+$/.test(s)) throw 0;
+      return Function('"use strict";return (' + s + ')')();
+    };
+    $$("[data-k]", r).forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === "C"){ sciExpr = ""; refresh(); return; }
+      if (k === "⌫"){ sciExpr = sciExpr.slice(0, -1); refresh(); return; }
+      if (k === "="){
+        try{
+          const v = evalSci(sciExpr);
+          if (!isFinite(v)) throw 0;
+          sub.textContent = String(v);
+          sciExpr = String(v);
+          refresh(); sciExpr = ""; now.textContent = String(v);
+        }catch(e){ msg($("#sciMsg", r), L("calcErr"), false); }
+        return;
+      }
+      const map = { "÷":"/", "×":"*", "−":"-", "√":"√", "x²":"x²", "π":"π", "e":"e" };
+      sciExpr += (map[k] !== undefined ? map[k] : k);
+      refresh();
+    });
+  });
+}
+
+/* ----19 temperature ---- */
+function renderTemp(root){
+  const html = `
+    <div class="row">
+      <input id="tpIn" type="number" value="0" style="flex:1">
+      <select id="tpFrom" style="flex:1">
+        <option value="c">${esc(L("celsius"))}</option>
+        <option value="f">${esc(L("fahrenheit"))}</option>
+        <option value="k">${esc(L("kelvin"))}</option>
+      </select>
+      <button class="btn" id="tpGo">${esc(L("conv"))}</button>
+    </div>
+    <div class="summary" id="tpOut" style="margin-top:12px"></div>
+    <div class="msg" id="tpMsg"></div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="temp"), html, r => {
+    $("#tpGo", r).onclick = () => {
+      const v = parseFloat($("#tpIn", r).value);
+      if (isNaN(v)){ msg($("#tpMsg", r), L("amountErr"), false); return; }
+      const from = $("#tpFrom", r).value;
+      let c = v;
+      if (from === "f") c = (v - 32) * 5 / 9;
+      else if (from === "k") c = v - 273.15;
+      const f = c * 9 / 5 + 32, k = c + 273.15;
+      $("#tpOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("celsius"))}</div><div class="val">${money(Math.round(c * 10) / 10)}°</div></div>
+        <div class="sum"><div class="lbl">${esc(L("fahrenheit"))}</div><div class="val">${money(Math.round(f * 10) / 10)}°</div></div>
+        <div class="sum"><div class="lbl">${esc(L("kelvin"))}</div><div class="val">${money(Math.round(k * 10) / 10)}°</div></div>`;
+      msg($("#tpMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ----20 worktime ---- */
+function renderWorktime(root){
+  const html = `
+    <div class="row">
+      <input id="wtH" type="number" min="0" value="8" placeholder="${esc(L("hoursW"))}" style="flex:1">
+      <input id="wtR" type="number" min="0" value="100000" placeholder="${esc(L("hourlyRate"))}" style="flex:1">
+      <button class="btn" id="wtGo">${esc(L("result"))}</button>
+    </div>
+    <div class="summary" id="wtOut" style="margin-top:12px"></div>
+    <div class="msg" id="wtMsg"></div>
+    <div class="bars" style="margin-top:10px">
+      ${[["daily",8],["weekly",40],["monthly",176],["yearly",2080]].map(([k,h]) =>
+        `<div class="barRow"><span class="nm">${esc(L(k==="daily"?"daily":k==="weekly"?"weekly":k==="monthly"?"monthly":"yearly"))}</span>
+        <span class="tr"><span class="fl" style="width:0" data-bar="${h}"></span></span>
+        <span class="vl" data-vl="${h}">—</span></div>`).join("")}
+    </div>`;
+  toolShell(root, TOOLS.find(t=>t.k==="worktime"), html, r => {
+    $("#wtGo", r).onclick = () => {
+      const h = parseFloat($("#wtH", r).value);
+      const rate = parseFloat($("#wtR", r).value);
+      if (!(h >= 0) || !(rate >= 0)){ msg($("#wtMsg", r), L("amountErr"), false); return; }
+      const day = h * rate;
+      $("#wtOut", r).innerHTML = `
+        <div class="sum"><div class="lbl">${esc(L("daily"))}</div><div class="val">${money(Math.round(day))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("weekly"))}</div><div class="val">${money(Math.round(day * 5))}</div></div>
+        <div class="sum"><div class="lbl">${esc(L("monthly"))}</div><div class="val">${money(Math.round(day * 22))}</div></div>`;
+      const max = day * 2080 || 1;
+      $$("[data-bar]", r).forEach(b => { b.style.width = Math.min(100, (day * +b.dataset.bar) / max * 100) + "%"; });
+      $$("[data-vl]", r).forEach(b => { b.textContent = money(Math.round(day * +b.dataset.vl)); });
+      msg($("#wtMsg", r), L("saved"), true);
+    };
+  });
+}
+
+function renderTool(root, tool){
+  const map = {
+    weather: renderWeather, notes: renderNotes, browser: renderBrowser, downloads: renderDownloads,
+    calc: renderCalc, percent: renderPercent, dateconv: renderDateconv, currency: renderCurrency,
+    stopwatch: renderStopwatch, units: renderUnits, datediff: renderDatediff, interest: renderInterest,
+    sumlist: renderSumlist, money: renderMoney, unitprice: renderUnitprice, margin: renderMargin,
+    password: renderPassword, scientific: renderScientific, temp: renderTemp, worktime: renderWorktime
+  };
+  const fn = map[tool.k];
+  if (fn) fn(root);
+  else toolShell(root, tool, `<p class="empty">${esc(L("toolsT"))}</p>`, null);
+}
+
+/* ================= SETTINGS (tab 2) ================= */
+function settingsBack(root, title, body, wire){
+  root.innerHTML = `
+    <div class="toolhead">
+      <button class="back" id="setBack">→ ${esc(L("tabSettings"))}</button>
+      <span class="name">${esc(title)}</span>
+    </div>
+    ${body}`;
+  $("#setBack", root).onclick = () => { state.setPage = ""; state.accPage = ""; save(); render(); };
+  if (wire) wire(root);
+}
+function renderSettings(root){
+  const page = state.setPage || (state.accPage === "backup" ? "backup" : "");
+  if (page === "premium") return renderPremium(root);
+  if (page === "rates") return renderRates(root);
+  if (page === "backup") return renderBackup(root);
+  if (page === "feedback") return renderFeedback(root);
+  if (page === "lang") return renderLangPage(root);
+  if (page === "look") return renderLookPage(root);
+  if (page === "about") return renderAbout(root);
+
+  const licStatus = lic.checking ? L("checking")
+    : lic.active ? L("licActive") : L("licInactive");
+  const rows = [
+    ["premium","💳", L("buySub"), L("plansT")],
+    ["rates","％", L("ratesT"), L("taxRate") + " · " + L("interestRate") + " · " + L("fxRate")],
+    ["backup","💾", L("backupT"), L("backupHint")],
+    ["feedback","✉️", L("fbT"), L("fbHint")],
+    ["lang","🌐", L("langT"), L("langName")],
+    ["look","🎨", L("appearT"), L("autoTh") + " / " + L("lightTh") + " / " + L("darkTh")],
+    ["about","ℹ️", L("aboutT"), L("version") + " 1.0"]
+  ];
+  root.innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">${esc(L("statusT"))}</h2>
+        <span class="chip ${lic.active ? "on" : ""}">${lic.active ? "✓" : "✕"} ${esc(licStatus)}</span>
+      </div>
+      <div style="width:50%;height:1px;background:var(--border);margin:12px 0"></div>
+      <p class="hint" style="margin:0">
+        ${esc(L("expires"))}${esc(lic.exp || "—")}
+        ${lic.trial ? " · " + esc(L("trialLbl")) : ""}
+      </p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn secondary" id="setRecheck" ${lic.checking ? "disabled" : ""}>${esc(L("recheck"))}</button>
+      </div>
+      <div class="msg" id="setLicMsg"></div>
+      <h3>${esc(L("activateCode"))}</h3>
+      <div class="row">
+        <input id="setCode" placeholder="${esc(L("codePh"))}" style="flex:2">
+        <button class="btn" id="setActivate">${esc(L("activate"))}</button>
+      </div>
+      <div class="msg" id="setCodeMsg"></div>
+    </div>
+    <div class="card">
+      <ul class="list">
+        ${rows.map(([k,g,t,s]) => `
+          <li style="cursor:pointer" data-set="${k}">
+            <span style="font-size:22px">${g}</span>
+            <div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>
+            <span class="hint">‹</span>
+          </li>`).join("")}
+      </ul>
+    </div>`;
+  $("#setRecheck", root).onclick = async () => { await refreshLicense(); };
+  $("#setActivate", root).onclick = async () => {
+    const code = ($("#setCode", root).value || "").trim().toUpperCase();
+    const m = $("#setCodeMsg", root);
+    if (code.length < 8){ msg(m, L("codeBad"), false); return; }
+    msg(m, "...", true);
+    const token = await ledEnsure();
+    if (!token){ msg(m, L("noConn"), false); return; }
+    const r = await ledPost("/api/redeem", {code: code}, token);
+    if (r && r.ok === 1){ msg(m, L("codeOk"), true); await refreshLicense(); }
+    else if (r && r.err === "bad_code") msg(m, L("codeBad"), false);
+    else if (r && r.err === "used_code") msg(m, L("codeUsed"), false);
+    else msg(m, L("noConn"), false);
+  };
+  $$("[data-set]", root).forEach(li => li.onclick = () => { state.setPage = li.dataset.set; save(); render(); });
+}
+
+/* ---- premium (email for fa, USDT for ar/en) ---- */
+async function ledPlans(){
+  try{ const r = await (await fetch(SERVER + "/api/plans")).json(); return (r.ok === 1 && Array.isArray(r.plans)) ? r.plans : []; }
+  catch(e){ return []; }
+}
+async function ledMailReq(u, email, plan){
+  const r = await ledPost("/api/subscribe-mail", {username: u, email, plan: plan.plan, term: plan.term, price: plan.irt}, null);
+  return r && r.ok === 1;
+}
+async function startUsdt(u, plan, isRenew, priceLabel, m){
+  const r = await ledPost("/api/order", {username: u, plan: plan.plan, term: plan.term, amount: plan.usdt, renew: !!isRenew}, null);
+  if (!r || r.ok !== 1 || !r.address || !r.orderId){ msg(m, L("orderFail"), false); return; }
+  msg(m, "✓ " + priceLabel + " → " + r.address, true);
+  const addrEl = $("#usdtAddr");
+  if (addrEl) addrEl.textContent = r.address;
+  const copyBtn = $("#usdtCopy");
+  if (copyBtn) copyBtn.onclick = () => { try{ navigator.clipboard.writeText(r.address); copyBtn.textContent = L("copied"); }catch(e){} };
+  const statusEl = $("#usdtStatus");
   if (ledPoll) clearInterval(ledPoll);
   ledPoll = setInterval(async () => {
-    const c = await ledPost("/api/order-check", {id: id}, token);
-    if (c && c.paid === 1){
+    const s = await ledPost("/api/order-check", {username: u, orderId: r.orderId}, null);
+    if (s && s.ok === 1 && s.paid){
       clearInterval(ledPoll); ledPoll = null;
-      msg(mEl, t("paidMsg"), true);
-      const me = await ledPost("/api/me", {}, token);
-      const st = root.querySelector("#pStatus");
-      if (st && me && me.ok === 1 && me.user && me.user.active){
-        const d = me.user.exp ? new Date(me.user.exp) : null;
-        const ds = d ? d.getFullYear() + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + String(d.getDate()).padStart(2,"0") : "";
-        msg(st, t("activeUntil") + ds, true);
-      }
+      if (statusEl) statusEl.textContent = L("paidMsg");
+      msg(m, L("paidMsg"), true);
+      await refreshLicense();
     }
   }, 10000);
 }
+function renderPremium(root){
+  const body = `
+    <div id="plansBox"><p class="hint">…</p></div>
+    <div class="msg" id="premMsg"></div>`;
+  settingsBack(root, L("plansT"), body, async r => {
+    const m = $("#premMsg", r);
+    const u = localStorage.getItem("esmairo_led_user") || "";
+    const plans = await ledPlans();
+    const box = $("#plansBox", r);
+    if (!plans.length){ box.innerHTML = `<p class="empty">${esc(L("offline"))}</p>`; return; }
+    if (lic.active && !lic.trial){
+      box.innerHTML = `<p class="chip on" style="display:inline-block">${esc(L("activeUntil"))}${esc(lic.exp)}</p>`;
+    }
+    const rows = plans.map((p, i) => {
+      const price = ledPrice(p);
+      return `<li>
+        <div class="main"><div class="t">${esc(p.title)}</div><div class="s">${esc(p.desc)}</div></div>
+        <span class="amt">${esc(price)}</span>
+        <button class="btn" data-buy="${i}" style="padding:7px 14px">${esc(L("buy"))}</button>
+      </li>`;
+    }).join("");
+    box.innerHTML += `<h3>${esc(L("plansT"))}</h3><ul class="list">${rows}</ul>
+      ${state.lang === "fa" ? `<p class="hint">${esc(L("rateSub"))}</p>` : ""}`;
+    $$("[data-buy]", r).forEach(b => b.onclick = async () => {
+      const plan = plans[+b.dataset.buy];
+      const price = ledPrice(plan);
+      if (state.lang === "fa"){
+        box.innerHTML += `
+          <div class="card" style="margin-top:10px" id="mailBox">
+            <h3>${esc(L("mailT"))}</h3>
+            <p class="hint">${esc(L("mailHint"))}</p>
+            <div class="row">
+              <input id="mailEmail" type="email" placeholder="${esc(L("emailLbl"))}" style="flex:1">
+              <button class="btn" id="mailSend">${esc(L("sendReq"))}</button>
+            </div>
+            <div class="msg" id="mailMsg"></div>
+            <p class="hint">${esc(L("rateSub"))} · ${esc(price)}</p>
+          </div>`;
+        $("#mailSend", r).onclick = async () => {
+          const email = ($("#mailEmail", r).value || "").trim();
+          const mm = $("#mailMsg", r);
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(mm, L("badEmail"), false); return; }
+          msg(mm, "...", true);
+          const ok = await ledMailReq(u, email, plan);
+          msg(mm, ok ? L("sentSub") : ledErrText({err:null}, "fbRate"), ok);
+        };
+      }else{
+        box.innerHTML += `
+          <div class="card" style="margin-top:10px" id="usdtBox">
+            <h3>${esc(L("payT"))}</h3>
+            <div class="rateCard">
+              <span class="hint">${esc(L("amountLbl"))}:</span><b>${esc(price)}</b>
+              <button class="btn secondary" id="usdtCopy">${esc(L("copyAddr"))}</button>
+            </div>
+            <p id="usdtAddr" style="direction:ltr;word-break:break-all;font-weight:700"></p>
+            <p class="hint">${esc(L("waitMsg"))}</p>
+            <div class="msg" id="usdtStatus"></div>
+          </div>`;
+        startUsdt(u, plan, false, price, m);
+      }
+    });
+  });
+}
+
+/* ---- rates ---- */
+function renderRates(root){
+  const body = `
+    <div class="card">
+      <h3>${esc(L("taxRate"))}</h3>
+      <div class="rateCard"><input id="rTax" type="number" step="any" value="${esc(state.rates.tax)}"><span class="hint">٪</span></div>
+      <h3>${esc(L("interestRate"))}</h3>
+      <div class="rateCard"><input id="rInt" type="number" step="any" value="${esc(state.rates.interest)}"><span class="hint">٪</span></div>
+      <h3>${esc(L("fxRate"))}</h3>
+      <div class="rateCard"><input id="rFx" type="number" step="any" value="${esc(state.rates.fx || "")}" placeholder="0"></div>
+      <button class="btn" id="rSave" style="margin-top:12px">${esc(L("add"))}</button>
+      <div class="msg" id="rMsg"></div>
+      <p class="hint">${esc(L("saved"))} — ${esc(L("ratesT"))}</p>
+    </div>`;
+  settingsBack(root, L("ratesT"), body, r => {
+    $("#rSave", r).onclick = () => {
+      state.rates.tax = parseFloat($("#rTax", r).value) || 0;
+      state.rates.interest = parseFloat($("#rInt", r).value) || 0;
+      state.rates.fx = $("#rFx", r).value;
+      save(); msg($("#rMsg", r), L("saved"), true);
+    };
+  });
+}
+
+/* ---- feedback ---- */
+function renderFeedback(root){
+  const body = `
+    <p class="hint">${esc(L("fbHint"))}</p>
+    <div class="row">
+      <input id="fbEmail" type="email" placeholder="${esc(L("emailLbl"))}" style="flex:1">
+    </div>
+    <textarea id="fbText" placeholder="${esc(L("fbMsgLbl"))}" style="margin-top:8px"></textarea>
+    <button class="btn" id="fbSend" style="margin-top:10px">${esc(L("fbSend"))}</button>
+    <div class="msg" id="fbMsg"></div>`;
+  settingsBack(root, L("fbT"), body, r => {
+    $("#fbSend", r).onclick = async () => {
+      const email = ($("#fbEmail", r).value || "").trim();
+      const text = ($("#fbText", r).value || "").trim();
+      const m = $("#fbMsg", r);
+      if (!text){ msg(m, L("fbWriteErr"), false); return; }
+      msg(m, "...", true);
+      const u = localStorage.getItem("esmairo_led_user") || "";
+      const res = await ledPost("/api/feedback", {username: u, email, text}, null);
+      msg(m, res && res.ok === 1 ? L("fbSent") : ledErrText(res, "fbRate"), res && res.ok === 1);
+    };
+  });
+}
+
+/* ---- language / appearance / about ---- */
+function renderLangPage(root){
+  const body = `
+    <div class="seg">
+      ${LANGS.map((lg, i) => `<button class="chip ${state.lang===lg?"on":""}" data-lang="${lg}">${esc(["فارسی","English","العربية"][i])}</button>`).join("")}
+    </div>`;
+  settingsBack(root, L("langT"), body, r => {
+    $$("[data-lang]", r).forEach(b => b.onclick = () => { state.lang = b.dataset.lang; save(); render(); });
+  });
+}
+function renderLookPage(root){
+  const body = `
+    <div class="seg">
+      ${[["auto","autoTh"],["light","lightTh"],["dark","darkTh"]].map(([k,l]) =>
+        `<button class="chip ${state.theme===k?"on":""}" data-th="${k}">${esc(L(l))}</button>`).join("")}
+    </div>`;
+  settingsBack(root, L("appearT"), body, r => {
+    $$("[data-th]", r).forEach(b => b.onclick = () => { state.theme = b.dataset.th; save(); render(); });
+  });
+}
+function renderAbout(root){
+  const body = `
+    <div class="card" style="text-align:center">
+      <img class="aboutLogo" src="icon.png" alt="" onerror="this.style.display='none'">
+      <h2 style="justify-content:center">ESMAIRO Ledger</h2>
+      <p class="hint">${esc(L("aboutBody"))}</p>
+      <p class="hint">${esc(L("version"))} 1.0 · Windows</p>
+    </div>`;
+  settingsBack(root, L("aboutT"), body, null);
+}
+
+/* ---- backup / restore (same format as Android export) ---- */
+function renderBackup(root){
+  const counts = () => `${state.tx.length} ${esc(L("accTx"))} · ${state.notes.length} ${esc(L("tNotes"))} · ${state.cheques.length} ${esc(L("accChq"))} · ${state.goods.length} ${esc(L("accInv"))} · ${state.salary.length} ${esc(L("accSal"))}`;
+  const backLabel = state.tab === "settings" ? L("tabSettings") : L("tabLedger");
+  const html = `
+    <div class="card">
+      <h3>${esc(L("exportT"))}</h3>
+      <p class="hint">${esc(L("backupHint"))}</p>
+      <button class="btn" id="bkExport">${esc(L("export"))}</button>
+      <p class="hint">${esc(L("exportHint"))}</p>
+      <div class="msg" id="bkMsg"></div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("importT"))}</h3>
+      <p class="hint">${esc(L("importHint"))}</p>
+      <input type="file" id="bkFile" accept=".json,.esmairo,application/json,application/zip" style="width:100%">
+      <p class="hint" id="bkCounts">${esc(L("counts"))}<span>${counts()}</span></p>
+      <div class="msg" id="bkImpMsg"></div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("resetT"))}</h3>
+      <button class="btn danger" id="bkReset">${esc(L("reset"))}</button>
+    </div>`;
+  root.innerHTML = `
+    <div class="toolhead">
+      <button class="back" id="bkBack">→ ${esc(backLabel)}</button>
+      <span class="name">${esc(L("backupT"))}</span>
+    </div>
+    ${html}`;
+  $("#bkBack", root).onclick = () => { state.accPage = ""; state.setPage = ""; save(); render(); };
+
+  $("#bkExport", root).onclick = () => {
+    try{
+      const data = {
+        version: 1, lang: state.lang,
+        settings: { theme: state.theme, rates: state.rates },
+        tx: state.tx, notes: state.notes, cheques: state.cheques,
+        goods: state.goods, salary: state.salary, imported: state.imported || null
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "esmairo-ledger-backup.json"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      msg($("#bkMsg", root), L("saved"), true);
+    }catch(e){ msg($("#bkMsg", root), L("importErr"), false); }
+  };
+
+  $("#bkFile", root).onchange = async (ev) => {
+    const m = $("#bkImpMsg", root);
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try{
+      const buf = new Uint8Array(await f.arrayBuffer());
+      let text = null;
+      const head = new TextDecoder().decode(buf.slice(0, 4));
+      if (head.startsWith("PK")){
+        text = await readZipJson(buf);
+      }else{
+        text = new TextDecoder().decode(buf);
+      }
+      const d = JSON.parse(text);
+      if (!d || d.version !== 1 || !Array.isArray(d.tx) && !Array.isArray(d.notes)) throw new Error("bad");
+      const merge = (arr, mine) => {
+        const byId = {};
+        (mine || []).forEach(x => { byId[x.id] = x; });
+        let added = 0;
+        (arr || []).forEach(x => { if (byId[x.id]){ if (!byId[x.id].__m){ Object.assign(byId[x.id], x); byId[x.id].__m = 1; } } else { mine.push(x); added++; } });
+        mine.forEach(x => { delete x.__m; });
+        return added;
+      };
+      let added = 0;
+      if (Array.isArray(d.tx)) added += merge(d.tx, state.tx);
+      if (Array.isArray(d.notes)) added += merge(d.notes, state.notes);
+      if (Array.isArray(d.cheques)) added += merge(d.cheques, state.cheques);
+      if (Array.isArray(d.goods)) added += merge(d.goods, state.goods);
+      if (Array.isArray(d.salary)) added += merge(d.salary, state.salary);
+      if (d.settings && d.settings.rates) state.rates = Object.assign({tax:9,interest:0,fx:""}, d.settings.rates);
+      if (d.imported !== undefined && d.imported !== null){
+        const oldKeys = state.imported && typeof state.imported === "object" ? Object.keys(state.imported) : [];
+        const newKeys = Object.keys(d.imported || {});
+        if (!state.imported || oldKeys.some(k => k in (d.imported || {}))){
+          state.imported = Object.assign({}, state.imported || {}, d.imported);
+        }else{
+          state.imported = state.imported || {};
+          (d.imported || {}).forEach((arr, k) => {
+            const cur = state.imported[k];
+            if (Array.isArray(arr) && Array.isArray(cur)){
+              const have = new Set(cur.map(x => x && x.id));
+              arr.forEach(x => { if (!(x && have.has(x.id))) cur.push(x); });
+            }else if (Array.isArray(arr) && cur === undefined){
+              state.imported[k] = arr;
+            }
+          });
+        }
+      }
+      save();
+      const countsEl = $("#bkCounts", root).querySelector("span");
+      if (countsEl) countsEl.textContent = `${state.tx.length} ${L("accTx")} · ${state.notes.length} ${L("tNotes")} · ${state.cheques.length} ${L("accChq")} · ${state.goods.length} ${L("accInv")} · ${state.salary.length} ${L("accSal")}`;
+      msg(m, L("importOk") + " (+" + added + ")", true);
+    }catch(e){
+      try{
+        msg(m, (e && e.message === "zipfail") ? L("zipErr") : L("importErr"), false);
+      }catch(_){ msg(m, L("importErr"), false); }
+    }
+  };
+
+  $("#bkReset", root).onclick = () => {
+    if (!confirm(L("resetConfirm"))) return;
+    try{ localStorage.removeItem(LS_KEY); localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); }catch(e){}
+    location.reload();
+  };
+}
+async function readZipJson(buf){
+  // minimal zip reader: find data.json entry, inflate raw
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let off = 0;
+  while (off + 30 <= buf.length){
+    const sig = dv.getUint32(off, true);
+    if (sig !== 0x04034b50) break;
+    const method = dv.getUint16(off + 8, true);
+    const csize = dv.getUint32(off + 18, true);
+    const nlen = dv.getUint16(off + 26, true);
+    const elen = dv.getUint16(off + 28, true);
+    const name = new TextDecoder().decode(buf.slice(off + 30, off + 30 + nlen));
+    const dataStart = off + 30 + nlen + elen;
+    if (name === "data.json" || name.endsWith("/data.json")){
+      const comp = buf.slice(dataStart, dataStart + csize);
+      if (method === 0) return new TextDecoder().decode(comp);
+      if (method === 8){
+        const ds = new DecompressionStream("deflate-raw");
+        const stream = new Blob([comp]).stream().pipeThrough(ds);
+        return await new Response(stream).text();
+      }
+      throw new Error("zipfail");
+    }
+    off = dataStart + csize;
+  }
+  throw new Error("zipfail");
+}
 
 /* ================= boot ================= */
-scheduleNoteNotifications();
 render();
+setInterval(tickClock, 1000);
+setInterval(noteCheck, 1000);
+refreshLicense();
+if (state.weather && state.weather.temp != null){ /* chip painted on render */ }
+window.addEventListener("beforeunload", save);
 </script>
 </body>
 </html>

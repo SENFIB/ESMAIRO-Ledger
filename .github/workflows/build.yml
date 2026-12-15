@@ -262,8 +262,11 @@ jobs:
           }
           EOF
           cat > main.js <<'EOF'
-          const {app,BrowserWindow,shell,Menu,session}=require('electron');
+          const {app,BrowserWindow,shell,Menu,session,ipcMain}=require('electron');
           const path=require('path');
+          const fs=require('fs');
+          const DP=path.join(app.getPath('userData'),'downloads.json');
+          let D=[];try{D=JSON.parse(fs.readFileSync(DP,'utf8'))}catch(e){}
           const TITLE='ESMAIRO Ledger';
           let win=null;
           function create(){
@@ -271,17 +274,25 @@ jobs:
               width:1280,height:820,minWidth:520,minHeight:560,title:TITLE,
               icon:path.join(__dirname,'icon.png'),backgroundColor:'#f4f6fb',
               autoHideMenuBar:true,
-              webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true}
+              webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,preload:path.join(__dirname,'preload.js')}
             });
             Menu.setApplicationMenu(null);
             win.on('page-title-updated',e=>{e.preventDefault();win.setTitle(TITLE)});
             win.webContents.setWindowOpenHandler(({url})=>{shell.openExternal(url);return {action:'deny'}});
             session.defaultSession.setPermissionRequestHandler((wc,perm,cb)=>{cb(true)});
             session.defaultSession.on('will-download',(e,item)=>{
-              try{item.setSavePath(path.join(app.getPath('downloads'),item.getFilename()))}catch(err){}
+              try{
+                const p=path.join(app.getPath('downloads'),item.getFilename());
+                item.setSavePath(p);
+                D.unshift({name:item.getFilename(),path:p,time:Date.now()});
+                if(D.length>200)D.length=200;
+                try{fs.writeFileSync(DP,JSON.stringify(D))}catch(x){}
+              }catch(err){}
             });
             win.loadFile('ESMAIRO-Ledger.html');
           }
+          ipcMain.handle('dl:list',()=>D);
+          ipcMain.handle('dl:open',(e,p)=>{if(p)shell.showItemInFolder(p)});
           if(!app.requestSingleInstanceLock()){
             app.quit();
           }else{
@@ -289,6 +300,10 @@ jobs:
             app.whenReady().then(create);
             app.on('window-all-closed',()=>app.quit());
           }
+          EOF
+          cat > preload.js <<'EOF'
+          const{contextBridge,ipcRenderer}=require('electron');
+          contextBridge.exposeInMainWorld('api',{dlList:()=>ipcRenderer.invoke('dl:list'),dlOpen:p=>ipcRenderer.invoke('dl:open',p)});
           EOF
           cp ../windows/ESMAIRO-Ledger.html .
           npm install
