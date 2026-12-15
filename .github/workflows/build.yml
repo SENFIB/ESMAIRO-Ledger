@@ -127,14 +127,37 @@ jobs:
         run: gradle :app:assembleDebug --no-daemon
 
       - name: Verify APK signed with secret keystore
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          KS=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -i 'SHA256:' | head -1 | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
-          APK=$("$APKSIGNER" print-certs app/build/outputs/apk/debug/app-debug.apk | sed -n 's/.*certificate SHA-256 digest: *//p' | head -1)
-          echo "keystore=$KS"
-          echo "apk=$APK"
-          if [ -z "$KS" ] || [ "$KS" != "$APK" ]; then
-            echo "::error::APK signature does not match the keystore from the secret"
+          REPORT=/tmp/sig-report.txt
+          KS=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -E '^[[:space:]]*SHA256:' | head -1 | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
+          APK=""
+          if [ -n "$APKSIGNER" ]; then
+            APK=$("$APKSIGNER" print-certs app/build/outputs/apk/debug/app-debug.apk 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1 | awk '{print $NF}')
+          fi
+          {
+            echo "== KS raw =="
+            echo "KS=[$KS]"
+            echo "== apksigner path =="
+            echo "APKSIGNER=[$APKSIGNER]"
+            echo "== APK raw =="
+            echo "APK=[$APK]"
+            echo "== apksigner print-certs (head) =="
+            if [ -n "$APKSIGNER" ]; then "$APKSIGNER" print-certs app/build/outputs/apk/debug/app-debug.apk 2>&1 | head -12; fi
+          } > "$REPORT"
+          mkdir -p sigdist && cp "$REPORT" sigdist/keystore-report.txt
+          cd sigdist
+          git init -q -b apk-build
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "GitHub Actions"
+          git add .
+          git commit -q -m "signature diagnostic report"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-build || true
+          cd ..
+          if [ -z "$KS" ] || [ -z "$APK" ] || [ "$KS" != "$APK" ]; then
+            echo "::error::APK signature does not match the keystore from the secret (see keystore-report.txt on apk-build)"
             exit 1
           fi
 
