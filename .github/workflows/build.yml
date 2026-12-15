@@ -135,7 +135,7 @@ jobs:
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
           APK=""
           if [ -n "$APKSIGNER" ]; then
-            APK=$("$APKSIGNER" print-certs app/build/outputs/apk/debug/app-debug.apk 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1 | awk '{print $NF}')
+            APK=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk 2>/dev/null | grep 'certificate SHA-256 digest:' | head -1 | awk '{print $NF}')
           fi
           {
             echo "== KS raw =="
@@ -144,8 +144,8 @@ jobs:
             echo "APKSIGNER=[$APKSIGNER]"
             echo "== APK raw =="
             echo "APK=[$APK]"
-            echo "== apksigner print-certs (head) =="
-            if [ -n "$APKSIGNER" ]; then "$APKSIGNER" print-certs app/build/outputs/apk/debug/app-debug.apk 2>&1 | head -12; fi
+            echo "== apksigner verify --print-certs (head) =="
+            if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk 2>&1 | head -12; fi
           } > "$REPORT"
           mkdir -p sigdist && cp "$REPORT" sigdist/keystore-report.txt
           cd sigdist
