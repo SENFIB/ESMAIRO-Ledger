@@ -60,7 +60,17 @@ jobs:
 
       - name: Decode keystore
         run: |
-          base64 -d /tmp/k.b64 > ~/.android/debug.keystore
+          base64 -d /tmp/k.b64 > /tmp/ks-orig.p12
+          mkdir -p ~/.android
+          # بازکدگذاری به قالب کلاسیک PKCS12 (RC2/3DES) که جاوا همیشه می‌خواند
+          if openssl pkcs12 -in /tmp/ks-orig.p12 -passin pass:android -nodes -out /tmp/ks.pem 2>/dev/null \
+             && openssl pkcs12 -export -inkey /tmp/ks.pem -in /tmp/ks.pem -passout pass:android -legacy -out ~/.android/debug.keystore 2>/dev/null; then
+            echo "keystore re-encoded to classic PKCS12"
+          else
+            cp /tmp/ks-orig.p12 ~/.android/debug.keystore
+            echo "keystore used in original encoding"
+          fi
+          rm -f /tmp/ks.pem /tmp/ks-orig.p12
           chmod 600 ~/.android/debug.keystore
           echo "keystore bytes: $(wc -c < ~/.android/debug.keystore)"
 
@@ -77,6 +87,10 @@ jobs:
               -dname "CN=ESMAIRO Ledger,O=SENFIB,C=IR"
           fi
 
+      - name: Verify keystore loads in Java
+        run: |
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -84,6 +98,18 @@ jobs:
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
+
+      - name: Verify APK signed with secret keystore
+        run: |
+          KS=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -i 'SHA256:' | head -1 | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          APK=$("$APKSIGNER" print-certs app/build/outputs/apk/debug/app-debug.apk | sed -n 's/.*certificate SHA-256 digest: *//p' | head -1)
+          echo "keystore=$KS"
+          echo "apk=$APK"
+          if [ -z "$KS" ] || [ "$KS" != "$APK" ]; then
+            echo "::error::APK signature does not match the keystore from the secret"
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -99,6 +125,12 @@ jobs:
         run: |
           set -e
           mkdir -p apkdist
+          {
+            echo "== ~/.android =="
+            ls -la ~/.android/ || true
+            echo "== keytool -list =="
+            keytool -list -keystore ~/.android/debug.keystore -storepass android 2>&1 || true
+          } > apkdist/keystore-report.txt
           cp app/build/outputs/apk/debug/app-debug.apk apkdist/ESMAIRO-Ledger-debug.apk
           cd apkdist
           git init -q -b apk-build
