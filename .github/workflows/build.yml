@@ -88,8 +88,35 @@ jobs:
           fi
 
       - name: Verify keystore loads in Java
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          REPORT=/tmp/ks-report.txt
+          {
+            echo "== ls ~/.android =="
+            ls -la ~/.android/ 2>&1 || true
+            echo "== first bytes =="
+            od -A x -t x1 -N 16 ~/.android/debug.keystore 2>&1 || true
+            echo "== keytool (with alias) =="
+            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>&1 || true
+            echo "== keytool (no alias) =="
+            keytool -list -keystore ~/.android/debug.keystore -storepass android 2>&1 || true
+            echo "== openssl legacy read =="
+            openssl pkcs12 -legacy -in ~/.android/debug.keystore -passin pass:android -info -nokeys 2>&1 | head -25 || true
+          } > "$REPORT"
+          mkdir -p repodist && cp "$REPORT" repodist/keystore-report.txt
+          cd repodist
+          git init -q -b apk-build
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "GitHub Actions"
+          git add .
+          git commit -q -m "keystore diagnostic report"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-build || true
+          cd ..
+          if ! keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+            echo "::error::keytool cannot read the keystore (see keystore-report.txt on apk-build)"
+            exit 1
+          fi
 
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
