@@ -64,7 +64,7 @@ jobs:
           mkdir -p ~/.android
           # بازکدگذاری به قالب کلاسیک PKCS12 (RC2/3DES) که جاوا همیشه می‌خواند
           if openssl pkcs12 -in /tmp/ks-orig.p12 -passin pass:android -nodes -out /tmp/ks.pem 2>/dev/null \
-             && openssl pkcs12 -export -inkey /tmp/ks.pem -in /tmp/ks.pem -passout pass:android -legacy -out ~/.android/debug.keystore 2>/dev/null; then
+             && openssl pkcs12 -export -inkey /tmp/ks.pem -in /tmp/ks.pem -passout pass:android -name androiddebugkey -legacy -out ~/.android/debug.keystore 2>/dev/null; then
             echo "keystore re-encoded to classic PKCS12"
           else
             cp /tmp/ks-orig.p12 ~/.android/debug.keystore
