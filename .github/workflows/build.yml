@@ -258,7 +258,7 @@ jobs:
             "description": "ESMAIRO Ledger",
             "author": "ESMAIRO",
             "main": "main.js",
-            "devDependencies": { "electron": "^31.0.0" }
+            "devDependencies": { "electron": "^31.0.0", "@fontsource/readex-pro": "^5.3.1", "@fontsource/cairo": "^5.3.1" }
           }
           EOF
           cat > main.js <<'EOF'
@@ -307,6 +307,17 @@ jobs:
           EOF
           cp ../windows/ESMAIRO-Ledger.html .
           npm install
+          mkdir -p fonts
+          cp node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff2 fonts/
+          cp node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff2 fonts/
+          cp node_modules/@fontsource/readex-pro/files/readex-pro-arabic-700-normal.woff2 fonts/
+          cp node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff2 fonts/
+          cp node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff2 fonts/
+          cp node_modules/@fontsource/readex-pro/files/readex-pro-latin-700-normal.woff2 fonts/
+          cp node_modules/@fontsource/cairo/files/cairo-arabic-400-normal.woff2 fonts/
+          cp node_modules/@fontsource/cairo/files/cairo-arabic-600-normal.woff2 fonts/
+          cp node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2 fonts/
+          ls -la fonts
 
       - name: Make icon
         shell: bash

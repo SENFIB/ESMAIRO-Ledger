@@ -5,12 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ESMAIRO Ledger</title>
 <style>
+  /* ---- bundled fonts (copied into fonts/ by the build) ---- */
+  @font-face{font-family:'Readex Pro';src:url('fonts/readex-pro-arabic-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:'Readex Pro';src:url('fonts/readex-pro-arabic-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:'Readex Pro';src:url('fonts/readex-pro-arabic-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:'Readex Pro';src:url('fonts/readex-pro-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Readex Pro';src:url('fonts/readex-pro-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Readex Pro';src:url('fonts/readex-pro-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Cairo';src:url('fonts/cairo-arabic-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:'Cairo';src:url('fonts/cairo-arabic-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:'Cairo';src:url('fonts/cairo-arabic-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
   :root{
     --primary:#1D4ED8; --container:#DBEAFE; --onContainer:#1E3A8A;
     --surface:#ffffff; --bgTop:#E0ECFF; --bgBottom:#F5F9FF;
     --text:#111827; --muted:#6b7280; --border:#dbe6f7;
     --danger:#dc2626; --ok:#16a34a; --chip:#DBEAFE; --chipInk:#1E3A8A;
     --glass:rgba(255,255,255,.72); --shadow:0 4px 18px rgba(29,78,216,.08);
+    --font-ui:'Readex Pro', Vazirmatn, Tahoma, "Segoe UI", sans-serif;
   }
   html[data-theme="dark"]{
     --primary:#93C5FD; --container:#1E3A8A; --onContainer:#DBEAFE;
@@ -25,7 +36,7 @@
     margin:0; color:var(--text);
     background:linear-gradient(180deg, var(--bgTop), var(--bgBottom));
     background-attachment:fixed;
-    font-family:Vazirmatn, Tahoma, "Segoe UI", sans-serif;
+    font-family:var(--font-ui);
     font-size:15px; line-height:1.6;
   }
   header.glass{
@@ -128,14 +139,27 @@
     display:flex; gap:12px; align-items:center; transition:transform .06s ease, border-color .1s;
   }
   .box:hover{ border-color:var(--primary); transform:translateY(-1px); }
-  .box .g{ font-size:30px; line-height:1; width:44px; text-align:center; flex:none; }
+  .box .g{
+    font-size:23px; line-height:1; width:46px; height:46px; text-align:center; flex:none;
+    background:var(--chip); color:var(--chipInk); border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
+  }
   .box .tt{ font-weight:800; font-size:15px; }
   .box .ss{ font-size:12.5px; color:var(--muted); }
-  .box .lock{
-    position:absolute; top:9px; inset-inline-end:10px; font-size:14px;
-    background:var(--chip); color:var(--chipInk); border-radius:8px; padding:1px 7px; font-weight:700;
+  .box .lockBadge{
+    position:absolute; top:9px; inset-inline-end:9px; width:27px; height:27px; border-radius:50%;
+    background:var(--chip); border:1.5px solid var(--primary);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 8px rgba(29,78,216,.25);
   }
-  .box.locked{ opacity:.75; }
+  .box .lockBadge svg{ width:13px; height:13px; fill:var(--chipInk); }
+  .box.locked{
+    border-color:color-mix(in srgb, var(--primary) 45%, var(--border));
+    background:linear-gradient(180deg, color-mix(in srgb, var(--chip) 30%, var(--surface)), var(--surface));
+  }
+  .box.locked .g{ filter:grayscale(.4); opacity:.75; }
+  .box.locked .tt{ color:var(--muted); }
   /* ---- tool page header ---- */
   .toolhead{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
   .toolhead .back{
@@ -623,25 +647,43 @@ load();
 
 /* ---------------- helpers ---------------- */
 function esc(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+/* ---- exact Android parity: langDigits + formatMoney(Locale.US) + CalendarType ---- */
+const CAL = {
+  fa: { loc:"fa-IR-u-ca-persian", tz:"Asia/Tehran" },
+  ar: { loc:"ar-SA-u-ca-islamic-umalqura", tz:"Asia/Riyadh" },
+  en: { loc:"en-CA-u-ca-gregory", tz:"Europe/London" }
+};
+function dig(s){
+  const t = state.lang === "fa" ? "۰۱۲۳۴۵۶۷۸۹" : state.lang === "ar" ? "٠١٢٣٤٥٦٧٨٩" : null;
+  if (!t) return String(s);
+  return String(s).replace(/[0-9]/g, d => t[d]);
+}
 function money(n){
-  try{ return Number(n).toLocaleString(state.lang === "fa" ? "fa-IR" : state.lang === "ar" ? "ar-EG" : "en-US"); }
-  catch(e){ return String(n); }
+  const v = Number(n);
+  let s;
+  try{
+    s = Number.isInteger(v) ? v.toLocaleString("en-US")
+      : v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }catch(e){ s = String(v); }
+  return dig(s);
 }
 function pad(n){ return n < 10 ? "0" + n : "" + n; }
 function timeText(ms){
-  const d = new Date(ms);
-  const h24 = true;
-  return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  const c = CAL[state.lang] || CAL.en;
+  try{
+    return new Intl.DateTimeFormat(c.loc, { timeZone:c.tz, hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date(ms));
+  }catch(e){ const d = new Date(ms); return dig(pad(d.getHours()) + ":" + pad(d.getMinutes())); }
 }
 function dateText(ms){
-  const d = new Date(ms);
-  if (state.lang === "fa"){
-    try{ return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){}
+  const c = CAL[state.lang] || CAL.en;
+  try{
+    const p = new Intl.DateTimeFormat(c.loc, { timeZone:c.tz, year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date(ms));
+    const g = t => { const x = p.find(y => y.type === t); return x ? x.value : ""; };
+    return g("year") + "/" + g("month") + "/" + g("day");
+  }catch(e){
+    const d = new Date(ms);
+    return dig(d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate()));
   }
-  if (state.lang === "ar"){
-    try{ return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){}
-  }
-  return d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate());
 }
 function dateTimeText(ms){ return dateText(ms) + " " + timeText(ms); }
 function toLocalInput(ms){
@@ -796,7 +838,15 @@ const ICONS = {
   settings:'<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>'
 };
 
+const LOCK_SVG = '<svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6-9c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3zm5 9H7V6c0-2.76 2.24-5 5-5s5 2.24 5 5v2z"/></svg>';
+
 function renderHeader(){
+  const fontUI = state.lang === "ar"
+    ? "'Cairo', 'Readex Pro', Tahoma, sans-serif"
+    : state.lang === "fa"
+      ? "'Readex Pro', Vazirmatn, Tahoma, sans-serif"
+      : "'Readex Pro', 'Segoe UI', sans-serif";
+  document.documentElement.style.setProperty("--font-ui", fontUI);
   $("#langBtn").textContent = L("langName");
   $("#themeBtn").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "☀" : "◐";
   const wx = state.weather;
@@ -808,10 +858,11 @@ function renderHeader(){
 }
 function tickClock(){
   const now = Date.now();
+  const c = CAL[state.lang] || CAL.en;
   let day;
   try{
-    const loc = state.lang === "fa" ? "fa-IR" : state.lang === "ar" ? "ar" : "en";
-    day = new Intl.DateTimeFormat(loc, {weekday:"long", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date(now));
+    const w = new Intl.DateTimeFormat(c.loc, { timeZone:c.tz, weekday:"long" }).format(new Date(now));
+    day = w + ", " + dateText(now);
   }catch(e){ day = dateText(now); }
   $("#clockBox").innerHTML = `<b>${esc(timeText(now))}</b> · ${esc(day)}`;
 }
@@ -821,12 +872,10 @@ function renderTabbar(){
     `<button data-tab="${k}" class="${state.tab===k?"active":""}">${ICONS[k]}<span>${esc(L(l))}</span></button>`).join("");
   $$("#tabbar button").forEach(b => b.onclick = () => {
     const k = b.dataset.tab;
-    if (state.tab === k){
-      // retap → back to that tab's home (same as Android PR#20)
-      if (k === "ledger") state.accPage = "";
-      else if (k === "tools") state.tool = "";
-      else state.accPage = "";
-    }
+    // any tap → show that tab's HOME (never a leftover sub-page)
+    if (k === "ledger") state.accPage = "";
+    else if (k === "tools") state.tool = "";
+    else { state.setPage = ""; state.accPage = ""; }
     state.tab = k; save(); render();
   });
 }
@@ -851,7 +900,7 @@ $("#themeBtn").onclick = () => {
   state.theme = state.theme === "dark" ? "light" : state.theme === "light" ? "auto" : "dark";
   save(); render();
 };
-$("#wxChip").onclick = () => { state.tab = "tools"; state.tool = "weather"; save(); render(); };
+$("#wxChip").onclick = () => { if (gated()) return; state.tab = "tools"; state.tool = "weather"; save(); render(); };
 
 /* ================= ACCOUNTING (tab 0) ================= */
 function periodStart(p){
@@ -885,12 +934,12 @@ function renderAccounting(root){
       <div class="boxgrid">
         ${ACC_ITEMS.map(it => `
           <button class="box ${(!it.free && restricted()) ? "locked" : ""}" data-acc="${it.key}">
-            ${(!it.free && restricted()) ? `<span class="lock">🔒 ${esc(L("locked"))}</span>` : ""}
+            ${(!it.free && restricted()) ? `<span class="lockBadge">${LOCK_SVG}</span>` : ""}
             <span class="g">${it.g}</span>
             <span><span class="tt">${esc(L(it.t))}</span><br><span class="ss">${esc(L(it.s))}</span></span>
           </button>`).join("")}
       </div>
-      <p class="hint" style="margin-top:10px">${esc(L("counts"))}${state.tx.length} ${esc(L("accTx"))} · ${state.cheques.length} ${esc(L("accChq"))} · ${state.goods.length} ${esc(L("accInv"))} · ${state.salary.length} ${esc(L("accSal"))}</p>
+      <p class="hint" style="margin-top:10px">${esc(L("counts"))}${money(state.tx.length)} ${esc(L("accTx"))} · ${money(state.cheques.length)} ${esc(L("accChq"))} · ${money(state.goods.length)} ${esc(L("accInv"))} · ${money(state.salary.length)} ${esc(L("accSal"))}</p>
     </div>`;
   $$("[data-acc]", root).forEach(b => b.onclick = () => {
     const key = b.dataset.acc;
@@ -1310,7 +1359,7 @@ function renderTools(root){
       <div class="boxgrid">
         ${TOOLS.map(t => `
           <button class="box ${restricted() ? "locked" : ""}" data-tool="${t.k}">
-            ${restricted() ? `<span class="lock">🔒 ${esc(L("locked"))}</span>` : ""}
+            ${restricted() ? `<span class="lockBadge">${LOCK_SVG}</span>` : ""}
             <span class="g">${t.g}</span>
             <span><span class="tt">${esc(L(t.t))}</span><br><span class="ss">${esc(L(t.s))}</span></span>
           </button>`).join("")}
@@ -1349,7 +1398,8 @@ function wxIcon(code){
   if (code >= 95) return "⛈️"; return "⛅";
 }
 function wxDayName(d){
-  try{ return new Intl.DateTimeFormat(state.lang==="fa"?"fa-IR":state.lang==="ar"?"ar":"en",{weekday:"short"}).format(new Date(d+"T12:00:00")); }
+  const c = CAL[state.lang] || CAL.en;
+  try{ return new Intl.DateTimeFormat(c.loc, { timeZone:c.tz, weekday:"short" }).format(new Date(d + "T12:00:00Z")); }
   catch(e){ return d; }
 }
 function renderWeather(root){
@@ -1422,7 +1472,7 @@ function renderNotes(root){
     <div class="msg" id="noteMsg"></div>
     ${Notification && Notification.permission !== "granted" ? `<button class="btn secondary" id="notePerm" style="margin-top:8px">${esc(L("notifOn"))}</button>` : ""}
     <p class="hint">${esc(L("notifHint"))}</p>
-    <h3>${esc(L("active"))} (${active.length})</h3>
+    <h3>${esc(L("active"))} (${money(active.length)})</h3>
     <ul class="list">
       ${active.length ? active.map(n => `
         <li><div class="main"><div class="t">🔔 ${esc(n.title)}</div>
@@ -1538,7 +1588,7 @@ function renderCalc(root){
   toolShell(root, TOOLS.find(t=>t.k==="calc"), html, r => {
     const now = $("#calcNow", r), sub = $("#calcSub", r);
     const refresh = () => {
-      now.textContent = calcExpr || "0";
+      now.textContent = dig(calcExpr || "0");
       try{ if (calcExpr) sub.textContent = money(calcEval(calcExpr)); else sub.innerHTML = "&nbsp;"; }
       catch(e){ sub.innerHTML = "&nbsp;"; }
     };
@@ -1547,7 +1597,7 @@ function renderCalc(root){
       const k = b.dataset.k;
       if (k === "C"){ calcExpr = ""; refresh(); return; }
       if (k === "="){
-        try{ const v = calcEval(calcExpr); calcExpr = String(v); refresh(); calcExpr = ""; sub.textContent = money(v); now.textContent = String(v); }
+        try{ const v = calcEval(calcExpr); calcExpr = String(v); refresh(); calcExpr = ""; sub.textContent = money(v); now.textContent = dig(String(v)); }
         catch(e){ msg($("#calcMsg", r), L("calcErr"), false); }
         return;
       }
@@ -1622,7 +1672,7 @@ function fmtAll(gy, gm, gd){
   let p, h;
   try{ const j = g2j(gy, gm, gd); p = j[0] + "/" + pad(j[1]) + "/" + pad(j[2]); }catch(e){ p = "?"; }
   try{ h = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){ h = "?"; }
-  return { g, p, h };
+  return { g: dig(g), p: dig(p), h: dig(h) };
 }
 function renderDateconv(root){
   const html = `
@@ -1715,7 +1765,7 @@ function fmtSw(ms){
   const s = Math.floor(ms / 1000) % 60;
   const m = Math.floor(ms / 60000) % 60;
   const h = Math.floor(ms / 3600000);
-  return pad(h) + ":" + pad(m) + ":" + pad(s) + "." + (cs < 10 ? "0" + cs : cs);
+  return dig(pad(h) + ":" + pad(m) + ":" + pad(s) + "." + (cs < 10 ? "0" + cs : cs));
 }
 function renderStopwatch(root){
   const html = `
@@ -1746,7 +1796,7 @@ function renderStopwatch(root){
         const cur = swBase + (swTimer ? Date.now() - swStart : 0);
         const ul = $("#swLaps", r);
         const li = document.createElement("li");
-        li.innerHTML = `<div class="main"><div class="t">#${ul.children.length + 1}</div></div><span class="amt">${fmtSw(cur)}</span>`;
+        li.innerHTML = `<div class="main"><div class="t">#${dig(ul.children.length + 1)}</div></div><span class="amt">${fmtSw(cur)}</span>`;
         ul.prepend(li);
       };
       $("#swRst", pane).onclick = () => { if (swTimer){ clearInterval(swTimer); swTimer = null; } swBase = 0; drawSw(); $("#swLaps", r).innerHTML = ""; };
@@ -1769,7 +1819,7 @@ function renderStopwatch(root){
           const el = $("#tmNow");
           if (!el){ clearInterval(tmTimer); tmTimer = null; return; }
           if (left <= 0){ clearInterval(tmTimer); tmTimer = null; el.textContent = "00:00"; msg($("#swMsg", r), L("timeUp"), true); try{ if (Notification.permission === "granted") new Notification("⏱ " + L("timeUp")); }catch(e){} return; }
-          el.textContent = pad(Math.floor(left / 60)) + ":" + pad(left % 60);
+          el.textContent = dig(pad(Math.floor(left / 60)) + ":" + pad(left % 60));
           left--;
         };
         tick();
@@ -2042,7 +2092,7 @@ function renderScientific(root){
     <div class="msg" id="sciMsg"></div>`;
   toolShell(root, TOOLS.find(t=>t.k==="scientific"), html, r => {
     const now = $("#sciNow", r), sub = $("#sciSub", r);
-    const refresh = () => { now.textContent = sciExpr || "0"; };
+    const refresh = () => { now.textContent = dig(sciExpr || "0"); };
     refresh();
     const evalSci = (e) => {
       let s = e;
@@ -2070,9 +2120,9 @@ function renderScientific(root){
         try{
           const v = evalSci(sciExpr);
           if (!isFinite(v)) throw 0;
-          sub.textContent = String(v);
+          sub.textContent = dig(String(v));
           sciExpr = String(v);
-          refresh(); sciExpr = ""; now.textContent = String(v);
+          refresh(); sciExpr = ""; now.textContent = dig(String(v));
         }catch(e){ msg($("#sciMsg", r), L("calcErr"), false); }
         return;
       }
@@ -2417,7 +2467,7 @@ function renderAbout(root){
 
 /* ---- backup / restore (same format as Android export) ---- */
 function renderBackup(root){
-  const counts = () => `${state.tx.length} ${esc(L("accTx"))} · ${state.notes.length} ${esc(L("tNotes"))} · ${state.cheques.length} ${esc(L("accChq"))} · ${state.goods.length} ${esc(L("accInv"))} · ${state.salary.length} ${esc(L("accSal"))} · ${state.sms.length} ${esc(L("accSms"))}`;
+  const counts = () => `${money(state.tx.length)} ${esc(L("accTx"))} · ${money(state.notes.length)} ${esc(L("tNotes"))} · ${money(state.cheques.length)} ${esc(L("accChq"))} · ${money(state.goods.length)} ${esc(L("accInv"))} · ${money(state.salary.length)} ${esc(L("accSal"))} · ${money(state.sms.length)} ${esc(L("accSms"))}`;
   const backLabel = state.tab === "settings" ? L("tabSettings") : L("tabLedger");
   const html = `
     <div class="card">
@@ -2552,7 +2602,7 @@ function renderBackup(root){
       }
       save();
       const countsEl = $("#bkCounts", root).querySelector("span");
-      if (countsEl) countsEl.textContent = `${state.tx.length} ${L("accTx")} · ${state.notes.length} ${L("tNotes")} · ${state.cheques.length} ${L("accChq")} · ${state.goods.length} ${L("accInv")} · ${state.salary.length} ${L("accSal")} · ${state.sms.length} ${L("accSms")}`;
+      if (countsEl) countsEl.textContent = `${money(state.tx.length)} ${L("accTx")} · ${money(state.notes.length)} ${L("tNotes")} · ${money(state.cheques.length)} ${L("accChq")} · ${money(state.goods.length)} ${L("accInv")} · ${money(state.salary.length)} ${L("accSal")} · ${money(state.sms.length)} ${L("accSms")}`;
       msg(m, L("importOk") + " (+" + added + ")", true);
     }catch(e){
       try{
