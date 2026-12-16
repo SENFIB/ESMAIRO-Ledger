@@ -307,6 +307,9 @@ const T = {
   smsParse: tr3("تشخیص تراکنش","Parse transaction","تحليل المعاملة"),
   smsParsed: tr3("مبلغ تشخیص داده شد — برای ثبت، عنوان را بنویسید.","Amount detected — enter a description to save.","تم اكتشاف المبلغ — أدخل البيان للحفظ."),
   smsNoAmt: tr3("مبلغی در متن پیدا نشد.","No amount found in the text.","لم يُعثر على مبلغ في النص."),
+  smsMobileOnly: tr3("پیامک‌ها در نسخه موبایلی موجود است.","SMS is available in the mobile version.","الرسائل متاحة في النسخة المحمولة."),
+  smsFromBackup: tr3("پیامک‌های زیر از بکاپ گوشی آمده است:","The SMS below came from your phone backup:","الرسائل التالية من نسخة الهاتف الاحتياطية:"),
+  smsNewInMobile: tr3("برای پیامک جدید، از نسخه موبایلی استفاده کنید.","For new SMS, use the mobile version.","لرسائل جديدة، استخدم النسخة المحمولة."),
   /* inventory */
   invT: tr3("کالاها و انبار","Inventory","المخزون"),
   invName: tr3("نام کالا","Item name","اسم الصنف"),
@@ -594,6 +597,7 @@ let state = {
   cheques: [],            // {id,title,amount,kind(pay/get),due_millis,done}
   goods: [],              // {id,name,qty,price}
   salary: [],             // {id,name,rate,hours}
+  sms: [],                // imported bank SMS from Android backup {id,sender,body,date_millis,amount,done}
   rates: { tax: 9, interest: 0, fx: "" },
   imported: null,         // round-trip backup data from Android
   weather: null           // {lat,lon,place}
@@ -1112,12 +1116,34 @@ function renderCheques(root){
   });
 }
 
-/* ---- sms (manual parse; auto-read is Android-only) ---- */
+/* ---- sms: phone-backup data on Windows; scanning needs the mobile app ---- */
 let smsParsedAmt = 0;
 function renderSms(root){
-  const html = `
+  const rows = (state.sms || []).slice().sort((a,b) => (b.date_millis||0) - (a.date_millis||0));
+  const listCard = rows.length ? `
     <div class="card">
-      <p class="hint">${esc(L("smsNote"))}</p>
+      <p class="hint">${esc(L("smsFromBackup"))}</p>
+      <ul class="list">
+        ${rows.map(s => `
+          <li class="${s.done ? "done" : ""}">
+            <div class="main">
+              <div class="t">${esc(s.sender || "—")}</div>
+              <div class="s">${esc(s.body || "")}</div>
+              <div class="s">${esc(s.date_millis ? dateTimeText(s.date_millis) : "")}${s.amount > 0 ? " · " + money(s.amount) : ""}</div>
+            </div>
+            <button class="iconbtn" data-sdone="${s.id}">${s.done ? "↩" : "✓"}</button>
+            <button class="iconbtn" data-sdel="${s.id}">✕</button>
+          </li>`).join("")}
+      </ul>
+      <p class="hint">${esc(L("smsNewInMobile"))}</p>
+    </div>` : `
+    <div class="card">
+      <p style="margin:0;font-size:15.5px;font-weight:800">${esc(L("smsMobileOnly"))}</p>
+      <p class="hint" style="margin-bottom:0">${esc(L("backupHint"))}</p>
+    </div>`;
+  const html = `
+    ${listCard}
+    <div class="card">
       <h3>${esc(L("smsText"))}</h3>
       <textarea id="smsText" placeholder="${esc(L("smsText"))}"></textarea>
       <div class="row" style="margin-top:8px">
@@ -1131,6 +1157,14 @@ function renderSms(root){
       </div>
     </div>`;
   accBack(root, L("smsT"), html, r => {
+    $$("[data-sdone]", r).forEach(b => b.onclick = () => {
+      const s = (state.sms || []).find(x => x.id == b.dataset.sdone);
+      if (s){ s.done = !s.done; save(); render(); }
+    });
+    $$("[data-sdel]", r).forEach(b => b.onclick = () => {
+      if (!confirmDel()) return;
+      state.sms = (state.sms || []).filter(x => x.id != b.dataset.sdel); save(); render();
+    });
     $("#smsParse", r).onclick = () => {
       const txt = $("#smsText", r).value;
       const m = txt.replace(/,/g,"").match(/(\d{3,})/);
@@ -2383,7 +2417,7 @@ function renderAbout(root){
 
 /* ---- backup / restore (same format as Android export) ---- */
 function renderBackup(root){
-  const counts = () => `${state.tx.length} ${esc(L("accTx"))} · ${state.notes.length} ${esc(L("tNotes"))} · ${state.cheques.length} ${esc(L("accChq"))} · ${state.goods.length} ${esc(L("accInv"))} · ${state.salary.length} ${esc(L("accSal"))}`;
+  const counts = () => `${state.tx.length} ${esc(L("accTx"))} · ${state.notes.length} ${esc(L("tNotes"))} · ${state.cheques.length} ${esc(L("accChq"))} · ${state.goods.length} ${esc(L("accInv"))} · ${state.salary.length} ${esc(L("accSal"))} · ${state.sms.length} ${esc(L("accSms"))}`;
   const backLabel = state.tab === "settings" ? L("tabSettings") : L("tabLedger");
   const html = `
     <div class="card">
@@ -2418,7 +2452,7 @@ function renderBackup(root){
         version: 1, lang: state.lang,
         settings: { theme: state.theme, rates: state.rates },
         tx: state.tx, notes: state.notes, cheques: state.cheques,
-        goods: state.goods, salary: state.salary, imported: state.imported || null
+        goods: state.goods, salary: state.salary, sms: state.sms || [], imported: state.imported || null
       };
       const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
       const url = URL.createObjectURL(blob);
@@ -2443,7 +2477,10 @@ function renderBackup(root){
         text = new TextDecoder().decode(buf);
       }
       const d = JSON.parse(text);
-      if (!d || d.version !== 1 || !Array.isArray(d.tx) && !Array.isArray(d.notes)) throw new Error("bad");
+      // Windows simple format (version:1) OR Android full bundle (app/format/databases)
+      const isAndroid = !!(d && d.databases && typeof d.databases === "object");
+      const isWindows = !!(d && d.version === 1);
+      if (!isAndroid && !isWindows) throw new Error("bad");
       const merge = (arr, mine) => {
         const byId = {};
         (mine || []).forEach(x => { byId[x.id] = x; });
@@ -2453,11 +2490,47 @@ function renderBackup(root){
         return added;
       };
       let added = 0;
-      if (Array.isArray(d.tx)) added += merge(d.tx, state.tx);
-      if (Array.isArray(d.notes)) added += merge(d.notes, state.notes);
-      if (Array.isArray(d.cheques)) added += merge(d.cheques, state.cheques);
-      if (Array.isArray(d.goods)) added += merge(d.goods, state.goods);
-      if (Array.isArray(d.salary)) added += merge(d.salary, state.salary);
+      if (isAndroid){
+        // phone backup → map Android tables into Windows structures
+        const g = (dbName, tbl) => {
+          const db = d.databases[dbName];
+          if (!db || !Array.isArray(db.tables)) return null;
+          const t = db.tables.find(x => x && x.name === tbl);
+          return t && Array.isArray(t.rows) ? t.rows : null;
+        };
+        const txRows = g("hesabyar.db", "transactions");
+        if (txRows) added += merge(txRows.map(r => ({
+          id: +r.id || 0, title: String(r.title || ""), amount: +r.amount || 0,
+          isIncome: !!r.isIncome, category: String(r.category || "other_expense"),
+          dateMillis: +r.dateMillis || Date.now()
+        })), state.tx);
+        const prodRows = g("hesabyar.db", "products");
+        if (prodRows) added += merge(prodRows.map(r => ({
+          id: +r.id || 0, name: String(r.name || ""), qty: +r.stock || 0, price: +r.price || 0
+        })), state.goods);
+        const itemRows = g("hesabyar_inventory.db", "items");
+        if (itemRows) added += merge(itemRows.map(r => ({
+          id: (+r.id || 0) + 1000000, name: String(r.name || ""), qty: +r.stock || 0, price: +r.price || 0
+        })), state.goods);
+        const chqRows = g("hesabyar_cheques.db", "cheques");
+        if (chqRows) added += merge(chqRows.map(r => ({
+          id: +r.id || 0, title: String(r.person || ""), amount: +r.amount || 0,
+          kind: (+r.direction === 0 ? "get" : "pay"), due_millis: +r.dueMillis || Date.now(), done: !!r.done
+        })), state.cheques);
+        const smsRows = g("hesabyar_sms.db", "sms_imported");
+        if (smsRows) added += merge(smsRows.map(r => ({
+          id: +r.id || 0, sender: String(r.sender || ""), body: String(r.body || ""),
+          date_millis: +r.date_millis || 0, amount: +r.amount || 0, done: !!r.done
+        })), state.sms);
+      }else{
+        if (!Array.isArray(d.tx) && !Array.isArray(d.notes)) throw new Error("bad");
+        if (Array.isArray(d.tx)) added += merge(d.tx, state.tx);
+        if (Array.isArray(d.notes)) added += merge(d.notes, state.notes);
+        if (Array.isArray(d.cheques)) added += merge(d.cheques, state.cheques);
+        if (Array.isArray(d.goods)) added += merge(d.goods, state.goods);
+        if (Array.isArray(d.salary)) added += merge(d.salary, state.salary);
+        if (Array.isArray(d.sms)) added += merge(d.sms, state.sms);
+      }
       if (d.settings && d.settings.rates) state.rates = Object.assign({tax:9,interest:0,fx:""}, d.settings.rates);
       if (d.imported !== undefined && d.imported !== null){
         const oldKeys = state.imported && typeof state.imported === "object" ? Object.keys(state.imported) : [];
@@ -2479,7 +2552,7 @@ function renderBackup(root){
       }
       save();
       const countsEl = $("#bkCounts", root).querySelector("span");
-      if (countsEl) countsEl.textContent = `${state.tx.length} ${L("accTx")} · ${state.notes.length} ${L("tNotes")} · ${state.cheques.length} ${L("accChq")} · ${state.goods.length} ${L("accInv")} · ${state.salary.length} ${L("accSal")}`;
+      if (countsEl) countsEl.textContent = `${state.tx.length} ${L("accTx")} · ${state.notes.length} ${L("tNotes")} · ${state.cheques.length} ${L("accChq")} · ${state.goods.length} ${L("accInv")} · ${state.salary.length} ${L("accSal")} · ${state.sms.length} ${L("accSms")}`;
       msg(m, L("importOk") + " (+" + added + ")", true);
     }catch(e){
       try{
