@@ -81,10 +81,26 @@
   .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   @media (max-width:640px){ .grid2,.grid3{ grid-template-columns:1fr; } }
   input,select,textarea{
-    width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:10px;
-    background:var(--bgBottom); color:var(--text); font-family:inherit; font-size:14px;
+    width:100%; padding:10px 11px; border:1px solid var(--border); border-radius:12px;
+    background:var(--surface); color:var(--text); font-family:inherit; font-size:14px;
+    min-height:42px; transition:border-color .12s, box-shadow .12s;
   }
-  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea{ background:#0f172a; }
+  input:focus,select:focus,textarea:focus{
+    outline:none; border-color:var(--primary);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  input::placeholder,textarea::placeholder{ color:var(--muted); opacity:.85; }
+  input[type="number"]{ direction:ltr; text-align:right; }
+  input[type="date"],input[type="datetime-local"]{ direction:ltr; text-align:center; }
+  /* stable date/time fields (custom selects — no popups, no focus loss) */
+  .dtf{ display:inline-flex; gap:5px; flex-wrap:wrap; align-items:center; width:100%; }
+  .dtf select{
+    width:auto; min-width:66px; flex:1; padding:9px 4px; text-align:center;
+    font-weight:700; cursor:pointer; direction:ltr;
+  }
+  .dtf .dtc{ color:var(--muted); font-weight:800; font-size:15px; }
+  .dtwrap{ display:flex; flex-direction:column; gap:4px; }
+  .pdot{ display:inline-block; width:13px; height:13px; border-radius:50%; margin-inline-end:7px; vertical-align:-2px; border:1.5px solid rgba(255,255,255,.7); box-shadow:0 0 0 1px var(--border); }
   textarea{ min-height:60px; resize:vertical; }
   button.btn{
     border:0; background:var(--primary); color:#fff;
@@ -606,7 +622,22 @@ const T = {
                  "ESMAIRO Ledger — Windows edition, same as the Android app. Data stays on this computer.",
                  "ESMAIRO Ledger — نسخة ويندوز، مطابقة لنسخة أندرويد. تبقى البيانات على هذا الجهاز."),
   version: tr3("نسخه","Version","الإصدار"),
-  langNameShort: tr3("FA","EN","AR")
+  langNameShort: tr3("FA","EN","AR"),
+  /* appearance palettes (same five as Android ThemeSystem) */
+  palOcean: tr3("اقیانوس","Ocean","محيط"),
+  palEmerald: tr3("زمرد","Emerald","زمردي"),
+  palViolet: tr3("بنفش","Violet","بنفسجي"),
+  palSunset: tr3("غروب","Sunset","غروب"),
+  palRose: tr3("گل سرخ","Rose","وردي"),
+  colorT: tr3("شخصی‌سازی رنگ‌ها","Colors","تخصيص الألوان"),
+  /* language dialog */
+  langPick: tr3("انتخاب زبان","Choose language","اختر اللغة"),
+  /* wipe all local data */
+  wipeT: tr3("پاک کردن کامل اطلاعات دستگاه","Clear all data on this device","مسح كل بيانات الجهاز"),
+  wipeSub: tr3("اطلاعات ذخیره‌شده، تنظیمات و ورود حساب را کامل پاک می‌کند","Deletes all saved data, settings and account sign-in","يحذف كل البيانات المحفوظة والإعدادات وتسجيل الدخول"),
+  wipeConfirm: tr3("همه اطلاعات ذخیره‌شده روی این دستگاه پاک شود؟ این کار برگشت‌پذیر نیست!","Erase ALL saved data on this device? This cannot be undone!","هل تُمسح كل البيانات المحفوظة على هذا الجهاز؟ لا يمكن التراجع!"),
+  hourLbl: tr3("ساعت","Hour","ساعة"),
+  minLbl: tr3("دقیقه","Minute","دقيقة")
 };
 /* ---------------- state ---------------- */
 const LS_KEY = "esmairo_win_v1";
@@ -616,6 +647,7 @@ let state = {
   accPage: "",            // "" | tx | rep | chq | sms | inv | sal | backup
   tool: "",               // selected tool key ("" = grid)
   theme: "auto",          // auto | light | dark
+  palette: "ocean",       // ocean | emerald | violet | sunset | rose (Android ThemeSystem)
   tx: [],                 // {id,title,amount,isIncome,category,dateMillis}
   notes: [],              // {id,title,note,due_millis,lead_days,level,done,lang}
   cheques: [],            // {id,title,amount,kind(pay/get),due_millis,done}
@@ -690,18 +722,150 @@ function toLocalInput(ms){
   const d = new Date(ms);
   return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
+/* ---- stable calendar-aware date/time fields (no popups, no focus loss) ---- */
+function toLatin(s){ return String(s).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0)).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660)); }
+function userCal(){ return state.lang === "fa" ? "p" : state.lang === "ar" ? "h" : "g"; }
+function jalaliOf(ms){
+  const p = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date(ms));
+  const g = t => toLatin((p.find(x => x.type === t) || { value:"0" }).value);
+  return [+g("year"), +g("month"), +g("day")];
+}
+function gregFromJalali(jy, jm, jd){
+  if (jd < 1) return null;
+  const fmt = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year:"numeric", month:"2-digit", day:"2-digit" });
+  const start = new Date(jy + 621 - 1, 11, 20).getTime();
+  for (let i = 0; i < 800; i++){
+    const t = start + i * 864e5;
+    const p = fmt.formatToParts(new Date(t));
+    const g = x => toLatin((p.find(y => y.type === x) || { value:"0" }).value);
+    if (+g("year") === jy && +g("month") === jm && +g("day") === jd){
+      const d = new Date(t);
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+  }
+  return null;
+}
+function hijriOf(ms){
+  const p = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { year:"numeric", month:"numeric", day:"numeric" }).formatToParts(new Date(ms));
+  const g = t => toLatin((p.find(x => x.type === t) || { value:"0" }).value);
+  return [+g("year"), +g("month"), +g("day")];
+}
+function gregFromHijri(hy, hm, hd){
+  if (hd < 1) return null;
+  const fmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { year:"numeric", month:"numeric", day:"numeric" });
+  const start = Date.now() - 4 * 366 * 864e5;
+  for (let i = 0; i < 6 * 366; i++){
+    const t = start + i * 864e5;
+    const p = fmt.formatToParts(new Date(t));
+    const g = x => toLatin((p.find(y => y.type === x) || { value:"0" }).value);
+    if (+g("year") === hy && +g("month") === hm && +g("day") === hd){
+      const d = new Date(t);
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+  }
+  return null;
+}
+function jDays(jy, jm){
+  const a = gregFromJalali(jy, jm, 1);
+  const b = jm < 12 ? gregFromJalali(jy, jm + 1, 1) : gregFromJalali(jy + 1, 1, 1);
+  if (!a || !b) return 31;
+  return Math.round((b - a) / 864e5);
+}
+function dtHTML(id, ms, o){
+  o = o || {};
+  const cal = o.cal || userCal();
+  const withTime = !!o.withTime;
+  const now = ms || Date.now();
+  const d = new Date(now);
+  let y, mo, dy, monthNames;
+  if (cal === "p"){
+    const j = jalaliOf(now);
+    y = j[0]; mo = j[1]; dy = j[2];
+    monthNames = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+  }else if (cal === "h"){
+    const z = hijriOf(now);
+    y = z[0]; mo = z[1]; dy = z[2];
+    monthNames = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  }else{
+    y = d.getFullYear(); mo = d.getMonth() + 1; dy = d.getDate();
+    monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  }
+  const yFrom = cal === "h" ? y - 4 : y - 8;
+  const yTo = cal === "h" ? y + 1 : y + 2;
+  const years = [];
+  for (let i = yFrom; i <= yTo; i++) years.push(i);
+  const yOpts = years.map(v => `<option value="${v}" ${v === y ? "selected" : ""}>${dig(v)}</option>`).join("");
+  const mOpts = monthNames.map((n, i) => `<option value="${i + 1}" ${i + 1 === mo ? "selected" : ""}>${n}</option>`).join("");
+  const dOpts = Array.from({ length: 31 }, (_, i) => i + 1).map(v => `<option value="${v}" ${v === dy ? "selected" : ""}>${dig(v)}</option>`).join("");
+  const h = d.getHours(), mi = d.getMinutes();
+  const hOpts = Array.from({ length: 24 }, (_, i) => i).map(v => `<option value="${v}" ${v === h ? "selected" : ""}>${dig(pad(v))}</option>`).join("");
+  const miOpts = Array.from({ length: 60 }, (_, i) => i).map(v => `<option value="${v}" ${v === mi ? "selected" : ""}>${dig(pad(v))}</option>`).join("");
+  return `<span class="dtf" id="${id}">
+      <select data-part="y">${yOpts}</select>
+      <select data-part="m">${mOpts}</select>
+      <select data-part="d">${dOpts}</select>
+      ${withTime ? `<select data-part="h">${hOpts}</select><span class="dtc">:</span><select data-part="mi">${miOpts}</select>` : ""}
+    </span>`;
+}
+function dtRead(root, id, o){
+  o = o || {};
+  const cal = o.cal || userCal();
+  const el = $("#" + id, root);
+  if (!el) return null;
+  const g = p => { const s = $('[data-part="' + p + '"]', el); return s ? +s.value : 0; };
+  let y = g("y"), m = g("m"), d = g("d");
+  const h = o.withTime ? g("h") : 12;
+  const mi = o.withTime ? g("mi") : 0;
+  if (!y || !m || !d) return null;
+  if (cal === "p"){
+    const max = jDays(y, m); if (d > max) d = max;
+    const base = gregFromJalali(y, m, d);
+    if (!base) return null;
+    return new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, mi).getTime();
+  }
+  if (cal === "h"){
+    const base = gregFromHijri(y, m, d) || gregFromHijri(y, m, d - 1) || gregFromHijri(y, m, 1);
+    if (!base) return null;
+    return new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, mi).getTime();
+  }
+  const max = new Date(y, m, 0).getDate(); if (d > max) d = max;
+  return new Date(y, m - 1, d, h, mi).getTime();
+}
+function isoLocal(ms){ const d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 function nextId(arr){ return arr.reduce((m,x) => Math.max(m, x.id|0), 0) + 1; }
 function msg(el, text, ok){ if (!el) return; el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
 function $(sel, root){ return (root || document).querySelector(sel); }
 function $$(sel, root){ return Array.from((root || document).querySelectorAll(sel)); }
 function confirmDel(){ return confirm(L("delConfirm")); }
 
-/* ---------------- theme ---------------- */
+/* ---------------- theme (same five palettes as Android ThemeSystem) ---------------- */
+const PALETTES = {
+  ocean:  { light:{primary:"#1D4ED8",container:"#DBEAFE",onContainer:"#1E3A8A",surface:"#FFFFFF",bgTop:"#E0ECFF",bgBottom:"#F5F9FF"},
+            dark:{primary:"#93C5FD",container:"#1E3A8A",onContainer:"#DBEAFE",surface:"#1E293B",bgTop:"#0B1A33",bgBottom:"#0F172A"} },
+  emerald:{ light:{primary:"#0F766E",container:"#CCEBE6",onContainer:"#0B3B36",surface:"#FFFFFF",bgTop:"#E3F3EF",bgBottom:"#F6FBFA"},
+            dark:{primary:"#5EEAD4",container:"#134E48",onContainer:"#CCFBF1",surface:"#1E293B",bgTop:"#0B1F2A",bgBottom:"#111827"} },
+  violet: { light:{primary:"#7C3AED",container:"#EDE9FE",onContainer:"#4C1D95",surface:"#FFFFFF",bgTop:"#EFE9FF",bgBottom:"#FAF8FF"},
+            dark:{primary:"#C4B5FD",container:"#4C1D95",onContainer:"#EDE9FE",surface:"#241B3D",bgTop:"#1A1333",bgBottom:"#0F0B1F"} },
+  sunset: { light:{primary:"#EA580C",container:"#FFEDD5",onContainer:"#7C2D12",surface:"#FFFFFF",bgTop:"#FFEDD5",bgBottom:"#FFFFFBF5"},
+            dark:{primary:"#FDBA74",container:"#7C2D12",onContainer:"#FFEDD5",surface:"#2A1F14",bgTop:"#2A1709",bgBottom:"#1A1108"} },
+  rose:   { light:{primary:"#BE123C",container:"#FFE4E6",onContainer:"#881337",surface:"#FFFFFF",bgTop:"#FFE4E8",bgBottom:"#FFFFF7F8"},
+            dark:{primary:"#FDA4AF",container:"#881337",onContainer:"#FFE4E6",surface:"#2D1821",bgTop:"#2A0E16",bgBottom:"#1A0B10"} }
+};
 function applyTheme(){
   const t = state.theme === "auto"
     ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
     : state.theme;
   document.documentElement.setAttribute("data-theme", t);
+  const P = (PALETTES[state.palette] || PALETTES.ocean)[t];
+  const s = document.documentElement.style;
+  s.setProperty("--primary", P.primary);
+  s.setProperty("--container", P.container);
+  s.setProperty("--onContainer", P.onContainer);
+  s.setProperty("--surface", P.surface);
+  s.setProperty("--bgTop", P.bgTop);
+  s.setProperty("--bgBottom", P.bgBottom);
+  s.setProperty("--chip", P.container);
+  s.setProperty("--chipInk", P.onContainer);
 }
 if (window.matchMedia){
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (state.theme === "auto") applyTheme(); });
@@ -804,6 +968,26 @@ function openGate(){
 }
 function gated(){ if (restricted()){ openGate(); return true; } return false; }
 
+/* ---- language picker dialog (same as Android) ---- */
+function openLangDialog(){
+  const ov = document.createElement("div");
+  ov.className = "overlay";
+  const opts = [["fa","فارسی"],["en","English"],["ar","العربية"]];
+  ov.innerHTML = `
+    <div class="dialog">
+      <h3>${esc(L("langPick"))}</h3>
+      <div class="acts" style="flex-direction:column">
+        ${opts.map(([k,n]) => `<button class="btn ${state.lang===k?"":"secondary"}" data-lg="${k}" style="width:100%;text-align:center">${n}${state.lang===k?" ✓":""}</button>`).join("")}
+      </div>
+      <div class="acts"><button class="btn secondary" id="lgCancel">${esc(L("cancel"))}</button></div>
+    </div>`;
+  document.body.appendChild(ov);
+  $("#lgCancel", ov).onclick = () => ov.remove();
+  $$("[data-lg]", ov).forEach(b => b.onclick = () => {
+    state.lang = b.dataset.lg; save(); ov.remove(); render();
+  });
+}
+
 /* ---------------- categories (same keys as Android) ---------------- */
 const CATS = [
   ["salary","حقوق","Salary","in"], ["sale","فروش","Sale","in"], ["gift","هدیه","Gift","in"],
@@ -892,10 +1076,7 @@ function render(){
   else renderSettings(app);
 }
 
-$("#langBtn").onclick = () => {
-  state.lang = LANGS[(LANG_IDX[state.lang] + 1) % 3];
-  save(); render();
-};
+$("#langBtn").onclick = () => openLangDialog();
 $("#themeBtn").onclick = () => {
   state.theme = state.theme === "dark" ? "light" : state.theme === "light" ? "auto" : "dark";
   save(); render();
@@ -1003,7 +1184,7 @@ function renderTx(root){
           <option value="__custom">— ${esc(L("category"))} —</option>
         </select>
         <input id="txCustom" placeholder="${esc(L("category"))}" style="display:none;flex:1">
-        <input id="txDate" type="datetime-local" value="${toLocalInput(Date.now())}" style="flex:1;min-width:170px">
+        <div style="flex:2;min-width:240px">${dtHTML("txDate", Date.now(), { withTime: true })}</div>
         <button class="btn" id="txAdd">${esc(L("add"))}</button>
       </div>
       <div class="msg" id="txMsg"></div>
@@ -1022,8 +1203,8 @@ function renderTx(root){
         </div>
       </div>
       <div class="row" style="margin-top:8px">
-        <input id="txFrom" type="date" value="${txFilter.from}" placeholder="${esc(L("fromD"))}" style="flex:1">
-        <input id="txTo" type="date" value="${txFilter.to}" placeholder="${esc(L("toD"))}" style="flex:1">
+        <div class="dtwrap" style="flex:1;min-width:210px"><span class="hint">${esc(L("fromD"))}</span>${dtHTML("txFrom", txFilter.from ? new Date(txFilter.from + "T12:00:00").getTime() : Date.now(), {})}</div>
+        <div class="dtwrap" style="flex:1;min-width:210px"><span class="hint">${esc(L("toD"))}</span>${dtHTML("txTo", txFilter.to ? new Date(txFilter.to + "T12:00:00").getTime() : Date.now(), {})}</div>
       </div>
       <h3>${esc(L("listTx"))} (${money(list.length)})</h3>
       <ul class="list">
@@ -1045,7 +1226,7 @@ function renderTx(root){
     $("#txAdd", r).onclick = () => {
       const title = $("#txTitle", r).value.trim();
       const amount = parseInt($("#txAmount", r).value, 10);
-      const when = new Date($("#txDate", r).value || Date.now()).getTime();
+      const when = dtRead(r, "txDate", { withTime: true }) || Date.now();
       if (!title){ msg($("#txMsg", r), L("titleErr"), false); return; }
       if (!amount || amount <= 0){ msg($("#txMsg", r), L("amountErr"), false); return; }
       let cat = sel.value;
@@ -1059,8 +1240,8 @@ function renderTx(root){
     };
     $$("[data-per]", r).forEach(b => b.onclick = () => { txFilter.period = b.dataset.per; txFilter.from = ""; txFilter.to = ""; render(); });
     $("#txSort", r).onchange = e => { txFilter.sort = e.target.value; render(); };
-    $("#txFrom", r).onchange = e => { txFilter.from = e.target.value; render(); };
-    $("#txTo", r).onchange = e => { txFilter.to = e.target.value; render(); };
+    $$("#txFrom [data-part]", r).forEach(s => s.onchange = () => { const t = dtRead(r, "txFrom"); txFilter.from = t ? isoLocal(t) : ""; render(); });
+    $$("#txTo [data-part]", r).forEach(s => s.onchange = () => { const t = dtRead(r, "txTo"); txFilter.to = t ? isoLocal(t) : ""; render(); });
     $$("[data-del]", r).forEach(b => b.onclick = () => {
       if (!confirmDel()) return;
       state.tx = state.tx.filter(t => t.id != b.dataset.del); save(); render();
@@ -1125,7 +1306,7 @@ function renderCheques(root){
           <option value="get">${esc(L("chqGet"))}</option>
           <option value="pay">${esc(L("chqPay"))}</option>
         </select>
-        <input id="chqDue" type="date" style="flex:1">
+        <div style="flex:1;min-width:210px">${dtHTML("chqDue", Date.now() + 7 * 864e5, {})}</div>
         <button class="btn" id="chqAdd">${esc(L("add"))}</button>
       </div>
       <div class="msg" id="chqMsg"></div>
@@ -1147,12 +1328,12 @@ function renderCheques(root){
     $("#chqAdd", r).onclick = () => {
       const title = $("#chqTitle", r).value.trim();
       const amount = parseInt($("#chqAmount", r).value, 10);
-      const due = $("#chqDue", r).value;
+      const due = dtRead(r, "chqDue");
       if (!title){ msg($("#chqMsg", r), L("titleErr"), false); return; }
       if (!amount || amount <= 0){ msg($("#chqMsg", r), L("amountErr"), false); return; }
       if (!due){ msg($("#chqMsg", r), L("dateErr"), false); return; }
       state.cheques.push({ id: nextId(state.cheques), title, amount, kind: $("#chqKind", r).value,
-        due_millis: new Date(due + "T12:00:00").getTime(), done: false });
+        due_millis: due, done: false });
       save(); render();
     };
     $$("[data-done]", r).forEach(b => b.onclick = () => {
@@ -1353,6 +1534,7 @@ const TOOLS = [
 function renderTools(root){
   const sel = TOOLS.find(x => x.k === state.tool);
   if (sel) return renderTool(root, sel);
+  dcMode = null;   // date-converter calendar resets to the language's calendar next open
   root.innerHTML = `
     <div class="card">
       <h2>${esc(L("toolsT"))} <span class="hint">· ${esc(L("toolsSub"))}</span></h2>
@@ -1462,7 +1644,7 @@ function renderNotes(root){
       <input id="noteBody" placeholder="${esc(L("details"))}" style="flex:2;min-width:150px">
     </div>
     <div class="row" style="margin-top:8px">
-      <input id="noteDue" type="datetime-local" value="${toLocalInput(Date.now() + 3600e3)}" style="flex:1;min-width:170px">
+      <div style="flex:2;min-width:240px">${dtHTML("noteDue", Date.now() + 3600e3, { withTime: true })}</div>
       <select id="noteLead" style="flex:1">
         <option value="0">0</option><option value="1">1</option><option value="3">3</option>
         <option value="7">7</option><option value="14">14</option><option value="30">30</option>
@@ -1490,7 +1672,7 @@ function renderNotes(root){
     if (perm) perm.onclick = () => { try{ Notification.requestPermission().then(() => render()); }catch(e){} };
     $("#noteAdd", r).onclick = () => {
       const title = $("#noteTitle", r).value.trim();
-      const due = new Date($("#noteDue", r).value || Date.now()).getTime();
+      const due = dtRead(r, "noteDue", { withTime: true }) || Date.now();
       if (!title){ msg($("#noteMsg", r), L("titleErr"), false); return; }
       state.notes.push({ id: nextId(state.notes), title, note: $("#noteBody", r).value.trim(),
         due_millis: due, lead_days: parseInt($("#noteLead", r).value, 10) || 0,
@@ -1639,69 +1821,43 @@ function renderPercent(root){
   });
 }
 
-/* ----7 date conversion ---- */
-function j2g(jy, jm, jd){
-  jy += 1595;
-  const days = -355668 + (365 * jy) + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) * 3 + jd +
-    (jm < 7 ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
-  const gy = 400 * Math.floor(days / 146097);
-  let d = days % 146097;
-  if (d > 36524){ d--; gy += 100 * Math.floor(d / 36524); d = d % 36524; if (d >= 365) d++; }
-  gy += 4 * Math.floor(d / 1461); d %= 1461;
-  if (d > 365){ gy += Math.floor((d - 1) / 365); d = (d - 1) % 365; }
-  const gd = d + 1;
-  const gm = (gd < 147) ? 1 + Math.floor((gd - 1) / 31) : 7 + Math.floor((gd - 146) / 30);
-  const gday = (gd < 147) ? ((gd - 1) % 31) + 1 : ((gd - 146) % 30) + 1;
-  return [gy, gm, gday];
-}
-function g2j(gy, gm, gd){
-  gy += 1600; gm -= 1; gd -= 1;
-  const g_day_no = 365 * gy + Math.floor((gy + 3) / 4) - Math.floor((gy + 99) / 100) +
-    Math.floor((gy + 399) / 400) - 1357 + Math.floor((gm * 306) / 10) + gm + gd;
-  let jy = -1595 + 33 * Math.floor(g_day_no / 12053);
-  let jd = g_day_no % 12053;
-  jy += 4 * Math.floor(jd / 1461); jd %= 1461;
-  if (jd > 365){ jy += Math.floor((jd - 1) / 365); jd = (jd - 1) % 365; }
-  const jm = (jd < 186) ? 1 + Math.floor(jd / 31) : 7 + Math.floor((jd - 186) / 30);
-  const jday = (jd < 186) ? (jd % 31) + 1 : ((jd - 186) % 30) + 1;
-  return [jy, jm, jday];
-}
+/* ----7 date conversion (Intl-based: no hand-rolled calendar math) ---- */
 function fmtAll(gy, gm, gd){
   const d = new Date(gy, gm - 1, gd, 12);
-  let g = gy + "/" + pad(gm) + "/" + pad(gd);
-  let p, h;
-  try{ const j = g2j(gy, gm, gd); p = j[0] + "/" + pad(j[1]) + "/" + pad(j[2]); }catch(e){ p = "?"; }
-  try{ h = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){ h = "?"; }
-  return { g: dig(g), p: dig(p), h: dig(h) };
+  const g = dig(gy + "/" + pad(gm) + "/" + pad(gd));
+  let p = "?", h = "?";
+  try{ p = new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){}
+  try{ h = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }catch(e){}
+  return { g, p, h };
 }
+let dcMode = null;
 function renderDateconv(root){
+  if (dcMode === null) dcMode = userCal();
   const html = `
     <div class="row">
       <select id="dcIn" style="flex:1">
-        <option value="g">${esc(L("greg"))}</option>
-        <option value="p">${esc(L("pers"))}</option>
+        <option value="g" ${dcMode==="g"?"selected":""}>${esc(L("greg"))}</option>
+        <option value="p" ${dcMode==="p"?"selected":""}>${esc(L("pers"))}</option>
+        <option value="h" ${dcMode==="h"?"selected":""}>${esc(L("hijr"))}</option>
       </select>
-      <input id="dcDate" type="date" value="${toLocalInput(Date.now()).slice(0,10)}" style="flex:2">
+      <div style="flex:2;min-width:230px">${dtHTML("dcDate", Date.now(), { cal: dcMode })}</div>
       <button class="btn" id="dcGo">${esc(L("conv"))}</button>
     </div>
     <p class="hint">${esc(L("dIn"))}: <span id="dcInLbl"></span></p>
     <div class="summary" id="dcOut" style="margin-top:8px"></div>
     <div class="msg" id="dcMsg"></div>`;
   toolShell(root, TOOLS.find(t=>t.k==="dateconv"), html, r => {
+    $("#dcIn", r).onchange = e => { dcMode = e.target.value; render(); };
     const go = () => {
-      const mode = $("#dcIn", r).value;
-      const v = $("#dcDate", r).value;
-      if (!v){ msg($("#dcMsg", r), L("dateErr"), false); return; }
-      let gy, gm, gd;
-      if (mode === "g"){
-        const p = v.split("-"); gy = +p[0]; gm = +p[1]; gd = +p[2];
-      }else{
-        const p = v.split("-");
-        const j = j2g(+p[0], +p[1], +p[2]);
-        gy = j[0]; gm = j[1]; gd = j[2];
-      }
-      const out = fmtAll(gy, gm, gd);
-      $("#dcInLbl", r).textContent = mode === "g" ? out.g : out.p;
+      const ms = dtRead(r, "dcDate", { cal: dcMode });
+      if (!ms){ msg($("#dcMsg", r), L("dateErr"), false); return; }
+      const d = new Date(ms);
+      const out = fmtAll(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      let inLbl;
+      if (dcMode === "g") inLbl = out.g;
+      else if (dcMode === "p"){ const j = jalaliOf(ms); inLbl = dig(j[0] + "/" + pad(j[1]) + "/" + pad(j[2])); }
+      else { const z = hijriOf(ms); inLbl = dig(z[0] + "/" + pad(z[1]) + "/" + pad(z[2])); }
+      $("#dcInLbl", r).textContent = inLbl;
       $("#dcOut", r).innerHTML = `
         <div class="sum"><div class="lbl">${esc(L("greg"))}</div><div class="val" style="font-size:16px">${esc(out.g)}</div></div>
         <div class="sum"><div class="lbl">${esc(L("pers"))}</div><div class="val" style="font-size:16px">${esc(out.p)}</div></div>
@@ -1709,7 +1865,6 @@ function renderDateconv(root){
       msg($("#dcMsg", r), L("saved"), true);
     };
     $("#dcGo", r).onclick = go;
-    $("#dcDate", r).onchange = go;
     go();
   });
 }
@@ -1880,20 +2035,18 @@ function renderUnits(root){
 
 /* ----11 date difference ---- */
 function renderDatediff(root){
-  const d1 = toLocalInput(Date.now()).slice(0,10);
-  const d2 = toLocalInput(Date.now() + 30*864e5).slice(0,10);
   const html = `
     <div class="row">
-      <input id="ddA" type="date" value="${d1}" style="flex:1">
-      <input id="ddB" type="date" value="${d2}" style="flex:1">
+      <div style="flex:1;min-width:200px">${dtHTML("ddA", Date.now(), {})}</div>
+      <div style="flex:1;min-width:200px">${dtHTML("ddB", Date.now() + 30*864e5, {})}</div>
       <button class="btn" id="ddGo">${esc(L("conv"))}</button>
     </div>
     <div class="summary" id="ddOut" style="margin-top:12px"></div>
     <div class="msg" id="ddMsg"></div>`;
   toolShell(root, TOOLS.find(t=>t.k==="datediff"), html, r => {
     $("#ddGo", r).onclick = () => {
-      const a = new Date($("#ddA", r).value + "T12:00:00").getTime();
-      const b = new Date($("#ddB", r).value + "T12:00:00").getTime();
+      const a = dtRead(r, "ddA");
+      const b = dtRead(r, "ddB");
       if (isNaN(a) || isNaN(b)){ msg($("#ddMsg", r), L("dateErr"), false); return; }
       let days = Math.round(Math.abs(b - a) / 864e5);
       const y = Math.floor(days / 365); days -= y * 365;
@@ -2229,7 +2382,6 @@ function renderSettings(root){
   if (page === "rates") return renderRates(root);
   if (page === "backup") return renderBackup(root);
   if (page === "feedback") return renderFeedback(root);
-  if (page === "lang") return renderLangPage(root);
   if (page === "look") return renderLookPage(root);
   if (page === "about") return renderAbout(root);
 
@@ -2241,7 +2393,8 @@ function renderSettings(root){
     ["backup","💾", L("backupT"), L("backupHint")],
     ["feedback","✉️", L("fbT"), L("fbHint")],
     ["lang","🌐", L("langT"), L("langName")],
-    ["look","🎨", L("appearT"), L("autoTh") + " / " + L("lightTh") + " / " + L("darkTh")],
+    ["look","🎨", L("appearT"), L("colorT") + " · " + L("autoTh")],
+    ["wipe","🧨", L("wipeT"), L("wipeSub")],
     ["about","ℹ️", L("aboutT"), L("version") + " 1.0"]
   ];
   root.innerHTML = `
@@ -2290,7 +2443,18 @@ function renderSettings(root){
     else if (r && r.err === "used_code") msg(m, L("codeUsed"), false);
     else msg(m, L("noConn"), false);
   };
-  $$("[data-set]", root).forEach(li => li.onclick = () => { state.setPage = li.dataset.set; save(); render(); });
+  $$("[data-set]", root).forEach(li => li.onclick = () => {
+    const k = li.dataset.set;
+    if (k === "lang"){ openLangDialog(); return; }
+    if (k === "wipe"){
+      if (confirm(L("wipeConfirm"))){
+        try{ localStorage.clear(); }catch(e){}
+        location.reload();
+      }
+      return;
+    }
+    state.setPage = k; save(); render();
+  });
 }
 
 /* ---- premium (email for fa, USDT for ar/en) ---- */
@@ -2434,23 +2598,27 @@ function renderFeedback(root){
   });
 }
 
-/* ---- language / appearance / about ---- */
-function renderLangPage(root){
-  const body = `
-    <div class="seg">
-      ${LANGS.map((lg, i) => `<button class="chip ${state.lang===lg?"on":""}" data-lang="${lg}">${esc(["فارسی","English","العربية"][i])}</button>`).join("")}
-    </div>`;
-  settingsBack(root, L("langT"), body, r => {
-    $$("[data-lang]", r).forEach(b => b.onclick = () => { state.lang = b.dataset.lang; save(); render(); });
-  });
-}
+/* ---- appearance / about ---- */
 function renderLookPage(root){
+  const palNames = { ocean:"palOcean", emerald:"palEmerald", violet:"palViolet", sunset:"palSunset", rose:"palRose" };
   const body = `
-    <div class="seg">
-      ${[["auto","autoTh"],["light","lightTh"],["dark","darkTh"]].map(([k,l]) =>
-        `<button class="chip ${state.theme===k?"on":""}" data-th="${k}">${esc(L(l))}</button>`).join("")}
+    <div class="card">
+      <h3>${esc(L("colorT"))}</h3>
+      <div class="seg">
+        ${Object.keys(PALETTES).map(k => `
+          <button class="chip ${state.palette===k?"on":""}" data-pal="${k}">
+            <span class="pdot" style="background:linear-gradient(135deg, ${PALETTES[k].light.primary}, ${PALETTES[k].dark.primary})"></span>${esc(L(palNames[k]))}
+          </button>`).join("")}
+      </div>
+      <h3>${esc(L("appearT"))}</h3>
+      <div class="seg">
+        ${[["auto","autoTh"],["light","lightTh"],["dark","darkTh"]].map(([k,l]) =>
+          `<button class="chip ${state.theme===k?"on":""}" data-th="${k}">${esc(L(l))}</button>`).join("")}
+      </div>
+      <p class="hint">${esc(L("aboutT"))}: ${esc(L("colorT"))} · ${esc(L("appearT"))}</p>
     </div>`;
   settingsBack(root, L("appearT"), body, r => {
+    $$("[data-pal]", r).forEach(b => b.onclick = () => { state.palette = b.dataset.pal; save(); render(); });
     $$("[data-th]", r).forEach(b => b.onclick = () => { state.theme = b.dataset.th; save(); render(); });
   });
 }
