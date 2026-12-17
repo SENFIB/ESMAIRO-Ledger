@@ -596,10 +596,12 @@ const T = {
   expires: tr3("تاریخ انقضا: ","Expires: ","تنتهي في: "),
   recheck: tr3("بررسی مجدد لایسنس","Recheck license","إعادة فحص الترخيص"),
   activateCode: tr3("فعال‌سازی با کد","Activate with code","التفعيل بالرمز"),
-  codePh: tr3("کد لایسنس (مثال: ESM-XXXX-XXXX-XXXX)","License code (e.g. ESM-XXXX-XXXX-XXXX)","رمز الترخيص (مثال: ESM-XXXX-XXXX-XXXX)"),
+  codePh: tr3("کد لایسنس (شروع با ESMA2-)","License code (starts with ESMA2-)","رمز الترخيص (يبدأ بـ ESMA2-)"),
   codeOk: tr3("لایسنس فعال شد ✓","License activated ✓","تم تفعيل الرمز ✓"),
   codeBad: tr3("کد نامعتبر است","Invalid code","الرمز غير صالح"),
   codeUsed: tr3("این کد قبلاً استفاده شده","This code was already used","تم استخدام هذا الرمز سابقاً"),
+  codeExpired: tr3("این کد منقضی شده است","This code has expired","انتهت صلاحية هذا الرمز"),
+  codeLocalHint: tr3("کدهای جدید بدون اینترنت هم فعال می‌شوند — کافی است کد را وارد کنید.","New codes activate offline — just enter the code.","تعمل الرموز الجديدة دون إنترنت — فقط أدخل الرمز."),
   noConn: tr3("اتصال برقرار نشد","No connection","لا يوجد اتصال"),
   plansT: tr3("پلن‌های اشتراک","Subscription plans","خطط الاشتراك"),
   buy: tr3("خرید","Buy","شراء"),
@@ -1270,12 +1272,6 @@ const SERVER = "https://esmairo-admin-ledger.pocof5-2302.workers.dev";
 let ledPoll = null;
 let lic = { checking: true, active: false, exp: "", trial: false };
 
-function ledHex(buf){ return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2,"0")).join(""); }
-function ledDev(){
-  let d = localStorage.getItem("esmairo_led_dev");
-  if (!d){ d = ledHex(crypto.getRandomValues(new Uint8Array(32))); localStorage.setItem("esmairo_led_dev", d); }
-  return d;
-}
 async function ledPost(path, body, token, dev){
   try{
     const h = {"Content-Type":"application/json"};
@@ -1285,32 +1281,84 @@ async function ledPost(path, body, token, dev){
     return await r.json();
   }catch(e){ return null; }
 }
-async function ledEnsure(){
-  const tok = localStorage.getItem("esmairo_led_token");
-  if (tok) return tok;
-  const dev = ledDev();
-  const u = "es" + ledHex(crypto.getRandomValues(new Uint8Array(4)));
-  const p = ledHex(crypto.getRandomValues(new Uint8Array(6)));
-  let r = await ledPost("/api/register", {username:u, password:p}, null, dev);
-  if (r && r.err === "taken") r = await ledPost("/api/login", {username:u, password:p}, null, dev);
-  if (!r || r.ok !== 1 || !r.token) return null;
-  localStorage.setItem("esmairo_led_user", u);
-  localStorage.setItem("esmairo_led_token", r.token);
-  return r.token;
+/* ---- local offline license codes: ECDSA P-256, public key embedded ----
+   Codes are issued by the seller's generator (private key never ships in the app).
+   Activation is100% local — no connection, no account, no license is auto-created. */
+const LIC_PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";
+function b64uRaw(s){
+  s = String(s).replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s); const a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return a;
+}
+function b64uEnc(x){
+  const b = typeof x === "string" ? new TextEncoder().encode(x) : x;
+  let s = ""; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function licLocalGet(){ try{ return JSON.parse(localStorage.getItem("esmairo_led_local") || "null"); }catch(e){ return null; } }
+function licLocalSave(code, exp){ try{ localStorage.setItem("esmairo_led_local", JSON.stringify({ code, exp, at: Date.now() })); }catch(e){} }
+async function licVerify(code){
+  try{
+    const m = /^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code || "").trim());
+    if (!m) return { ok: false, format: false };        // not our format → maybe a legacy server code
+    if (!crypto.subtle) return { ok: false, format: true };
+    const key = await crypto.subtle.importKey("spki", b64uRaw(LIC_PUB), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    const payloadBytes = b64uRaw(m[1]);            // signature covers the raw payload bytes
+    const good = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64uRaw(m[2]), payloadBytes);
+    if (!good) return { ok: false, format: true };
+    const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+    if (!payload || !payload.exp) return { ok: false, format: true };
+    const exp = String(payload.exp);
+    if (exp < isoLocal(Date.now())) return { ok: false, expired: true, format: true, exp };
+    return { ok: true, exp };
+  }catch(e){ return { ok: false, format: true }; }
 }
 async function refreshLicense(){
   lic.checking = true;
-  const token = await ledEnsure();
-  if (!token){ lic = {checking:false, active:false, exp:"", trial:false}; render(); return; }
-  const me = await ledPost("/api/me", {}, token);
-  if (me && me.ok === 1 && me.user){
-    const u = me.user;
-    lic = { checking:false, active: !!u.active, exp: u.exp || "", trial: !!u.trial };
-  }else{
-    if (me && me.ok !== 1){ localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); }
-    lic = {checking:false, active:false, exp:"", trial:false};
+  // local license first — synchronous truth, no network, never creates anything
+  const loc = licLocalGet();
+  let active = !!(loc && loc.exp && String(loc.exp) >= isoLocal(Date.now()));
+  let exp = (loc && loc.exp) || "";
+  let trial = false;
+  // legacy server account: checked ONLY when a token already exists (no register, no account creation)
+  const token = localStorage.getItem("esmairo_led_token");
+  if (token){
+    const me = await ledPost("/api/me", {}, token);
+    if (me && me.ok === 1 && me.user){
+      const u = me.user;
+      if (u.active){ active = true; exp = u.exp || exp; trial = !!u.trial && !loc; }
+    }else if (me && me.ok !== 1){
+      localStorage.removeItem("esmairo_led_token");
+      localStorage.removeItem("esmairo_led_user");
+    }
   }
+  lic = { checking: false, active, exp, trial };
   render();
+}
+/* activate a code: local (works fully offline) → legacy server code with an existing account */
+async function ledActivate(code, m){
+  code = String(code || "").trim();
+  msg(m, "...", true);
+  const v = await licVerify(code);
+  if (v.ok){
+    licLocalSave(code, v.exp);
+    lic = { checking: false, active: true, exp: v.exp, trial: false };
+    msg(m, L("codeOk"), true); render(); return true;
+  }
+  if (v.expired){ msg(m, L("codeExpired"), false); return false; }
+  if (v.format){ msg(m, L("codeBad"), false); return false; }   // ESMA2-shaped but invalid → never a connection error
+  const token = localStorage.getItem("esmairo_led_token");
+  if (token){
+    const r = await ledPost("/api/redeem", { code: code.toUpperCase() }, token);
+    if (r && r.ok === 1){ msg(m, L("codeOk"), true); await refreshLicense(); return true; }
+    if (r && r.err === "bad_code"){ msg(m, L("codeBad"), false); return false; }
+    if (r && r.err === "used_code"){ msg(m, L("codeUsed"), false); return false; }
+    if (r){ msg(m, ledErrText(r, "rateSub"), false); return false; }
+  }
+  msg(m, L("noConn"), false);
+  return false;
 }
 function restricted(){ return !lic.active; }   // fail-closed, same as Android
 function ledErrText(r, rateKey){
@@ -1336,6 +1384,7 @@ function openGate(){
       <h3>${esc(L("gateTitle"))}</h3>
       <p class="hint">${esc(L("gateBody"))}</p>
       <input id="gateCode" placeholder="${esc(L("codePh"))}" style="margin-top:8px">
+      <p class="hint">${esc(L("codeLocalHint"))}</p>
       <div class="msg" id="gateMsg"></div>
       <div class="acts">
         <button class="btn" id="gateAct">${esc(L("activate"))}</button>
@@ -1348,16 +1397,10 @@ function openGate(){
   $("#gateLater", ov).onclick = () => ov.remove();
   $("#gateBuy", ov).onclick = () => { ov.remove(); state.tab = "settings"; state.accPage = "premium"; save(); render(); };
   $("#gateAct", ov).onclick = async () => {
-    const code = ($("#gateCode", ov).value || "").trim().toUpperCase();
+    const code = ($("#gateCode", ov).value || "").trim();
     if (code.length < 8){ msg(m, L("codeBad"), false); return; }
-    msg(m, "...", true);
-    const token = await ledEnsure();
-    if (!token){ msg(m, L("noConn"), false); return; }
-    const r = await ledPost("/api/redeem", {code: code}, token);
-    if (r && r.ok === 1){ msg(m, L("codeOk"), true); await refreshLicense(); setTimeout(() => ov.remove(), 900); }
-    else if (r && r.err === "bad_code") msg(m, L("codeBad"), false);
-    else if (r && r.err === "used_code") msg(m, L("codeUsed"), false);
-    else msg(m, L("noConn"), false);
+    const ok = await ledActivate(code, m);
+    if (ok) setTimeout(() => ov.remove(), 900);
   };
 }
 function gated(){ if (restricted()){ openGate(); return true; } return false; }
@@ -5551,6 +5594,7 @@ function renderSettings(root){
         <input id="setCode" placeholder="${esc(L("codePh"))}" style="flex:2">
         <button class="btn" id="setActivate">${esc(L("activate"))}</button>
       </div>
+      <p class="hint">${esc(L("codeLocalHint"))}</p>
       <div class="msg" id="setCodeMsg"></div>
     </div>
     <div class="card">
@@ -5565,17 +5609,10 @@ function renderSettings(root){
     </div>`;
   $("#setRecheck", root).onclick = async () => { await refreshLicense(); };
   $("#setActivate", root).onclick = async () => {
-    const code = ($("#setCode", root).value || "").trim().toUpperCase();
+    const code = ($("#setCode", root).value || "").trim();
     const m = $("#setCodeMsg", root);
     if (code.length < 8){ msg(m, L("codeBad"), false); return; }
-    msg(m, "...", true);
-    const token = await ledEnsure();
-    if (!token){ msg(m, L("noConn"), false); return; }
-    const r = await ledPost("/api/redeem", {code: code}, token);
-    if (r && r.ok === 1){ msg(m, L("codeOk"), true); await refreshLicense(); }
-    else if (r && r.err === "bad_code") msg(m, L("codeBad"), false);
-    else if (r && r.err === "used_code") msg(m, L("codeUsed"), false);
-    else msg(m, L("noConn"), false);
+    await ledActivate(code, m);
   };
   $$("[data-set]", root).forEach(li => li.onclick = () => {
     const k = li.dataset.set;
@@ -5629,6 +5666,7 @@ function renderPremium(root){
     const u = localStorage.getItem("esmairo_led_user") || "";
     const plans = await ledPlans();
     const box = $("#plansBox", r);
+    if (!box) return;   // user navigated away while plans were loading
     if (!plans.length){ box.innerHTML = `<p class="empty">${esc(L("offline"))}</p>`; return; }
     if (lic.active && !lic.trial){
       box.innerHTML = `<p class="chip on" style="display:inline-block">${esc(L("activeUntil"))}${esc(lic.exp)}</p>`;
@@ -5915,7 +5953,7 @@ function renderBackup(root){
 
   $("#bkReset", root).onclick = () => {
     if (!confirm(L("resetConfirm"))) return;
-    try{ localStorage.removeItem(LS_KEY); localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); }catch(e){}
+    try{ localStorage.removeItem(LS_KEY); localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); localStorage.removeItem("esmairo_led_local"); }catch(e){}
     location.reload();
   };
 }
