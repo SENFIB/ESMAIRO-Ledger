@@ -21,6 +21,7 @@ jobs:
           node-version: 20
 
       - name: Admin static checks (no innerHTML · i18n EN/FA/AR · JS syntax)
+        shell: bash
         run: node tests/admin-static.test.mjs
 
       - name: Icon tools

@@ -8,8 +8,10 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'public/admin4.html'), 'utf8');
-const apiJs = readFileSync(join(root, 'public/js/api.js'), 'utf8');
+// normalize: Windows runners check files out with CRLF
+const nl = (src) => src.replace(/\r\n/g, '\n');
+const html = nl(readFileSync(join(root, 'public/admin4.html'), 'utf8'));
+const apiJs = nl(readFileSync(join(root, 'public/js/api.js'), 'utf8'));
 const require = createRequire(import.meta.url);
 const I18N = require(join(root, 'public/js/i18n.js'));
 
@@ -73,7 +75,7 @@ function check(src, label) {
 ok(scriptSrc.length > 1000, 'inline script extracted (' + scriptSrc.length + ' chars)');
 check(scriptSrc, 'inline admin script parses');
 check(apiJs, 'js/api.js parses');
-check(readFileSync(join(root, 'public/js/i18n.js'), 'utf8'), 'js/i18n.js parses');
+check(nl(readFileSync(join(root, 'public/js/i18n.js'), 'utf8')), 'js/i18n.js parses');
 
 console.log('[6] no console output of secrets');
 ok(!/console\.(log|debug|info|warn|error)\s*\(/.test(scriptSrc) && !/console\.(log|debug|info|warn|error)\s*\(/.test(apiJs),
