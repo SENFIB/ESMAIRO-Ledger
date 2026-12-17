@@ -659,9 +659,21 @@ button span{line-height:1.35}
           <div class="field"><label for="gDays" data-t="make.days">تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="3650"></div>
           <div class="field"><label for="gCount" data-t="make.count">تعداد کد</label><input id="gCount" type="number" value="1" min="1" max="100"></div>
         </div>
-        <button class="btn" id="gGo" data-t="make.go">ساخت کد</button>
+        <div class="grid2">
+          <div class="field"><label for="gUser" data-t="make.gUser">نام کاربری لایسنس (خالی = خودکار)</label><input id="gUser" dir="ltr" autocomplete="off" placeholder="lic-a1b2c3"></div>
+          <div class="field"><label for="gPass" data-t="make.gPass">رمز (خالی = تصادفی)</label><input id="gPass" dir="ltr" autocomplete="off"></div>
+        </div>
+        <button class="btn" id="gGo" data-t="make.go">ساخت لایسنس</button>
+        <div class="err" id="gErr"></div>
         <textarea id="gOut" class="hide" readonly style="margin-top:10px"></textarea>
         <button id="gCopy" class="hide" style="margin-top:8px"><svg class="ic xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="make.copyAll">کپی همه</span></button>
+        <div id="gCred" class="hide" style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
+          <div style="font-size:13px;color:var(--muted)" data-t="make.credT">اطلاعات ورود لایسنس (در تب لایسنس‌ها قابل مدیریت است)</div>
+          <div dir="ltr" style="unicode-bidi:isolate;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px">
+            <code id="gCredUser"></code><code id="gCredPass"></code>
+            <button id="gCredCopy"><svg class="ic xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="c.copy">کپی</span></button>
+          </div>
+        </div>
       </div>
       <div class="glass">
         <h3 data-t="make.t2">ساخت کاربر</h3>
@@ -1305,14 +1317,26 @@ function wire(){
   $('#modalCreate').onclick=(e)=>{if(e.target===$('#modalCreate'))closeCreate()};
   $('#gGo').onclick=async()=>{
     const btn=$('#gGo');btn.disabled=true;
+    $('#gErr').textContent='';
     const days=parseInt(en($('#gDays').value))||30,count=parseInt(en($('#gCount').value))||1;
     saveGenDays(days);
+    let uname=($('#gUser').value||'').trim();
+    let pass=($('#gPass').value||'').trim();
+    if(!uname)uname='lic-'+Math.random().toString(36).slice(2,8);
+    if(!pass)pass=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,6);
+    // 1) REGISTER the license (user) so it appears in Licenses with full control
+    const r1=await call('createUser',{u:uname,p:pass,days:days});
+    if(r1.err){btn.disabled=false;$('#gErr').textContent=errT(r1.err);logA('a.user',uname,'fail',r1.err);return}
+    logA('a.user',uname,'ok',days+'d');
+    // 2) generate the activation codes for it
     const r=await call('gen',{days:days,count:count});
     btn.disabled=false;
     if(!r.codes){logA('a.gen',days+'d×'+count,'fail',r.err||'');toast(errT(r.err));return}
     const o=$('#gOut');o.value=r.codes.join('\n');o.classList.remove('hide');$('#gCopy').classList.remove('hide');
+    $('#gCredUser').textContent=uname;$('#gCredPass').textContent=pass;$('#gCred').classList.remove('hide');
     logA('a.gen',days+'d×'+count,'ok',String(r.codes.length));toast(L('msg.genOk'));reload();
   };
+  $('#gCredCopy').onclick=()=>copy($('#gCredUser').textContent+' / '+$('#gCredPass').textContent);
   $('#gCopy').onclick=()=>copy($('#gOut').value);
   $('#cGo').onclick=async()=>{
     $('#cErr').textContent='';

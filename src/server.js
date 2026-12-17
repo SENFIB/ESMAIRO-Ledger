@@ -127,14 +127,14 @@ async function api(req,env,url){
     return json({ok:1});
   }
   if(p==='/api/register'||p==='/api/login'){
-    const r=await rpc(env,{op:p.slice(5),u:body.username,p:body.password,dev,app:!!dev,free:FREE,ip:req.headers.get('cf-connecting-ip')||''});
+    const r=await rpc(env,{op:p.slice(5),u:body.username,p:body.password,dev,did:String(body.did||'').slice(0,64),app:!!dev,free:FREE,ip:req.headers.get('cf-connecting-ip')||''});
     if(r.err)return json(r,400);
     return json({token:await makeToken(env,r.user.name,r.sv,!!dev),user:r.user});
   }
   if(p==='/api/code-local'){
     const ip=req.headers.get('cf-connecting-ip')||'';
     if((await rpc(env,{op:'mlm',key:'clip:'+ip,win:6e5,lim:30})).err)return json({err:'rate'},429);
-    const r=await rpc(env,{op:'codeLocal',code:body.code});
+    const r=await rpc(env,{op:'codeLocal',code:body.code,did:String(body.did||dev||'').slice(0,64)});
     return json(r,r.err?400:200);
   }
   const bearer=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'')||url.searchParams.get('token');
@@ -236,7 +236,16 @@ export class AuthDO{
     };
     const adm=(u)=>({name:u.name,exp:u.exp,active:u.exp>now,created:u.created,tr:!!u.tr,paid:!!u.paid});
     const newSv=()=>b64u(crypto.getRandomValues(new Uint8Array(9)));
-    const other=(u)=>!!(u.sv&&String(b.s||'')!==u.sv);
+    /* multi-device: up to 3 live sessions per account (PC / browser / phone).
+       same did re-login replaces its own slot; a 4th device evicts the oldest. */
+    const sessPush=(u,didRaw)=>{ const d=String(didRaw||'').slice(0,64); const s=newSv();
+      let list=Array.isArray(u.svs)?u.svs.filter(x=>x&&x.s&&x.s!==s):[];
+      if(!list.length&&u.sv)list=[{s:u.sv,at:now,did:''}];
+      if(d)list=list.filter(x=>!(x&&x.did&&x.did===d));
+      list.push({s,did:d,at:now});
+      while(list.length>3)list.shift();
+      u.svs=list;u.sv=s; };
+    const other=(u)=>{ const s=String(b.s||''); if(Array.isArray(u.svs)&&u.svs.length)return !u.svs.some(x=>x&&x.s===s); return !!(u.sv&&s!==u.sv); };
     const check=(n,p)=>{
       if(!/^[\p{L}\p{N}_.-]{3,20}$/u.test(String(n||'').trim()))return'bad_username';
       return String(p||'').length<6?'short_pass':null;
@@ -290,7 +299,7 @@ export class AuthDO{
         if(await st.get(key(b.u)))return{err:'taken'};
         const u=await make(b.u,b.p,0);
         if(b.ip)hit('reg:'+b.ip,3600e3);
-        u.sv=newSv();
+        sessPush(u,b.did||b.dev);
         const tn=await trial(u);
         await st.put(key(b.u),u);
         const pu=pub(u,!!b.app);if(tn)pu.trialNew=1;
@@ -302,7 +311,7 @@ export class AuthDO{
         const bad=()=>{if(b.ip)hit('lg:'+b.ip,600e3);hit('lu:'+ln,600e3);return{err:'bad_login'}};
         const u=await st.get(key(b.u));
         if(!u||(await this.hash(String(b.p||''),unb64u(u.salt)))!==u.hash)return bad();
-        u.sv=newSv();
+        sessPush(u,b.did||b.dev);
         const tn=await trial(u);
         await st.put(key(b.u),u);
         const pu=pub(u,!!b.app);if(tn)pu.trialNew=1;
@@ -332,10 +341,24 @@ export class AuthDO{
             c=await st.get(k1);if(c)ck=k1;else{c=await st.get(k2);if(c)ck=k2}}
         }
         if(!c)return{err:'bad_code'};
-        if(c.used)return{err:'used_code'};
+        const days=Math.min(3650,Math.max(1,parseInt(c.days)||30));
+        const did=String(b.did||'').slice(0,64);
+        if(c.used||Array.isArray(c.uses)){
+          let list=Array.isArray(c.uses)&&c.uses.length?c.uses.slice():(c.used?[{did:'',at:c.used.at||now}]:[]);
+          const has=did?list.some(x=>x&&x.did===did):list.some(x=>x&&x.did==='');
+          if(!has){
+            if(list.length>=3)return{err:'used_code',full:1};
+            list.push({did,at:now});
+          }
+          c.uses=list.slice(-3);
+          c.used={by:'local',at:now};
+          await st.put(ck,c);
+          return{ok:1,days};
+        }
         c.used={by:'local',at:now};
+        c.uses=[{did,at:now}];
         await st.put(ck,c);
-        return{ok:1,days:Math.min(3650,Math.max(1,parseInt(c.days)||30))};
+        return{ok:1,days};
       }
       case'redeem':{
         const raw=String(b.code||'').trim();
