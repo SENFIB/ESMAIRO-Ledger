@@ -270,6 +270,7 @@ private fun LicensePage() {
                 "ok" -> tr("لایسنس فعال شد ✓", "License activated ✓", "تم تفعيل الرمز ✓")
                 "bad_code" -> tr("کد نامعتبر است", "Invalid code", "الرمز غير صالح")
                 "used_code" -> tr("این کد قبلاً استفاده شده", "This code was already used", "تم استخدام هذا الرمز سابقاً")
+                "expired" -> tr("این کد منقضی شده است", "This code has expired", "انتهت صلاحية هذا الرمز")
                 else -> tr("اتصال برقرار نشد", "No connection", "لا يوجد اتصال")
             },
             color = if (msg == "ok") MaterialTheme.colorScheme.primary
