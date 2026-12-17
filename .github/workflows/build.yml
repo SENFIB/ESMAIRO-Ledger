@@ -360,6 +360,7 @@ jobs:
           DefaultDirName={autopf}\ESMAIRO Ledger
           DefaultGroupName=ESMAIRO Ledger
           OutputBaseFilename=ESMAIRO-Ledger-Setup
+          OutputDir=.
           Compression=lzma2
           SolidCompression=yes
           WizardStyle=modern
