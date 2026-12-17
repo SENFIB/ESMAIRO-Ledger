@@ -747,8 +747,7 @@ function logA(a,target,outcome,details){
 /* ---------- state ---------- */
 let key=sessionStorage.getItem('sen-ak')||'',users=[],codes=[],orders=[];
 let flt='all',cflt='free',q='',sort='created_desc',connOk=null;
-const DIRECT={users:1,codes:1,orders:1,stats:1};
-async function call(op,body){return DIRECT[op]?API.get('/api/'+op):API.adminOp(op,body,key)}
+async function call(op,body){return API.adminOp(op,body,key)}
 const FONTS=[['font0','Estedad,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif'],['font1','Vazirmatn,Tahoma,sans-serif'],['font2','Tahoma,sans-serif'],['font3','system-ui,-apple-system,"Segoe UI",sans-serif']];
 const ACC=['#d4af37','#4c8dff','#2fbf86','#ec5f8f','#8b6cff','#ff8a3d'];
 const LK='sen-adm-look';

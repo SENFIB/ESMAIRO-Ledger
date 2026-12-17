@@ -38,8 +38,8 @@
     catch (e) { return null; }
   }
 
-  /** One admin operation: POST /api/admin?op=<op> with the x-admin-key header (CSRF-safe: custom header, no cookies). */
-  function adminOp(op, body, adminKey) { return post('/api/admin?op=' + op, body, adminKey); }
+  /** One admin operation: POST /api/admin/<op> with the x-admin-key header (CSRF-safe: custom header, no cookies). */
+  function adminOp(op, body, adminKey) { return post('/api/admin/' + op, body, adminKey); }
 
   function getConfig() { return get('/api/config'); }
 
