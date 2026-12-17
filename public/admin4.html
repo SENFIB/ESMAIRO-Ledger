@@ -154,7 +154,8 @@ svg{flex:none}
 }
 
 /* ---------- buttons ---------- */
-button{cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius-sm);
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  border:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius-sm);
   min-height:36px;padding:8px 13px;font-weight:600;font-size:13.5px;gap:7px;
   transition:border-color .15s,background .15s,transform .14s,box-shadow .15s}
 button:hover{border-color:var(--border-strong);background:var(--surface-3)}
@@ -192,7 +193,7 @@ h3{font-size:16px;font-weight:700;margin-bottom:6px}
 .stat:hover{border-color:var(--border-strong);transform:translateY(-2px);box-shadow:0 8px 22px rgba(37,99,235,.2)}
 .stat.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .stat .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.stat .kpi-lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat .kpi-lbl{font-size:12.5px;color:var(--muted);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpi-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--info);border:1px solid var(--info-bd)}
 .kpi-icon.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
 .kpi-icon.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
@@ -220,7 +221,7 @@ textarea{min-height:110px;font-family:var(--mono);direction:ltr;font-feature-set
 /* input group (password eye) */
 .input-group{position:relative}
 .input-group input{padding-inline-end:46px}
-.input-group .eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);min-height:30px;height:30px;width:34px;padding:0;display:grid;place-items:center;border:0;background:none;border-radius:8px;color:var(--muted)}
+.input-group .eye{position:absolute;left:auto;right:6px;top:50%;transform:translateY(-50%);min-height:30px;height:30px;width:34px;padding:0;display:grid;place-items:center;border:0;background:none;border-radius:8px;color:var(--muted)}
 .input-group .eye:hover{background:var(--highlight);color:var(--text)}
 /* search icon wrap */
 .input-icon-wrap{position:relative}
@@ -254,7 +255,7 @@ input[type=color]{width:38px;height:34px;min-height:34px;padding:2px;border:1px 
 .lic b{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .lic{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-3);border:1px dashed var(--border)}
 .cd{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cd code,.code code{direction:ltr;font-weight:700;letter-spacing:.4px;color:var(--accent-2);font-family:var(--mono);font-size:13px}
+.cd code,.code code{direction:ltr;unicode-bidi:isolate;font-weight:700;letter-spacing:.4px;color:var(--accent-2);font-family:var(--mono);font-size:13px}
 .cd small{color:var(--muted)}
 .cd button,.acts button{min-height:30px;padding:5px 10px;font-size:12.5px;border-radius:9px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -335,7 +336,7 @@ button,[role=button]{cursor:pointer}
   body{background-attachment:scroll}
   .app-shell{grid-template-columns:1fr}
   .sidebar{
-    position:fixed;inset-block:0;inset-inline-start:auto;inset-inline-end:0;
+    position:fixed;inset-block:0;inset-inline-start:0;inset-inline-end:auto;
     width:min(275px,84vw);transform:translateX(105%);
     transition:transform .22s ease;box-shadow:0 0 60px rgba(2,6,23,.6);
   }
@@ -377,7 +378,7 @@ button,[role=button]{cursor:pointer}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="lg" viewBox="0 0 64 64"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc7a"/><stop offset="1" stop-color="#b8902a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gg)"/><path d="M22 17l23 15-23 15z" fill="#14110a"/><path d="M52 25q3 7 0 14" stroke="#14110a" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="lg" viewBox="0 0 64 64"><defs><linearGradient id="lgbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16233f"/><stop offset="1" stop-color="#0a0f1d"/></linearGradient><linearGradient id="lgbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lgbg)"/><rect x="1.6" y="1.6" width="60.8" height="60.8" rx="12.6" fill="none" stroke="#8ab4ff" stroke-opacity=".16" stroke-width=".5"/><rect x="14.25" y="39.75" width="7" height="9.75" rx="3.5" fill="url(#lgbl)"/><rect x="24.75" y="31.75" width="7" height="17.75" rx="3.5" fill="url(#lgbl)"/><rect x="35.25" y="23.75" width="7" height="25.75" rx="3.5" fill="url(#lgbl)"/><rect x="11.75" y="51.75" width="29" height="2" rx="1" fill="url(#lgbl)" opacity=".75"/><circle cx="51.75" cy="51.75" r="9" fill="#0a0f1d" stroke="url(#lgbl)" stroke-width="1.5"/><circle cx="51.75" cy="49.2" r="2.9" fill="url(#lgbl)"/><path d="M46.9,55.6 Q51.75,50.9 56.6,55.6 Z" fill="url(#lgbl)"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
 <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
