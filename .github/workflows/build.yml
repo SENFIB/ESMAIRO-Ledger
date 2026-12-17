@@ -262,7 +262,7 @@ jobs:
           }
           EOF
           cat > main.js <<'EOF'
-          const {app,BrowserWindow,shell,Menu,session,ipcMain}=require('electron');
+          const {app,BrowserWindow,shell,Menu,MenuItem,session,ipcMain}=require('electron');
           const path=require('path');
           const fs=require('fs');
           const DP=path.join(app.getPath('userData'),'downloads.json');
@@ -277,6 +277,14 @@ jobs:
               webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,preload:path.join(__dirname,'preload.js')}
             });
             Menu.setApplicationMenu(null);
+            win.webContents.on('context-menu',(e,ps)=>{
+              const m=new Menu();
+              const ed=!!ps.isEditable, sel=!!ps.selectionText;
+              if(ed){ m.append(new MenuItem({label:'Paste',role:'paste'})); m.append(new MenuItem({label:'Cut',role:'cut'})); m.append(new MenuItem({label:'Copy',role:'copy'})); m.append(new MenuItem({label:'Select All',role:'selectAll'})); }
+              else if(sel){ m.append(new MenuItem({label:'Copy',role:'copy'})); m.append(new MenuItem({label:'Select All',role:'selectAll'})); }
+              else { if(ps.editFlags.canPaste)m.append(new MenuItem({label:'Paste',role:'paste'})); if(ps.editFlags.canCopy)m.append(new MenuItem({label:'Copy',role:'copy'})); m.append(new MenuItem({label:'Select All',role:'selectAll'})); }
+              if(m.items.length)m.popup({window:win});
+            });
             win.on('page-title-updated',e=>{e.preventDefault();win.setTitle(TITLE)});
             win.webContents.setWindowOpenHandler(({url})=>{shell.openExternal(url);return {action:'deny'}});
             session.defaultSession.setPermissionRequestHandler((wc,perm,cb)=>{cb(true)});
