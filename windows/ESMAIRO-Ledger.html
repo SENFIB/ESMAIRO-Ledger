@@ -259,6 +259,16 @@
   .tbar button{ border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; min-width:32px; height:30px; padding:0 8px; cursor:pointer; font-weight:800; font-family:inherit; font-size:13px; }
   .tbar button:hover{ border-color:var(--primary); }
   .tbar input[type=color]{ width:34px; height:30px; padding:1px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .ribbon{ display:flex; gap:4px; flex-wrap:wrap; align-items:stretch; padding:6px 8px; background:var(--surface); border:1px solid var(--border); border-radius:12px; position:sticky; top:54px; z-index:5; }
+  .rbg{ display:flex; flex-direction:column; gap:4px; padding:2px 8px 3px; border-inline-end:1px dashed var(--border); min-width:0; }
+  .rbg:last-child{ border-inline-end:none; }
+  .rbg .rrow{ display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+  .rbg .rlab{ font-size:9.5px; opacity:.6; text-align:center; font-weight:800; letter-spacing:.2px; }
+  .ribbon button{ border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; min-width:30px; height:28px; padding:0 8px; cursor:pointer; font-weight:800; font-family:inherit; font-size:13px; }
+  .ribbon button:hover{ border-color:var(--primary); }
+  .ribbon input[type=color]{ width:30px; height:28px; padding:1px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .ribbon select{ height:28px; border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; font-family:inherit; font-size:12.5px; max-width:130px; }
+  .ribbon input[type=text],.ribbon input:not([type]){ height:28px; border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; padding:0 8px; font-family:inherit; font-size:13px; }
   .sgrid{ border:1px solid var(--border); border-radius:12px; overflow:auto; background:var(--surface); max-height:64vh; }
   .sgrid table{ border-collapse:collapse; }
   .sgrid th{ background:var(--chip); color:var(--chipInk); font-size:11.5px; border:1px solid var(--border); min-width:88px; height:24px; position:sticky; top:0; z-index:2; text-align:center; }
@@ -702,6 +712,34 @@ const T = {
   autoErr: tr3("ذخیره نشد","Could not save","تعذّر الحفظ"),
   autoEmpty: tr3("نسخه داخلی وجود ندارد","No internal copy yet","لا توجد نسخة داخلية"),
   autoNoFolder: tr3("این مرورگر انتخاب پوشه را پشتیبانی نمی‌کند — نسخه‌ها داخل برنامه ذخیره می‌شوند.","This browser can't pick folders — copies are kept inside the app.","لا يدعم هذا المتصفح اختيار المجلدات — تُحفظ النسخ داخل التطبيق."),
+  rbFile: tr3("پرونده","File","ملف"),
+  rbHist: tr3("تاریخچه","History","السجل"),
+  rbFont: tr3("قلم","Font","الخط"),
+  rbPara: tr3("بند","Paragraph","الفقرة"),
+  rbInsert: tr3("درج","Insert","إدراج"),
+  rbAlign: tr3("چینش","Align","المحاذاة"),
+  rbRows: tr3("ردیف/ستون","Rows/Cols","الصفوف/الأعمدة"),
+  rbSlide: tr3("اسلاید","Slide","الشريحة"),
+  rbRowDel: tr3("حذف ردیف","Delete row","حذف الصف"),
+  rbColDel: tr3("حذف ستون","Delete column","حذف العمود"),
+  rbTable: tr3("جدول","Table","جدول"),
+  tpl: tr3("قالب","Template","قالب"),
+  tplBudget: tr3("بودجه","Budget","ميزانية"),
+  tplTodo: tr3("کارها","To-do list","قائمة مهام"),
+  tplLetter: tr3("نامه","Letter","خطاب"),
+  tplReport: tr3("گزارش","Report","تقرير"),
+  tplTitle: tr3("اسلاید عنوان","Title slide","شريحة عنوان"),
+  tplTitleSub: tr3("زیرعنوان سخنرانی","Presentation subtitle","عنوان فرعي"),
+  tplAgenda: tr3("دستور جلسه","Agenda","جدول الأعمال"),
+  tplB1: tr3("بند","Item","بند"),
+  tplB2: tr3("بودجه","Budget","الميزانية"),
+  tplB3: tr3("هزینه","Spent","المصروف"),
+  tplB4: tr3("باقیمانده","Remaining","المتبقي"),
+  tplT1: tr3("کار","Task","المهمة"),
+  tplT2: tr3("وضعیت","Status","الحالة"),
+  tplT3: tr3("تاریخ","Date","التاريخ"),
+  tplLetterBody: tr3("به: …\n\nموضوع: …\n\nمتن نامه …\n\nبا احترام،","To: …\n\nSubject: …\n\nLetter body …\n\nSincerely,","إلى: …\n\nالموضوع: …\n\nنص الخطاب …\n\nمع التحية،"),
+  tplReportBody: tr3("۱. مقدمه\n\n۲. یافته‌ها\n\n۳. نتیجه‌گیری و پیشنهاد","1. Introduction\n\n2. Findings\n\n3. Conclusion & recommendations","١. مقدمة\n\n٢. النتائج\n\n٣. الخلاصة والتوصيات"),
   importT: tr3("بازیابی","Restore","استعادة"),
   import: tr3("انتخاب فایل پشتیبان (.json یا .esmairo)","Choose a backup file (.json or .esmairo)","اختر ملف نسخة احتياطية"),
   importHint: tr3("فایل ساخته‌شده در اندروید یا ویندوز. اطلاعات جدید به فعلی اضافه و رکوردهای هم‌شناسه جایگزین می‌شوند.",
@@ -4421,7 +4459,7 @@ function shGridHTML(doc){
       const cell = doc.cells[ref] || {};
       const val = shEval(doc, ref, {});
       const disp = typeof val === "number" ? (Number.isInteger(val) ? dig(String(val)) : dig(String(Math.round(val * 10000) / 10000))) : esc(String(val == null ? "" : val));
-      const st = [cell.b ? "font-weight:800" : "", cell.i ? "font-style:italic" : "", cell.bg ? "background:" + cell.bg : "", cell.fg ? "color:" + cell.fg : ""].filter(Boolean).join(";");
+      const st = [cell.b ? "font-weight:800" : "", cell.i ? "font-style:italic" : "", cell.bg ? "background:" + cell.bg : "", cell.fg ? "color:" + cell.fg : "", cell.fs ? "font-size:" + cell.fs + "px" : "", cell.a === "center" ? "text-align:center" : cell.a === "end" ? "text-align:end" : cell.a === "start" ? "text-align:start" : ""].filter(Boolean).join(";");
       body += `<td data-cell="${ref}" class="${typeof val === "number" ? "num" : ""} ${shSel === ref ? "sel" : ""}" style="${st}">${disp}</td>`;
     }
     body += "</tr>";
@@ -4430,8 +4468,12 @@ function shGridHTML(doc){
 }
 function shDocsList(root, o, kind){
   const items = o[kind];
+  const tpls = kind === "sheets" ? [["budget", L("tplBudget")], ["todo", L("tplTodo")]]
+    : kind === "writes" ? [["letter", L("tplLetter")], ["report", L("tplReport")]]
+    : kind === "decks" ? [["title", L("tplTitle")], ["agenda", L("tplAgenda")]] : [];
+  const tplSel = tpls.length ? `<select id="docTpl" title="${esc(L("tpl"))}" style="height:38px"><option value="">${esc(L("tpl"))}…</option>${tpls.map(t => `<option value="${t[0]}">${esc(t[1])}</option>`).join("")}</select>` : "";
   return `<div class="card"><h3>${esc(L(kind === "sheets" ? "tSheet" : kind === "writes" ? "tWrite" : kind === "decks" ? "tSlides" : "tDb"))}</h3>
-    <div class="rowline"><input id="docName" placeholder="${esc(L("sheetDocName"))}" style="flex:1">
+    <div class="rowline"><input id="docName" placeholder="${esc(L("sheetDocName"))}" style="flex:1">${tplSel}
     <button class="btn" id="docNew">${esc(L("add"))}</button>
     <label class="btn secondary" style="cursor:pointer">${esc(L("dbImport"))}<input type="file" id="docImport" accept=".csv,text/csv" style="display:none"></label></div>
     <ul class="list" style="margin-top:10px">${items.length ? items.map(d => `
@@ -4448,6 +4490,17 @@ function renderSheet(root){
     $("#docNew", root).onclick = () => {
       const name = $("#docName", root).value.trim() || (L("sheetNew") + " " + (o.sheets.length + 1));
       const d = { id: nextId(o.sheets), name, created: Date.now(), updated: Date.now(), rows: 30, cols: 12, cells: {} };
+      const tpl = (($("#docTpl", root) || {}).value) || "";
+      if (tpl === "budget"){
+        [L("tplB1"), L("tplB2"), L("tplB3"), L("tplB4")].forEach((h, i) => { d.cells[shRef(shColName(i), 1)] = { v: h, f: "", b: 1, bg: "#e2e8f0" }; });
+        for (let r = 2; r <= 5; r++) d.cells[shRef("D", r)] = { v: "", f: "=B" + r + "-C" + r };
+        d.cells[shRef("A", 7)] = { v: L("count"), f: "", b: 1 };
+        d.cells[shRef("B", 7)] = { v: "", f: "=SUM(B2:B5)" };
+        d.cells[shRef("C", 7)] = { v: "", f: "=SUM(C2:C5)" };
+        d.cells[shRef("D", 7)] = { v: "", f: "=SUM(D2:D5)" };
+      } else if (tpl === "todo"){
+        [L("tplT1"), L("tplT2"), L("tplT3")].forEach((h, i) => { d.cells[shRef(shColName(i), 1)] = { v: h, f: "", b: 1, bg: "#e2e8f0" }; });
+      }
       o.sheets.push(d); shDoc = d.id; save(); render();
     };
     $$("[data-open]", root).forEach(b => b.onclick = () => { shDoc = +b.dataset.open; shSel = "A1"; render(); });
@@ -4484,14 +4537,20 @@ function renderSheet(root){
   const sum = colVals.reduce((s, v) => s + v, 0);
   root.innerHTML = `
     <div class="toolhead"><button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button><span class="g" style="font-size:24px">▦</span><span class="name">${esc(doc.name)}</span></div>
-    <div class="tbar">
-      <button id="sB" title="B" style="font-weight:900">B</button><button id="sI" title="I" style="font-style:italic">I</button>
-      <input type="color" id="sBg" value="${esc(sel.bg || "#ffffff")}" title="bg"><input type="color" id="sFg" value="${esc(sel.fg || "#111827")}" title="fg">
-      <button id="sClr">${esc(L("cancel"))}</button>
-      <span style="flex:1"></span>
-      <button id="sRowsUp">＋${esc(L("count"))}</button><button id="sColsUp">＋▤</button>
-      <button id="sCsv">${esc(L("erpCsv"))}</button><button id="sPrint">${esc(L("erpPrint"))}</button>
-      <button id="sList">${esc(L("tSheet"))} ↩</button><button id="sSave" class="btn" style="height:30px">${esc(L("erpSave"))}</button>
+    <div class="ribbon">
+      <div class="rbg"><div class="rrow"><button id="sList">↩</button><button id="sSave">${esc(L("erpSave"))}</button><button id="sCsv">${esc(L("erpCsv"))}</button><button id="sPrint">${esc(L("erpPrint"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="sUndo" title="${esc(L("rbHist"))}">↺</button></div><div class="rlab">${esc(L("rbHist"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <select id="sSize"><option value="">13</option><option value="11">11</option><option value="14">14</option><option value="16">16</option><option value="20">20</option></select>
+        <button id="sB" title="B" style="font-weight:900">B</button><button id="sI" title="I" style="font-style:italic">I</button>
+        <input type="color" id="sBg" value="${esc(sel.bg || "#ffffff")}" title="bg"><input type="color" id="sFg" value="${esc(sel.fg || "#111827")}" title="fg">
+        <button id="sClr">${esc(L("cancel"))}</button>
+      </div><div class="rlab">${esc(L("rbFont"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="sAL" title="⇤">⇤</button><button id="sAC" title="≡">≡</button><button id="sAR" title="⇥">⇥</button></div><div class="rlab">${esc(L("rbAlign"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <button id="sRowsUp">＋${esc(L("count"))}</button><button id="sColsUp">＋▤</button>
+        <button id="sRowDel" title="${esc(L("rbRowDel"))}">−↩</button><button id="sColDel" title="${esc(L("rbColDel"))}">−▤</button>
+      </div><div class="rlab">${esc(L("rbRows"))}</div></div>
     </div>
     <div class="rowline" style="margin-top:8px">
       <b style="min-width:44px">${esc(shSel)}</b>
@@ -4503,6 +4562,11 @@ function renderSheet(root){
   $("#sList", root).onclick = () => { shDoc = 0; save(); render(); };
   const commit = (move) => {
     const raw = $("#sF", root).value;
+    if (raw === cur){
+      if (move){ const p0 = shParseRef(shSel); if (p0){ shSel = shRef(shColName(p0.ci), Math.min(doc.rows, p0.ri + 2)); render(); } }
+      return;
+    }
+    shMut(doc);
     const c = doc.cells[shSel] = doc.cells[shSel] || {};
     if (raw.charAt(0) === "="){ c.f = raw; c.v = ""; }
     else { c.v = raw; c.f = ""; }
@@ -4513,13 +4577,47 @@ function renderSheet(root){
   $("#sF", root).onkeydown = ev => { if (ev.key === "Enter"){ ev.preventDefault(); commit(true); } };
   $("#sF", root).onblur = () => { if ($("#sF", root).value !== cur) commit(false); };
   $$("[data-cell]", root).forEach(td => td.onclick = () => { shSel = td.dataset.cell; render(); });
-  $("#sB", root).onclick = () => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.b = c.b ? 0 : 1; save(); render(); };
-  $("#sI", root).onclick = () => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.i = c.i ? 0 : 1; save(); render(); };
-  $("#sBg", root).onchange = ev => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.bg = ev.target.value; save(); render(); };
-  $("#sFg", root).onchange = ev => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.fg = ev.target.value; save(); render(); };
-  $("#sClr", root).onclick = () => { delete doc.cells[shSel]; save(); render(); };
-  $("#sRowsUp", root).onclick = () => { doc.rows = Math.min(200, doc.rows + 10); save(); render(); };
-  $("#sColsUp", root).onclick = () => { doc.cols = Math.min(50, doc.cols + 4); save(); render(); };
+  $("#sB", root).onclick = () => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.b = c.b ? 0 : 1; save(); render(); };
+  $("#sI", root).onclick = () => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.i = c.i ? 0 : 1; save(); render(); };
+  $("#sBg", root).onchange = ev => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.bg = ev.target.value; save(); render(); };
+  $("#sFg", root).onchange = ev => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.fg = ev.target.value; save(); render(); };
+  $("#sClr", root).onclick = () => { shMut(doc); delete doc.cells[shSel]; save(); render(); };
+  $("#sRowsUp", root).onclick = () => { shMut(doc); doc.rows = Math.min(200, doc.rows + 10); save(); render(); };
+  $("#sColsUp", root).onclick = () => { shMut(doc); doc.cols = Math.min(50, doc.cols + 4); save(); render(); };
+  $("#sUndo", root).onclick = () => { shUndo(doc); save(); render(); };
+  $("#sSize", root).onchange = ev => { if (!ev.target.value) return; shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.fs = +ev.target.value; save(); render(); };
+  const sAlign = a => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.a = a; save(); render(); };
+  $("#sAL", root).onclick = () => sAlign("start");
+  $("#sAC", root).onclick = () => sAlign("center");
+  $("#sAR", root).onclick = () => sAlign("end");
+  $("#sRowDel", root).onclick = () => {
+    const p = shParseRef(shSel); if (!p || doc.rows <= 5) return;
+    shMut(doc);
+    for (let R = p.ri + 1; R < doc.rows; R++){
+      for (let c = 0; c < doc.cols; c++){
+        const src = shRef(shColName(c), R + 1), dst = shRef(shColName(c), R);
+        if (doc.cells[src]) doc.cells[dst] = doc.cells[src]; else delete doc.cells[dst];
+      }
+    }
+    for (let c = 0; c < doc.cols; c++) delete doc.cells[shRef(shColName(c), doc.rows)];
+    doc.rows--;
+    shSel = shRef(shColName(p.ci), Math.min(doc.rows, p.ri + 1));
+    save(); render();
+  };
+  $("#sColDel", root).onclick = () => {
+    const p = shParseRef(shSel); if (!p || doc.cols <= 3) return;
+    shMut(doc);
+    for (let C = p.ci + 1; C < doc.cols; C++){
+      for (let R = 1; R <= doc.rows; R++){
+        const src = shRef(shColName(C), R), dst = shRef(shColName(C - 1), R);
+        if (doc.cells[src]) doc.cells[dst] = doc.cells[src]; else delete doc.cells[dst];
+      }
+    }
+    for (let R = 1; R <= doc.rows; R++) delete doc.cells[shRef(shColName(doc.cols - 1), R)];
+    doc.cols--;
+    shSel = shRef(shColName(Math.min(doc.cols - 1, p.ci)), p.ri + 1);
+    save(); render();
+  };
   $("#sSave", root).onclick = () => { commit(false); };
   $("#sCsv", root).onclick = () => {
     let csv = "";
@@ -4537,6 +4635,9 @@ function renderSheet(root){
 }
 /* ---- writer: rich text documents ---- */
 let wrDoc = 0;
+let shUndoMap = {};
+function shMut(doc){ try{ const a = shUndoMap[shDoc] = shUndoMap[shDoc] || []; a.push(JSON.stringify({ cells: doc.cells, rows: doc.rows, cols: doc.cols })); if (a.length > 30) a.shift(); }catch(e){} }
+function shUndo(doc){ const a = shUndoMap[shDoc] || []; const s = a.pop(); if (!s) return; try{ const p = JSON.parse(s); doc.cells = p.cells; doc.rows = p.rows; doc.cols = p.cols; doc.updated = Date.now(); }catch(e){} }
 function renderWrite(root){
   const o = office();
   const doc = o.writes.find(d => d.id === wrDoc);
@@ -4545,28 +4646,38 @@ function renderWrite(root){
     $("#toolBack", root).onclick = () => { state.tool = ""; save(); render(); };
     $("#docNew", root).onclick = () => {
       const name = $("#docName", root).value.trim() || (L("writeNew") + " " + (o.writes.length + 1));
-      const d = { id: nextId(o.writes), name, html: "<p><br></p>", created: Date.now(), updated: Date.now() };
+      const tpl = (($("#docTpl", root) || {}).value) || "";
+      let html = "<p><br></p>";
+      if (tpl === "letter") html = L("tplLetterBody").split("\n").map(x => x ? `<p>${esc(x)}</p>` : "<p><br></p>").join("");
+      else if (tpl === "report") html = `<h1>${esc(name)}</h1>` + L("tplReportBody").split("\n").map(x => x ? `<p>${esc(x)}</p>` : "<p><br></p>").join("");
+      const d = { id: nextId(o.writes), name, html, created: Date.now(), updated: Date.now() };
       o.writes.push(d); wrDoc = d.id; save(); render();
     };
     $$("[data-open]", root).forEach(b => b.onclick = () => { wrDoc = +b.dataset.open; render(); });
     $$("[data-x]", root).forEach(b => b.onclick = () => { if (!confirmDel()) return; o.writes = o.writes.filter(d => d.id != b.dataset.x); save(); render(); });
     return;
   }
-  const cmd = (c, v) => { document.execCommand(c, false, v || null); $("#wEd", root).focus(); };
+  const cmd = (c, v) => { try{ document.execCommand("styleWithCSS", false, "true"); }catch(e){} document.execCommand(c, false, v || null); $("#wEd", root).focus(); };
   root.innerHTML = `
     <div class="toolhead"><button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button><span class="g" style="font-size:24px">✎</span><span class="name">${esc(doc.name)}</span></div>
-    <div class="tbar">
-      <button id="wUndo">↺</button><button id="wRedo">↻</button>
-      <button id="wB" style="font-weight:900">B</button><button id="wI" style="font-style:italic">I</button>
-      <button id="wU" style="text-decoration:underline">U</button><button id="wS" style="text-decoration:line-through">S</button>
-      <select id="wBlock"><option value="p">¶</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option></select>
-      <button id="wUl">•</button><button id="wOl">1.</button>
-      <button id="wLeft">⇤</button><button id="wCenter">≡</button><button id="wRight">⇥</button>
-      <input type="color" id="wFg" value="#111827" title="color"><input type="color" id="wBg" value="#fde68a" title="highlight">
-      <button id="wLink">🔗</button><button id="wImg">🖼</button><button id="wHr">—</button><button id="wClr">Tx</button>
-      <span style="flex:1"></span>
-      <button id="wList">${esc(L("tWrite"))} ↩</button><button id="wSave" class="btn" style="height:30px">${esc(L("erpSave"))}</button>
-      <button id="wHtml">${esc(L("writeHtml"))}</button><button id="wPrint">${esc(L("erpPrint"))}</button>
+    <div class="ribbon">
+      <div class="rbg"><div class="rrow"><button id="wList">↩</button><button id="wSave">${esc(L("erpSave"))}</button><button id="wHtml">${esc(L("writeHtml"))}</button><button id="wPrint">${esc(L("erpPrint"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="wUndo">↺</button><button id="wRedo">↻</button></div><div class="rlab">${esc(L("rbHist"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <select id="wBlock"><option value="p">¶</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option></select>
+        <select id="wFont"><option value="">Aa</option><option value="Vazirmatn">Vazirmatn</option><option value="Tahoma">Tahoma</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Courier New">Courier</option></select>
+        <select id="wSize"><option value="">13</option><option value="1">10</option><option value="2">13</option><option value="3">16</option><option value="4">19</option><option value="5">24</option><option value="6">32</option><option value="7">48</option></select>
+        <button id="wB" style="font-weight:900">B</button><button id="wI" style="font-style:italic">I</button>
+        <button id="wU" style="text-decoration:underline">U</button><button id="wS" style="text-decoration:line-through">S</button>
+        <input type="color" id="wFg" value="#111827" title="color"><input type="color" id="wBg" value="#fde68a" title="highlight">
+        <button id="wClr">Tx</button>
+      </div><div class="rlab">${esc(L("rbFont"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <button id="wUl">•</button><button id="wOl">1.</button>
+        <button id="wLeft">⇤</button><button id="wCenter">≡</button><button id="wRight">⇥</button>
+        <button id="wIndIn" title="${esc(L("rbPara"))}">→|</button><button id="wIndOut" title="${esc(L("rbPara"))}">|←</button>
+      </div><div class="rlab">${esc(L("rbPara"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="wLink">🔗</button><button id="wImg">🖼</button><button id="wHr">—</button><button id="wTable" title="${esc(L("rbTable"))}">⊞</button></div><div class="rlab">${esc(L("rbInsert"))}</div></div>
       <input type="file" id="wFile" accept="image/*" style="display:none">
     </div>
     <div class="wedit" id="wEd" contenteditable="true" dir="${state.lang === "en" ? "ltr" : "rtl"}">${doc.html}</div>
@@ -4598,6 +4709,11 @@ function renderWrite(root){
   $("#wBg", root).onchange = ev => cmd("hiliteColor", ev.target.value);
   $("#wLink", root).onclick = () => { const u = prompt("URL:", "https://"); if (u) cmd("createLink", u); };
   $("#wHr", root).onclick = () => cmd("insertHorizontalRule");
+  $("#wFont", root).onchange = ev => { if (ev.target.value) cmd("fontName", ev.target.value); ev.target.value = ""; };
+  $("#wSize", root).onchange = ev => { if (ev.target.value) cmd("fontSize", ev.target.value); ev.target.value = ""; };
+  $("#wIndIn", root).onclick = () => cmd("indent");
+  $("#wIndOut", root).onclick = () => cmd("outdent");
+  $("#wTable", root).onclick = () => cmd("insertHTML", '<table style="border-collapse:collapse;width:100%"><tbody>' + Array.from({length:3}, () => '<tr>' + Array.from({length:3}, () => '<td style="border:1px solid #94a3b8;padding:6px;min-width:56px"><br></td>').join('') + '</tr>').join('') + '</tbody></table><p><br></p>');
   $("#wClr", root).onclick = () => cmd("removeFormat");
   $("#wImg", root).onclick = () => $("#wFile", root).click();
   $("#wFile", root).onchange = ev => {
@@ -4622,7 +4738,11 @@ function renderSlides(root){
     $("#toolBack", root).onclick = () => { state.tool = ""; save(); render(); };
     $("#docNew", root).onclick = () => {
       const name = $("#docName", root).value.trim() || (L("slidesNew") + " " + (o.decks.length + 1));
-      const d = { id: nextId(o.decks), name, theme: "#0f172a", updated: Date.now(), slides: [{ id: 1, title: name, body: "", img: "", bg: "" }] };
+      const tpl = (($("#docTpl", root) || {}).value) || "";
+      let slides = [{ id: 1, title: name, body: "", img: "", bg: "" }];
+      if (tpl === "title") slides = [{ id: 1, title: name, body: L("tplTitleSub"), img: "", bg: "" }];
+      else if (tpl === "agenda") slides = [{ id: 1, title: name, body: "", img: "", bg: "" }, { id: 2, title: L("tplAgenda"), body: "1. …\n2. …\n3. …", img: "", bg: "" }];
+      const d = { id: nextId(o.decks), name, theme: "#0f172a", updated: Date.now(), slides };
       o.decks.push(d); slDoc = d.id; slIdx = 0; save(); render();
     };
     $$("[data-open]", root).forEach(b => b.onclick = () => { slDoc = +b.dataset.open; slIdx = 0; render(); });
@@ -4633,13 +4753,9 @@ function renderSlides(root){
   const s = doc.slides[slIdx] || { title: "", body: "", img: "", bg: "" };
   root.innerHTML = `
     <div class="toolhead"><button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button><span class="g" style="font-size:24px">▶</span><span class="name">${esc(doc.name)}</span></div>
-    <div class="tbar">
-      <button id="slAdd">＋${esc(L("slidesAdd"))}</button><button id="slDup">${esc(L("slidesDup"))}</button>
-      <button id="slUp">${esc(L("slidesUp"))}</button><button id="slDown">${esc(L("slidesDown"))}</button>
-      <button id="slDel">✕</button><span style="flex:1"></span>
-      <button id="slList">${esc(L("tSlides"))} ↩</button>
-      <button id="slHtml">${esc(L("slidesExport"))}</button>
-      <button id="slGo" class="btn" style="height:30px">▶ ${esc(L("slidesPresent"))}</button>
+    <div class="ribbon">
+      <div class="rbg"><div class="rrow"><button id="slList">↩</button><button id="slHtml">${esc(L("slidesExport"))}</button><button id="slPrint">${esc(L("erpPrint"))}</button><button id="slGo" class="btn" style="height:28px">▶ ${esc(L("slidesPresent"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="slAdd">＋${esc(L("slidesAdd"))}</button><button id="slDup">${esc(L("slidesDup"))}</button><button id="slUp">${esc(L("slidesUp"))}</button><button id="slDown">${esc(L("slidesDown"))}</button><button id="slDel">✕</button></div><div class="rlab">${esc(L("rbSlide"))}</div></div>
     </div>
     <div class="slwrap" style="margin-top:10px">
       <div class="sthumbs">${doc.slides.map((x, i) => `<button class="sthumb ${i === slIdx ? "on" : ""}" data-si="${i}"><span class="n">#${i + 1}</span><br>${esc(x.title || "…")}</button>`).join("")}</div>
@@ -4684,6 +4800,10 @@ function renderSlides(root){
   };
   $$("[data-si]", root).forEach(b => b.onclick = () => { slIdx = +b.dataset.si; render(); });
   $("#slGo", root).onclick = () => startPresent(doc);
+  $("#slPrint", root).onclick = () => {
+    const html = doc.slides.map(x => `<div style="page-break-after:always;background:${esc(x.bg || doc.theme || "#0f172a")};color:#fff;padding:36px;min-height:260px;border-radius:12px;margin-bottom:10px;text-align:center"><h1 style="margin:0 0 10px">${esc(x.title || "")}</h1><div style="white-space:pre-wrap;opacity:.95">${esc(x.body || "")}</div>${x.img ? `<img src="${x.img}" style="max-height:140px;border-radius:8px;margin-top:8px">` : ""}</div>`).join("");
+    printArea(doc.name, html);
+  };
   $("#slHtml", root).onclick = () => {
     const slides = doc.slides.map((x, i) => `<div class="sl" style="display:${i === 0 ? "flex" : "none"};background:${esc(x.bg || doc.theme)}">
       <h1>${esc(x.title || "")}</h1><div class="pb">${esc(x.body || "")}</div>${x.img ? `<img src="${x.img}">` : ""}</div>`).join("");
@@ -4763,16 +4883,10 @@ function renderDb(root){
         <label class="btn secondary" style="cursor:pointer;text-align:center">${esc(L("dbImport"))}<input type="file" id="bCsv" accept=".csv,text/csv" style="display:none"></label>
       </div>
       <div>
-        <div class="card">
-          <div class="rowline">
-            <input id="tName" value="${esc(table.name)}" style="flex:1">
-            <button class="btn secondary" id="tSave">${esc(L("erpSave"))}</button>
-            <button class="btn secondary" id="fAdd">＋ ${esc(L("dbFieldAdd"))}</button>
-            <button class="btn secondary" id="rAdd">＋ ${esc(L("dbRowAdd"))}</button>
-            <button class="btn secondary" id="tCsv">${esc(L("erpCsv"))}</button>
-            <button class="btn secondary" id="tPrint">${esc(L("erpPrint"))}</button>
-            <input id="tQ" placeholder="${esc(L("erpSearch"))}" value="${esc(root.__q || "")}" style="flex:1;min-width:140px">
-          </div>
+        <div class="ribbon">
+          <div class="rbg"><div class="rrow"><input id="tName" value="${esc(table.name)}" style="width:150px"><button id="tSave">${esc(L("erpSave"))}</button><button id="fAdd">＋ ${esc(L("dbFieldAdd"))}</button></div><div class="rlab">${esc(L("rbTable"))}</div></div>
+          <div class="rbg"><div class="rrow"><button id="rAdd">＋ ${esc(L("dbRowAdd"))}</button><input id="tQ" placeholder="${esc(L("erpSearch"))}" value="${esc(root.__q || "")}" style="width:140px"></div><div class="rlab">${esc(L("rbRows"))}</div></div>
+          <div class="rbg"><div class="rrow"><button id="tCsv">${esc(L("erpCsv"))}</button><button id="tPrint">${esc(L("erpPrint"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
         </div>
         <div class="card"><h3>${esc(L("dbFields"))}</h3>
           <div class="tblwrap"><table class="erptbl"><thead><tr><th>${esc(L("erpName"))}</th><th>${esc(L("erpType"))}</th><th>${esc(L("dbOpts"))}</th><th>${esc(L("dbReq"))}</th><th></th></tr></thead><tbody>
