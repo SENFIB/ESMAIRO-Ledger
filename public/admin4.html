@@ -1344,7 +1344,7 @@ function wire(){
     const site=b.site.trim();
     if(site&&!/^https?:\/\/[^\s"']{3,}$/i.test(site)){toast(L('set.siteErr'));return}
     b.site=site;
-    const r=await call('setCfg',{cfg:b});
+    const r=await call('setCfg',b);
     if(r.err||!r.cfg){logA('a.cfg','—','fail',r.err||'server');toast(errT(r.err));return}
     CK.forEach((k)=>cfg[k]=r.cfg[k]||'');fillCfg();showBrand();
     logA('a.cfg','—','ok');toast(L('set.saved'));
