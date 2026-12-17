@@ -258,7 +258,7 @@ jobs:
             "description": "ESMAIRO Ledger",
             "author": "ESMAIRO",
             "main": "main.js",
-            "devDependencies": { "electron": "^31.0.0", "@fontsource/readex-pro": "^5.3.1", "@fontsource/cairo": "^5.3.1" }
+            "devDependencies": { "electron": "^31.0.0" }
           }
           EOF
           cat > main.js <<'EOF'
@@ -307,17 +307,7 @@ jobs:
           EOF
           cp ../windows/ESMAIRO-Ledger.html .
           npm install
-          mkdir -p fonts
-          cp node_modules/@fontsource/readex-pro/files/readex-pro-arabic-400-normal.woff2 fonts/
-          cp node_modules/@fontsource/readex-pro/files/readex-pro-arabic-600-normal.woff2 fonts/
-          cp node_modules/@fontsource/readex-pro/files/readex-pro-arabic-700-normal.woff2 fonts/
-          cp node_modules/@fontsource/readex-pro/files/readex-pro-latin-400-normal.woff2 fonts/
-          cp node_modules/@fontsource/readex-pro/files/readex-pro-latin-600-normal.woff2 fonts/
-          cp node_modules/@fontsource/readex-pro/files/readex-pro-latin-700-normal.woff2 fonts/
-          cp node_modules/@fontsource/cairo/files/cairo-arabic-400-normal.woff2 fonts/
-          cp node_modules/@fontsource/cairo/files/cairo-arabic-600-normal.woff2 fonts/
-          cp node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2 fonts/
-          ls -la fonts
+          echo "fonts are embedded in the HTML itself (base64) — no font files needed"
 
       - name: Make icon
         shell: bash
@@ -340,6 +330,54 @@ jobs:
           path: ledger-win/out
           if-no-files-found: error
 
+      # نسخه نصبی (Setup.exe) با Inno Setup — کنار نسخه پرتابل (zip) در ریلیز می‌نشیند
+      - name: Build installer (Inno Setup)
+        shell: bash
+        run: |
+          choco install innosetup -y --no-progress
+          cd ledger-win
+          cat > setup.iss <<'EOF'
+          [Setup]
+          AppId={{7C9E4B21-3D5A-4F8E-B2C6-9A1D0E5F3B77}
+          AppName=ESMAIRO Ledger
+          AppVersion=1.0.0
+          AppPublisher=SENFIB
+          DefaultDirName={autopf}\ESMAIRO Ledger
+          DefaultGroupName=ESMAIRO Ledger
+          OutputBaseFilename=ESMAIRO-Ledger-Setup
+          Compression=lzma2
+          SolidCompression=yes
+          WizardStyle=modern
+          ArchitecturesInstallIn64BitMode=x64
+          UninstallDisplayName=ESMAIRO Ledger
+          UninstallDisplayIcon={app}\ESMAIRO Ledger.exe
+          [Languages]
+          Name: "english"; MessagesFile: "compiler:Default.isl"
+          [Tasks]
+          Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"
+          [Files]
+          Source: "out\ESMAIRO Ledger-win32-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+          [Icons]
+          Name: "{group}\ESMAIRO Ledger"; Filename: "{app}\ESMAIRO Ledger.exe"
+          Name: "{autodesktop}\ESMAIRO Ledger"; Filename: "{app}\ESMAIRO Ledger.exe"; Tasks: desktopicon
+          [Run]
+          Filename: "{app}\ESMAIRO Ledger.exe"; Description: "Launch ESMAIRO Ledger"; Flags: nowait postinstall skipifsilent
+          EOF
+          if [ -f icon.ico ]; then
+            sed -i 's|^\[Setup\]|[Setup]\nSetupIconFile=icon.ico|' setup.iss
+          fi
+          cat setup.iss
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then ISCC="/c/Program Files/Inno Setup 6/ISCC.exe"; fi
+          "$ISCC" setup.iss
+          ls -la ESMAIRO-Ledger-Setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ESMAIRO-Ledger-installer
+          path: ledger-win/ESMAIRO-Ledger-Setup.exe
+          if-no-files-found: error
+
   release:
     name: Publish downloads release
     needs: [build, windows]
@@ -355,6 +393,10 @@ jobs:
         with:
           name: ESMAIRO-Ledger-windows
           path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: ESMAIRO-Ledger-installer
+          path: out
       - name: Pack files
         run: |
           set -e
@@ -368,4 +410,4 @@ jobs:
         run: |
           set -e
           gh release view download-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create download-latest --repo "$GITHUB_REPOSITORY" --title "دانلود — هر ۴ خروجی" --notes "APK لجر · exe ویندوز لجر · APK ادمین · exe ویندوز ادمین" || true
-          gh release upload download-latest --repo "$GITHUB_REPOSITORY" out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip --clobber || { sleep 8; gh release upload download-latest --repo "$GITHUB_REPOSITORY" out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip --clobber; }
+          gh release upload download-latest --repo "$GITHUB_REPOSITORY" out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip out/ESMAIRO-Ledger-Setup.exe --clobber || { sleep 8; gh release upload download-latest --repo "$GITHUB_REPOSITORY" out/ESMAIRO-Ledger-debug.apk out/ESMAIRO-Ledger-windows.zip out/ESMAIRO-Ledger-Setup.exe --clobber; }
