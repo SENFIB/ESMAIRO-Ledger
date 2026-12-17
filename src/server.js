@@ -25,6 +25,20 @@ async function readToken(env,t){
   }catch{return null}
 }
 const rpc=async(env,body)=>(await env.AUTH.get(env.AUTH.idFromName('auth4')).fetch('https://auth/rpc',{method:'POST',body:JSON.stringify(body)})).json();
+/* ESMA2 license codes: ECDSA P-256 offline-verifiable (same public key as the apps) */
+const LIC_PUB="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";
+async function esma2Verify(code){
+  try{
+    const m=/^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code||"").trim());
+    if(!m)return null;
+    const key=await crypto.subtle.importKey("spki",unb64u(LIC_PUB),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    const payload=unb64u(m[1]);
+    if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,unb64u(m[2]),payload))return null;
+    const p=JSON.parse(D.decode(payload));
+    if(!p||!p.exp)return null;
+    return{exp:String(p.exp)};
+  }catch(e){return null}
+}
 function ice(env){
   const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
   if(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS){
@@ -116,6 +130,12 @@ async function api(req,env,url){
     const r=await rpc(env,{op:p.slice(5),u:body.username,p:body.password,dev,app:!!dev,free:FREE,ip:req.headers.get('cf-connecting-ip')||''});
     if(r.err)return json(r,400);
     return json({token:await makeToken(env,r.user.name,r.sv,!!dev),user:r.user});
+  }
+  if(p==='/api/code-local'){
+    const ip=req.headers.get('cf-connecting-ip')||'';
+    if((await rpc(env,{op:'mlm',key:'clip:'+ip,win:6e5,lim:30})).err)return json({err:'rate'},429);
+    const r=await rpc(env,{op:'codeLocal',code:body.code});
+    return json(r,r.err?400:200);
   }
   const bearer=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'')||url.searchParams.get('token');
   const tk=await readToken(env,bearer);
@@ -302,8 +322,36 @@ export class AuthDO{
         const u=await st.get(key(b.u));
         return{nick:u&&pub(u,!!b.app).active?(u.nick||''):''};
       }
-      case'redeem':{
+      case'codeLocal':{
         const code=String(b.code||'').trim().toUpperCase();
+        let ck='k:'+code,c=await st.get(ck);
+        if(!c&&!code.includes('-')){
+          const b2=code.replace(/[^A-Z0-9]/g,'');
+          if(b2.length===12){const f=b2.slice(0,4)+'-'+b2.slice(4,8)+'-'+b2.slice(8);
+            const k1='k:ESM-'+f,k2='k:SEN-'+f;
+            c=await st.get(k1);if(c)ck=k1;else{c=await st.get(k2);if(c)ck=k2}}
+        }
+        if(!c)return{err:'bad_code'};
+        if(c.used)return{err:'used_code'};
+        c.used={by:'local',at:now};
+        await st.put(ck,c);
+        return{ok:1,days:Math.min(3650,Math.max(1,parseInt(c.days)||30))};
+      }
+      case'redeem':{
+        const raw=String(b.code||'').trim();
+        if(raw.startsWith('ESMA2-')){
+          const v=await esma2Verify(raw);
+          if(!v)return{err:'bad_code'};
+          const expMs=Date.parse(v.exp+'T20:29:59Z');
+          if(!isFinite(expMs))return{err:'bad_code'};
+          if(expMs<now)return{err:'expired'};
+          const g=await getU();if(g.e)return g.e;
+          const u=g.u;
+          u.exp=Math.max(u.exp||0,expMs);u.paid=1;
+          await st.put(key(b.u),u);
+          return{ok:1,user:pub(u,!!b.app)};
+        }
+        const code=raw.toUpperCase();
         const g=await getU();if(g.e)return g.e;
         const u=g.u;
         let c=await st.get('k:'+code);

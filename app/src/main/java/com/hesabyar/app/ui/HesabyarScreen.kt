@@ -595,6 +595,7 @@ private fun LicenseGateDialog(onDismiss: () -> Unit, onBuy: () -> Unit) {
                         when (msgKey) {
                             "bad_code" -> tr("کد نامعتبر است", "Invalid code", "الرمز غير صالح")
                             "used_code" -> tr("این کد قبلاً استفاده شده", "This code was already used", "تم استخدام هذا الرمز سابقاً")
+                            "expired" -> tr("این کد منقضی شده است", "This code has expired", "انتهت صلاحية هذا الرمز")
                             else -> tr("اتصال برقرار نشد", "No connection", "لا يوجد اتصال")
                         },
                         color = MaterialTheme.colorScheme.error,
