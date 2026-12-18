@@ -78,7 +78,7 @@ async function api(req,env,url){
   const devH=String(req.headers.get('x-sen-dev')||'');
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
-  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||''})}
+  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||'',buy:c.buy||'1',pass:c.pass||'0'})}
   if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
   if(p.startsWith('/api/admin/')){
     const aip=req.headers.get('cf-connecting-ip')||'x';
@@ -109,6 +109,7 @@ async function api(req,env,url){
     const email=_cl(body.email,120),user=_cl(body.user,64),months=String(body.months||'');
     if(!_mail(email))return json({err:'bad_email'},400);
     if(!/^(1|3|6|9|12)$/.test(months))return json({err:'bad_plan'},400);
+    const _sc=await getCfg(env);if(_sc.buy==='0')return json({err:'buy_off'},403);
     const ip=req.headers.get('cf-connecting-ip')||'x';
     if((await rpc(env,{op:'mlm',key:'sml:'+email.toLowerCase(),win:8064e5,lim:1})).err)return json({err:'rate'},429);
     if((await rpc(env,{op:'mlm',key:'smlip:'+ip,win:864e5,lim:2})).err)return json({err:'rate'},429);
@@ -163,7 +164,7 @@ async function api(req,env,url){
     }catch(e){}
     return json({on,addr:on?env.USDT_ADDRESS:'',plans:pl,irt:irtMap(env)})
   }
-  if(p==='/api/order'){
+  if(p==='/api/order'){const _sc=await getCfg(env);if(_sc.buy==='0')return json({err:'buy_off'},403);
     if(!addrOk(env))return json({err:'pay_off'},400);
     const pl=planList(env).find((x)=>x.m===parseInt(body.months));
     if(!pl)return json({err:'bad_plan'},400);
