@@ -1516,7 +1516,7 @@ async function idbGet(k){
 /* ---- local offline license codes: ECDSA P-256, public key embedded ----
    Codes are issued by the seller's generator (private key never ships in the app).
    Activation is100% local — no connection, no account, no license is auto-created. */
-const LIC_PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzc8O69zX3h+VDljmoe39CQ2TaSuQm8/ICV/SlJe/WNPRSCPCfz++czxJC0rJAT2jXlmytjkgRtGuG8lugG0P5w==";
+const LIC_PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEX58jSETzbRhKGe+Iq+XtxsMfPTOHSkHblR/KwnMquuah7TVioYzLZMIliwrYMsINhGSaO7nDC/7op6YebBvoNQ==";
 const LIC_PUB_OLD = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";   // previous keypair: codes issued before rotation stay valid
 function b64uRaw(s){
   s = String(s).replace(/-/g, "+").replace(/_/g, "/");
