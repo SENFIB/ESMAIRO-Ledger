@@ -6,6 +6,7 @@ const b64u=(buf)=>{let s='';for(const c of new Uint8Array(buf))s+=String.fromCha
 const unb64u=(s)=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),(c)=>c.charCodeAt(0))};
 const safeEq=(a,b)=>{a=String(a);b=String(b);if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
 const randTok=()=>b64u(crypto.getRandomValues(new Uint8Array(12)));
+const ipH=async(ip)=>{try{return b64u(await crypto.subtle.digest('SHA-256',E.encode(String(ip)))).slice(0,16)}catch{return 'x'}};;
 const hashPw=async(p)=>b64u(await crypto.subtle.digest('SHA-256',E.encode('sen-room|'+String(p))));
 const secretOf=(env)=>{const s=env.TOKEN_SECRET||env.ADMIN_KEY;if(!s)throw new Error('no_secret');return s};
 const hmacKey=(env)=>crypto.subtle.importKey('raw',E.encode('sen4|'+secretOf(env)),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
@@ -89,6 +90,18 @@ async function tronIncoming(env,minTs){
 }
 const ADMIN_OPS=['gen','codes','users','addDays','revoke','delUser','createUser','resetPass','delCode','orders','orderOk','delOrder','setCfg','overview','audit','auditClear','userPatch','unsuspend','unlimited','limit','verifyUser','resetSv','exportLic'];
 const AUDIT_WRITE=new Set(['gen','addDays','revoke','delUser','createUser','resetPass','delCode','orderOk','delOrder','setCfg','userPatch','unsuspend','unlimited','limit','resetSv','auditClear','exportLic']);
+const _cl=(s,n)=>{let t='';for(const c of String(s==null?'':s)){const k=c.charCodeAt(0);if(k<32||c==='<'||c==='>')continue;t+=c}return t.trim().slice(0,n)};
+const _mail=(s)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const _send=async(to,subj,txt)=>{
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(to),{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({_subject:subj,email:'noreply@esmairo-ledger',message:txt,_captcha:'false'})
+    });
+    const j=await r.json().catch(()=>null);
+    return !!(r.ok&&j&&(j.success==='true'||j.success===true||j.success==='1'));
+  }catch{return false}
+};
 async function api(req,env,url){
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
   const p=url.pathname;
@@ -98,6 +111,86 @@ async function api(req,env,url){
   const FREE=isFree(req);
   if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||'',buy:c.buy||'1',pass:c.pass||'0',emailOrdersEnabled:c.emailOrdersEnabled===undefined?1:c.emailOrdersEnabled,usdtAutoEnabled:c.usdtAutoEnabled===undefined?1:c.usdtAutoEnabled,trialMode:c.trialMode||0,trialDays:c.trialDays||3,maintenanceMode:c.maintenanceMode||0,maintenanceMessage:c.maintenanceMessage||'',expiringSoonDays:c.expiringSoonDays||7,sessionTtlHours:c.sessionTtlHours||12,maxLoginAttempts:c.maxLoginAttempts||5,checkRateLimitPerMin:c.checkRateLimitPerMin||60})}
   if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req),signKeySet:!!env.LIC_PRIV});
+  /* ---- public endpoints (spec A2): /health /meta /check|/verify /order/fa /order/usdt/verify ---- */
+  if(p==='/health')return json({ok:true,service:'ESMAIRO Ledger',version:4});
+  if(p==='/meta'){
+    const c=await getCfg(env);
+    let po={};try{po=JSON.parse(String(c.plans||''))||{}}catch(e){}
+    const im=irtMap(env),toman={},usdt={};
+    for(const x of planList(env)){
+      const q=po[x.m]||{};
+      usdt[x.m]=isFinite(+q.usdt)&&+q.usdt>0?+q.usdt:x.usdt;
+      toman[x.m]=isFinite(+q.irt)&&+q.irt>0?+q.irt:(im[x.m]||0);
+    }
+    return json({service:'ESMAIRO Ledger',version:4,
+      branding:{en:String(c.powerEn||'Powered by ESMAIRO'),fa:String(c.power||'قدرت گرفته از اسمایرو'),ar:String(c.powerAr||'مدعوم من ESMAIRO')},
+      pricing:{toman,usdt,network:'TRC20',usdtTrc20Wallet:addrOk(env)?String(env.USDT_ADDRESS):'',
+        emailOrdersEnabled:Number(c.emailOrdersEnabled)!==0,usdtAutoEnabled:Number(c.usdtAutoEnabled)!==0,
+        purchasesEnabled:c.buy!=='0',trialMode:Number(c.trialMode)===1,trialDays:Math.min(30,Math.max(1,parseInt(c.trialDays)||3))},
+      updatedAt:Number(c.updatedAt)||0});
+  }
+  if(p==='/check'||p==='/verify'){
+    const k=String(url.searchParams.get('key')||'').trim();
+    if(!k)return json({error:'bad_request'},400);
+    const c=await getCfg(env);
+    if(Number(c.maintenanceMode)===1)return json({error:'maintenance',msg:String(c.maintenanceMessage||'')},503);
+    const ip=req.headers.get('cf-connecting-ip')||'x';
+    const lim=Math.min(600,Math.max(1,parseInt(c.checkRateLimitPerMin)||60));
+    if((await rpc(env,{op:'mlm',key:'chk:'+await ipH(ip),win:6e4,lim})).err)return json({error:'rate'},429);
+    const did=String(url.searchParams.get('did')||dev||'').slice(0,64);
+    const reclaim=url.searchParams.get('reclaim')==='1'?1:0;
+    const r=await rpc(env,{op:'codeLocal',code:k,did,reclaim});
+    if(r.err==='used_code'&&r.full)return json({error:'DEVICE_SLOT_TAKEN'},409);
+    if(r.err)return json({error:r.err},r.err==='expired'?410:400);
+    return json({ok:true,plan:'pro',expires:new Date(Number(r.exp)||Date.now()).toISOString().slice(0,10),days:Number(r.days)||0,t:Number(r.t)||Date.now()});
+  }
+  if(p==='/order/fa'){
+    if(req.method!=='POST')return json({error:'method'},405);
+    const c=await getCfg(env);
+    if(c.buy==='0'||Number(c.emailOrdersEnabled)===0)return json({error:'disabled',msg:'خرید موقتاً غیرفعال است، لطفاً بعداً تلاش کنید.'},503);
+    const email=String(body.email||'').trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:'bad_email'},400);
+    const months=parseInt(body.months)||0;
+    let po={};try{po=JSON.parse(String(c.plans||''))||{}}catch(e){}
+    const im=irtMap(env);
+    let price=0;
+    for(const x of planList(env))if(x.m===months){const q=po[x.m]||{};price=isFinite(+q.irt)&&+q.irt>0?+q.irt:(im[x.m]||0)}
+    if(!(price>0))return json({error:'bad_plan'},400);
+    const ip=req.headers.get('cf-connecting-ip')||'x';
+    if((await rpc(env,{op:'mlm',key:'orderfa:'+await ipH(ip),win:864e5,lim:1})).err)return json({error:'rate'},429);
+    const admin=String(env.ADMIN_NOTIFY_EMAIL||'');
+    if(!admin)return json({error:'no_notify'},503);
+    const subj='خرید اشتراک برنامه '+(String(c.brand||'').trim()||'ESMAIRO Ledger')+' - '+months+' ماهه';
+    const txt='ایمیل خریدار: '+email+'\nماه: '+months+'\nمبلغ (تومان): '+price+(body.note?'\nیادداشت: '+String(body.note).slice(0,300):'');
+    if(!await _send(admin,subj,txt))return json({error:'send_fail'},502);
+    return json({ok:1});
+  }
+  if(p==='/order/usdt/verify'){
+    if(req.method!=='POST')return json({error:'method'},405);
+    const c=await getCfg(env);
+    if(c.buy==='0'||Number(c.usdtAutoEnabled)===0||!addrOk(env))return json({error:'disabled',msg:'خرید موقتاً غیرفعال است.'},503);
+    const txid=String(body.txid||'').trim().toLowerCase();
+    if(!/^[0-9a-f]{64}$/.test(txid))return json({error:'bad_txid'},400);
+    const months=parseInt(body.months)||0;
+    let po={};try{po=JSON.parse(String(c.plans||''))||{}}catch(e){}
+    let price=0,days=0;
+    for(const x of planList(env))if(x.m===months){const q=po[x.m]||{};price=isFinite(+q.usdt)&&+q.usdt>0?+q.usdt:x.usdt;days=x.days}
+    if(!(price>0&&days>0))return json({error:'bad_plan'},400);
+    const ip=req.headers.get('cf-connecting-ip')||'x';
+    if((await rpc(env,{op:'mlm',key:'usdtv:'+await ipH(ip),win:36e5,lim:30})).err)return json({error:'rate'},429);
+    const since=Date.now()-72*3600e3;
+    const list=await tronIncoming(env,since);
+    if(!list)return json({error:'chain'},502);
+    const amt=String(Math.round(price*1e6));
+    const hit=list.find((x)=>x&&String(x.transaction_id||'').toLowerCase()===txid&&x.to===env.USDT_ADDRESS&&x.type==='Transfer'&&x.token_info&&x.token_info.address===USDT_CONTRACT&&String(x.value)===amt&&Number(x.block_timestamp)>=since);
+    if(!hit)return json({error:'tx_not_found'},404);
+    const cl=await rpc(env,{op:'txClaim',tx:txid,of:'verify'});
+    if(cl.err)return json({error:'used_tx'},409);
+    const exp=new Date(Date.now()+days*864e5).toISOString().slice(0,10);
+    const code=await esma2Sign(env,{exp,j:randTok()});
+    if(!code){await rpc(env,{op:'txDrop',tx:txid});return json({error:'no_key'},503)}
+    return json({ok:1,key:code,plan:'pro',months,expires:exp});
+  }
   if(p.startsWith('/api/admin/')){
     const aip=req.headers.get('cf-connecting-ip')||'x';
     if((await rpc(env,{op:'arl',ip:aip})).lock)return json({err:'rate'},429);
@@ -112,18 +205,6 @@ async function api(req,env,url){
     if(op==='setCfg')CC.v=null;
     return json(r);
   }
-  const _cl=(s,n)=>{let t='';for(const c of String(s==null?'':s)){const k=c.charCodeAt(0);if(k<32||c==='<'||c==='>')continue;t+=c}return t.trim().slice(0,n)};
-  const _mail=(s)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-  const _send=async(to,subj,txt)=>{
-    try{
-      const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(to),{
-        method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({_subject:subj,email:'noreply@esmairo-ledger',message:txt,_captcha:'false'})
-      });
-      const j=await r.json().catch(()=>null);
-      return !!(r.ok&&j&&(j.success==='true'||j.success===true||j.success==='1'));
-    }catch{return false}
-  };
   if(p==='/api/subscribe-mail'){
     const email=_cl(body.email,120),user=_cl(body.user,64),months=String(body.months||'');
     if(!_mail(email))return json({err:'bad_email'},400);
@@ -241,6 +322,7 @@ export default{
     const url=new URL(req.url),p=url.pathname;
     try{
       if(p==='/ws')return await wsEntry(req,env,url);
+      if(p==='/health'||p==='/check'||p==='/verify'||p==='/meta'||p==='/order/fa'||p==='/order/usdt/verify')return await api(req,env,url);
       if(p.startsWith('/api/'))return await api(req,env,url);
     }catch(e){return json({err:'server',msg:String((e&&e.message)||e)},500)}
     const path=p==='/'?'/app4':(p==='/admin'||p==='/admin/')?'/admin4':p;
@@ -343,9 +425,11 @@ export class AuthDO{
           expiringSoonDays:num(b.expiringSoonDays,prev.expiringSoonDays,7,1,90),
           sessionTtlHours:num(b.sessionTtlHours,prev.sessionTtlHours,12,1,720),
           maxLoginAttempts:num(b.maxLoginAttempts,prev.maxLoginAttempts,5,1,50),
-          checkRateLimitPerMin:num(b.checkRateLimitPerMin,prev.checkRateLimitPerMin,60,1,600)
+          checkRateLimitPerMin:num(b.checkRateLimitPerMin,prev.checkRateLimitPerMin,60,1,600),
+          updatedAt:Date.now()
         });
         await st.put('cfg',c);
+        CC={t:0,v:null};
         return{ok:1,cfg:c};
       }
       case'arl':return{lock:over('adm:'+String(b.ip||'x'),15,900e3)};
@@ -431,10 +515,13 @@ export class AuthDO{
           let list=Array.isArray(c.uses)&&c.uses.length?c.uses.slice():(c.used?[{did:'',at:c.used.at||now}]:[]);
           const has=did?list.some(x=>x&&x.did===did):list.some(x=>x&&x.did==='');
           if(!has){
-            if(list.length>=3&&!unlimited)return{err:'used_code',full:1};
+            if(list.length>=3&&!unlimited){
+              if(!b.reclaim)return{err:'used_code',full:1};
+              list.shift();
+            }
             list.push({did,at:now});
           }
-          c.uses=list.slice(unlimited?49:2);
+          c.uses=list.slice(0,unlimited?49:3);
           c.used={by:'local',at:now};
           await st.put(ck,c);
           const mine=list.filter(x=>x&&x.did===did).map(x=>Number(x.at)||now);
@@ -577,6 +664,8 @@ export class AuthDO{
       }
       case'delCode':await st.delete('k:'+String(b.code||'').trim().toUpperCase());return{ok:1};
       case'aud':await aud(b.act||'?',b.tg,b.d||'',b.ok!==false,b.ip);return{ok:1};
+      case'txClaim':{const k='t:'+String(b.tx||'');if(await st.get(k))return{err:'used_tx'};await st.put(k,{at:now,of:String(b.of||'').slice(0,20)});return{ok:1}}
+      case'txDrop':{await st.delete('t:'+String(b.tx||''));return{ok:1}}
       case'userPatch':{
         const u=await st.get(key(b.u));if(!u)return{err:'nf'};
         if(b.holder!==undefined)u.holder=cl(b.holder,60);
