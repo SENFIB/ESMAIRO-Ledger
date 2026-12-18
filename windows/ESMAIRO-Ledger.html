@@ -237,6 +237,17 @@
   .langdlg .langopt.on{ background:#2563eb; border-color:#3b82f6; color:#fff; }
   .langdlg .btn.secondary{ background:#16213a; border:1px solid #2b3a55; color:#e9eefb; }
   .langdlg .btn.secondary:hover{ background:#1d2a47; }
+  /* license gate — same solid high-contrast card, readable over any background */
+  .gatedlg{ background:#0e1626; border:1px solid #2b3a55; color:#e9eefb; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .gatedlg h3{ color:#fff; }
+  .gatedlg .hint{ color:#9fb0d0; }
+  .gatedlg input{ background:#16213a; border:1px solid #2b3a55; color:#e9eefb; }
+  .gatedlg input::placeholder{ color:#7d8db0; }
+  .gatedlg input:focus{ border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.25); outline:none; }
+  .gatedlg .msg.ok{ color:#4ade80; }
+  .gatedlg .msg.err{ color:#f87171; }
+  .gatedlg .btn.secondary{ background:#16213a; border:1px solid #2b3a55; color:#e9eefb; }
+  .gatedlg .btn.secondary:hover{ background:#1d2a47; }
   /* ---- report bars ---- */
   .bars{ display:flex; flex-direction:column; gap:7px; margin-top:8px; }
   .barRow{ display:flex; align-items:center; gap:8px; font-size:13px; }
@@ -330,6 +341,7 @@
   *::-webkit-scrollbar-track{ background:transparent; }
   *::-webkit-scrollbar-thumb{ background:color-mix(in srgb, var(--primary) 42%, var(--muted)); border-radius:99px; border:2px solid transparent; background-clip:padding-box; }
   *::-webkit-scrollbar-thumb:hover{ background:color-mix(in srgb, var(--primary) 68%, var(--muted)); border:2px solid transparent; background-clip:padding-box; }
+  *::-webkit-scrollbar-thumb:active{ background:color-mix(in srgb, var(--primary) 82%, var(--muted)); border:2px solid transparent; background-clip:padding-box; }
   *::-webkit-scrollbar-corner{ background:transparent; }
   .tblwrap,.sgrid,.sthumbs,.wedit,.modal{ overscroll-behavior:contain; }
   .wedit{ max-height:60vh; }
@@ -1691,13 +1703,27 @@ function ledPrice(plan){
 }
 
 /* ---------------- license gate dialog ---------------- */
+/* dialog helper: click/tap outside the card — or Esc — closes it.
+   Never applied to the hard-locked (offline) gate: that one stays up until
+   retry/activate/buy, per the full-lock requirement. */
+function wireOutsideClose(ov, allow){
+  if (!allow) return;
+  const esc = (e) => {
+    if (!ov.isConnected){ document.removeEventListener("keydown", esc); return; }
+    if (e.key === "Escape"){ ov.remove(); document.removeEventListener("keydown", esc); }
+  };
+  document.addEventListener("keydown", esc);
+  const outside = (e) => { if (e.target === ov) ov.remove(); };
+  ov.addEventListener("click", outside);
+  ov.addEventListener("touchstart", outside, { passive: true });
+}
 function openGate(){
   const net = hardLock();
   if (net) netGateShown = true;
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.innerHTML = `
-    <div class="dialog">
+    <div class="dialog gatedlg">
       <h3>${esc(net ? L("gateNetT") : L("gateTitle"))}</h3>
       <p class="hint">${esc(net ? L("gateNetB") : L("gateBody"))}</p>
       <input id="gateCode" placeholder="${esc(L("codePh"))}" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-top:8px;text-align:left">
@@ -1711,6 +1737,7 @@ function openGate(){
       </div>
     </div>`;
   document.body.appendChild(ov);
+  wireOutsideClose(ov, !net);
   const m = $("#gateMsg", ov);
   const later = $("#gateLater", ov);
   if (later) later.onclick = () => ov.remove();
@@ -1752,6 +1779,7 @@ function openLangDialog(){
       <div class="acts"><button class="btn secondary" id="lgCancel" style="width:100%">${esc(L("cancel"))}</button></div>
     </div>`;
   document.body.appendChild(ov);
+  wireOutsideClose(ov, true);
   $("#lgCancel", ov).onclick = () => ov.remove();
   $$("[data-lg]", ov).forEach(b => b.onclick = () => {
     state.lang = b.dataset.lg; save(); ov.remove(); render();
