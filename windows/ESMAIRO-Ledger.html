@@ -259,6 +259,16 @@
   .tbar button{ border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; min-width:32px; height:30px; padding:0 8px; cursor:pointer; font-weight:800; font-family:inherit; font-size:13px; }
   .tbar button:hover{ border-color:var(--primary); }
   .tbar input[type=color]{ width:34px; height:30px; padding:1px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .ribbon{ display:flex; gap:4px; flex-wrap:wrap; align-items:stretch; padding:6px 8px; background:var(--surface); border:1px solid var(--border); border-radius:12px; position:sticky; top:54px; z-index:5; }
+  .rbg{ display:flex; flex-direction:column; gap:4px; padding:2px 8px 3px; border-inline-end:1px dashed var(--border); min-width:0; }
+  .rbg:last-child{ border-inline-end:none; }
+  .rbg .rrow{ display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+  .rbg .rlab{ font-size:9.5px; opacity:.6; text-align:center; font-weight:800; letter-spacing:.2px; }
+  .ribbon button{ border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; min-width:30px; height:28px; padding:0 8px; cursor:pointer; font-weight:800; font-family:inherit; font-size:13px; }
+  .ribbon button:hover{ border-color:var(--primary); }
+  .ribbon input[type=color]{ width:30px; height:28px; padding:1px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
+  .ribbon select{ height:28px; border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; font-family:inherit; font-size:12.5px; max-width:130px; }
+  .ribbon input[type=text],.ribbon input:not([type]){ height:28px; border:1px solid var(--border); background:var(--bgBottom); color:var(--text); border-radius:8px; padding:0 8px; font-family:inherit; font-size:13px; }
   .sgrid{ border:1px solid var(--border); border-radius:12px; overflow:auto; background:var(--surface); max-height:64vh; }
   .sgrid table{ border-collapse:collapse; }
   .sgrid th{ background:var(--chip); color:var(--chipInk); font-size:11.5px; border:1px solid var(--border); min-width:88px; height:24px; position:sticky; top:0; z-index:2; text-align:center; }
@@ -296,6 +306,26 @@
     body > *:not(#prt){ display:none !important; }
     #prt{ display:block !important; }
   }
+  /* ---- polished scrollbars everywhere ---- */
+  html{ scroll-behavior:smooth; }
+  body{ -webkit-font-smoothing:antialiased; }
+  *{ scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--primary) 50%, transparent) transparent; }
+  *::-webkit-scrollbar{ width:10px; height:10px; }
+  *::-webkit-scrollbar-track{ background:transparent; }
+  *::-webkit-scrollbar-thumb{ background:color-mix(in srgb, var(--primary) 42%, var(--muted)); border-radius:99px; border:2px solid transparent; background-clip:padding-box; }
+  *::-webkit-scrollbar-thumb:hover{ background:color-mix(in srgb, var(--primary) 68%, var(--muted)); border:2px solid transparent; background-clip:padding-box; }
+  *::-webkit-scrollbar-corner{ background:transparent; }
+  .tblwrap,.sgrid,.sthumbs,.wedit,.modal{ overscroll-behavior:contain; }
+  .wedit{ max-height:60vh; }
+  /* ---- soft decorative background behind everything ---- */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(900px 460px at 88% -8%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 62%),
+      radial-gradient(760px 420px at -8% 102%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 58%),
+      radial-gradient(520px 320px at 32% 42%, color-mix(in srgb, var(--primary) 4%, transparent), transparent 70%);
+  }
+  body.has-bg::before{ display:none; }
 </style>
 </head>
 <body>
@@ -602,6 +632,20 @@ const T = {
   codeUsed: tr3("این کد قبلاً استفاده شده","This code was already used","تم استخدام هذا الرمز سابقاً"),
   codeExpired: tr3("این کد منقضی شده است","This code has expired","انتهت صلاحية هذا الرمز"),
   codeLocalHint: tr3("کدهای جدید بدون اینترنت هم فعال می‌شوند — کافی است کد را وارد کنید.","New codes activate offline — just enter the code.","تعمل الرموز الجديدة دون إنترنت — فقط أدخل الرمز."),
+  accT: tr3("حساب کاربری","Account","الحساب"),
+  accUser: tr3("نام کاربری","Username","اسم المستخدم"),
+  accPass: tr3("رمز عبور","Password","كلمة المرور"),
+  accLogin: tr3("ورود","Sign in","تسجيل الدخول"),
+  accReg: tr3("ساخت حساب","Create account","إنشاء حساب"),
+  accLogout: tr3("خروج از حساب","Sign out","تسجيل الخروج"),
+  accIn: tr3("وارد شده:","Signed in as:","تم الدخول:"),
+  accOk: tr3("ورود موفق بود","Signed in","تم تسجيل الدخول"),
+  accBad: tr3("نام یا رمز کوتاه است","Username or password too short","الاسم أو كلمة المرور قصيرة"),
+  accTaken: tr3("این نام قبلاً ثبت شده","Username already taken","الاسم مسجل مسبقاً"),
+  accErr: tr3("خطا در ورود","Sign-in failed","فشل تسجيل الدخول"),
+  accHint: tr3("با حساب لایسنس خود وارد شوید تا مدیر بتواند اشتراک شما را کنترل کند. هر بار ورود، این دستگاه را به‌عنوان یکی از سه دستگاه مجاز ثبت می‌کند.","Sign in with your license account so the admin can manage your subscription. Each sign-in registers this device as one of the three allowed devices.","سجّل الدخول بحساب الترخيص ليتمكن المدير من إدارة اشتراكك. يسجّل كل دخول هذا الجهاز كواحد من الأجهزة الثلاثة المسموح بها."),
+  evictT: tr3("دستگاه دیگری وارد شد","Signed in on another device","تم الدخول من جهاز آخر"),
+  evictMsg: tr3("دستگاه دیگری با این حساب وارد شد و شما خارج شدید. اطلاعات این دستگاه در فایل پشتیبان ذخیره شد.","Another device signed in to this account and you were signed out. This device's data was saved to a backup file.","جهاز آخر سجّل الدخول لهذا الحساب وتم خروجك. تم حفظ بيانات هذا الجهاز في ملف نسخة احتياطية."),
   noConn: tr3("اتصال برقرار نشد","No connection","لا يوجد اتصال"),
   plansT: tr3("پلن‌های اشتراک","Subscription plans","خطط الاشتراك"),
   buy: tr3("خرید","Buy","شراء"),
@@ -651,6 +695,53 @@ const T = {
   exportHint: tr3("فایل ذخیره‌شده را در گوشی انتخاب کنید و از تنظیمات ← پشتیبان‌گیری ← بازیابی از فایل بازیابی کنید.",
                   "Open the saved file on the phone via Settings → Backup → Restore from file.",
                   "افتح الملف المحفوظ في الهاتف من الإعدادات ← النسخ الاحتياطي ← الاستعادة من ملف."),
+  autoT: tr3("ذخیره خودکار با چرخش نسخه‌ها","Automatic backup with rotation","الحفظ التلقائي بالتناوب"),
+  autoHelp: tr3("ذخیره خودکار هر چند دقیقه یک نسخه پشتیبان از کل اطلاعات می‌گیرد. یک بار مسیر پوشه را انتخاب کنید؛ هر نسخه با نام تاریخ و ساعت در همان پوشه ذخیره می‌شود. تعداد نسخه‌های نگه‌داشته‌شده دلخواه است: وقتی به تعداد رسید، قدیمی‌ترین به‌طور خودکار پاک می‌شود (مثلاً با ۱۰ نسخه، یازدهمی جای اولی را می‌گیرد). هنگام بستن برنامه هم یک نسخه گرفته می‌شود. اگر مرورگر اجازه انتخاب پوشه ندهد (مثل بعضی مرورگرهای گوشی)، نسخه‌ها به‌صورت خودکار داخل خود برنامه نگهداری می‌شوند و از همین‌جا قابل دانلود هستند. برای بازگردانی، همان فایل JSON را از بخش «بازیابی» وارد کنید.",
+                "Automatic backup saves a full copy of all data every few minutes. Pick a folder once; each copy is stored there with date and time in its name. How many newest copies to keep is up to you: when the limit is reached the oldest is deleted automatically (with 10 kept, the 11th save removes the 1st). A backup is also taken when the app is about to close. If the browser does not allow choosing a folder (some mobile browsers), copies are kept inside the app automatically and can be downloaded from here. To restore, import that JSON file from the Restore section.",
+                "الحفظ التلقائي يأخذ نسخة كاملة من كل البيانات كل بضع دقائق. اختر المجلد مرة واحدة؛ تُحفظ كل نسخة فيه باسم التاريخ والوقت. عدد النسخ المحتفظ بها يحدده المستخدم: عند الوصول للعدد يُحذف الأقدم تلقائياً (مع 10 نسخ، يحذف الحفظ الأول في الحادي عشر). يُؤخذ نسخة أيضاً عند إغلاق التطبيق. إن لم يسمح المتصفح باختيار مجلد (بعض متصفحات الهاتف)، تُحفظ النسخ داخل التطبيق تلقائياً ويمكن تنزيلها من هنا. للاستعادة، استورد ملف JSON من قسم الاستعادة."),
+  autoOn: tr3("ذخیره خودکار: روشن","Autosave: ON","الحفظ التلقائي: مفعّل"),
+  autoOff: tr3("ذخیره خودکار: خاموش","Autosave: OFF","الحفظ التلقائي: معطّل"),
+  autoPick: tr3("انتخاب پوشه","Choose folder","اختيار مجلد"),
+  autoNow: tr3("ذخیره الان","Save now","حفظ الآن"),
+  autoDl: tr3("دانلود آخرین نسخه داخلی","Download latest internal copy","تنزيل آخر نسخة داخلية"),
+  autoMinL: tr3("هر چند دقیقه:","Every (minutes):","كل (دقائق):"),
+  autoKeepL: tr3("تعداد نسخه‌ها:","Copies to keep:","عدد النسخ:"),
+  autoStatOff: tr3("خاموش","Off","معطّل"),
+  autoStatFolder: tr3("پوشه","Folder","المجلد"),
+  autoStatInner: tr3("ذخیره داخل برنامه","Kept inside the app","محفوظ داخل التطبيق"),
+  autoStatLast: tr3("آخرین ذخیره","Last save","آخر حفظ"),
+  autoOk: tr3("ذخیره شد","Saved","تم الحفظ"),
+  autoErr: tr3("ذخیره نشد","Could not save","تعذّر الحفظ"),
+  autoEmpty: tr3("نسخه داخلی وجود ندارد","No internal copy yet","لا توجد نسخة داخلية"),
+  autoNoFolder: tr3("این مرورگر انتخاب پوشه را پشتیبانی نمی‌کند — نسخه‌ها داخل برنامه ذخیره می‌شوند.","This browser can't pick folders — copies are kept inside the app.","لا يدعم هذا المتصفح اختيار المجلدات — تُحفظ النسخ داخل التطبيق."),
+  rbFile: tr3("پرونده","File","ملف"),
+  rbHist: tr3("تاریخچه","History","السجل"),
+  rbFont: tr3("قلم","Font","الخط"),
+  rbPara: tr3("بند","Paragraph","الفقرة"),
+  rbInsert: tr3("درج","Insert","إدراج"),
+  rbAlign: tr3("چینش","Align","المحاذاة"),
+  rbRows: tr3("ردیف/ستون","Rows/Cols","الصفوف/الأعمدة"),
+  rbSlide: tr3("اسلاید","Slide","الشريحة"),
+  rbRowDel: tr3("حذف ردیف","Delete row","حذف الصف"),
+  rbColDel: tr3("حذف ستون","Delete column","حذف العمود"),
+  rbTable: tr3("جدول","Table","جدول"),
+  tpl: tr3("قالب","Template","قالب"),
+  tplBudget: tr3("بودجه","Budget","ميزانية"),
+  tplTodo: tr3("کارها","To-do list","قائمة مهام"),
+  tplLetter: tr3("نامه","Letter","خطاب"),
+  tplReport: tr3("گزارش","Report","تقرير"),
+  tplTitle: tr3("اسلاید عنوان","Title slide","شريحة عنوان"),
+  tplTitleSub: tr3("زیرعنوان سخنرانی","Presentation subtitle","عنوان فرعي"),
+  tplAgenda: tr3("دستور جلسه","Agenda","جدول الأعمال"),
+  tplB1: tr3("بند","Item","بند"),
+  tplB2: tr3("بودجه","Budget","الميزانية"),
+  tplB3: tr3("هزینه","Spent","المصروف"),
+  tplB4: tr3("باقیمانده","Remaining","المتبقي"),
+  tplT1: tr3("کار","Task","المهمة"),
+  tplT2: tr3("وضعیت","Status","الحالة"),
+  tplT3: tr3("تاریخ","Date","التاريخ"),
+  tplLetterBody: tr3("به: …\n\nموضوع: …\n\nمتن نامه …\n\nبا احترام،","To: …\n\nSubject: …\n\nLetter body …\n\nSincerely,","إلى: …\n\nالموضوع: …\n\nنص الخطاب …\n\nمع التحية،"),
+  tplReportBody: tr3("۱. مقدمه\n\n۲. یافته‌ها\n\n۳. نتیجه‌گیری و پیشنهاد","1. Introduction\n\n2. Findings\n\n3. Conclusion & recommendations","١. مقدمة\n\n٢. النتائج\n\n٣. الخلاصة والتوصيات"),
   importT: tr3("بازیابی","Restore","استعادة"),
   import: tr3("انتخاب فایل پشتیبان (.json یا .esmairo)","Choose a backup file (.json or .esmairo)","اختر ملف نسخة احتياطية"),
   importHint: tr3("فایل ساخته‌شده در اندروید یا ویندوز. اطلاعات جدید به فعلی اضافه و رکوردهای هم‌شناسه جایگزین می‌شوند.",
@@ -688,6 +779,26 @@ const T = {
   palSunset: tr3("غروب","Sunset","غروب"),
   palRose: tr3("گل سرخ","Rose","وردي"),
   colorT: tr3("شخصی‌سازی رنگ‌ها","Colors","تخصيص الألوان"),
+  rememberTabT: tr3("بازیابی آخرین تب","Restore last tab","استعادة آخر تبويب"),
+  rememberTabS: tr3("با فعال بودن، برنامه از همان‌جایی که بستید باز می‌شود؛ در حالت غیرفعال همیشه از تب اصلی شروع می‌شود.","When on, the app reopens where you left off; when off it always starts on the main tab.","عند تفعيلها يفتح التطبيق من آخر مكان أغلقته؛ وعند تعطيلها يبدأ دائماً من التبويب الرئيسي."),
+  bgT: tr3("پس‌زمینه","Background","الخلفية"),
+  bgNone: tr3("پیش‌فرض","Default","افتراضي"),
+  bgAurora: tr3("شکوه","Aurora","أورورا"),
+  bgGrid: tr3("شبکه","Grid","شبكة"),
+  bgDots: tr3("نقاط","Dots","نقاط"),
+  bgUrlPh: tr3("آدرس تصویر (https://…)","Image URL (https://…)","رابط الصورة (https://…)"),
+  bgUpload: tr3("بارگذاری تصویر","Upload image","رفع صورة"),
+  bgApply: tr3("اعمال","Apply","تطبيق"),
+  tWclock: tr3("ساعت جهانی","World clock","الساعة العالمية"),
+  tWclockSub: tr3("ساعت شهرهای مختلف","Times of different cities","ساعات مدن مختلفة"),
+  wcAdd: tr3("افزودن شهر یا منطقهٔ زمانی (مثل Asia/Tehran)","Add city or timezone (e.g. Asia/Tehran)","إضافة مدينة أو منطقة زمنية (مثل Asia/Tehran)"),
+  wcAddBtn: tr3("افزودن","Add","إضافة"),
+  wcEmpty: tr3("هنوز ساعتی اضافه نشده — یک شهر انتخاب کنید.","No clocks yet — pick a city.","لم تُضف ساعات بعد — اختر مدينة."),
+  wcCap: tr3("حداکثر ۱۲ ساعت","Up to 12 clocks","حتى ١٢ ساعة"),
+  wcBad: tr3("منطقهٔ زمانی نامعتبر","Invalid timezone","منطقة زمنية غير صالحة"),
+  wcDup: tr3("این شهر قبلاً اضافه شده","Already added","تمت إضافته مسبقاً"),
+  rtOn: tr3("فعال","On","تشغيل"),
+  rtOff: tr3("غیرفعال","Off","إيقاف"),
   /* language dialog */
   langPick: tr3("انتخاب زبان","Choose language","اختر اللغة"),
   /* wipe all local data */
@@ -1052,7 +1163,14 @@ let state = {
   imported: null,         // round-trip backup data from Android
   weather: null,          // {lat,lon,place}
   erp: null,              // ERP suite data (chart, entries, invoices, …) — created lazily
-  office: null            // office docs (spreadsheets, documents, slides, databases)
+  office: null,           // office docs (spreadsheets, documents, slides, databases)
+  rememberTab: false,     // when false the app always starts on the main tab
+  autoOn: false,          // autosave/rotation backup (Settings → Backup)
+  autoMin: 10,            // minutes between automatic saves
+  autoKeep: 10,           // how many newest backups to keep (oldest auto-deleted)
+  autoLast: 0,            // timestamp of the last automatic save
+  wclocks: [],            // world-clock timezones (IANA ids)
+  bg: null                // custom background {p:'aurora'|'grid'|'dots'} | {u:url} | {img:dataURL}
 };
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function load(){
@@ -1068,6 +1186,7 @@ function load(){
       else if (state.tab === "backup"){ state.tab = "settings"; state.accPage = "backup"; }
       if (!LANGS.includes(state.lang)) state.lang = "fa";
       if (!["ledger","tools","settings"].includes(state.tab)) state.tab = "ledger";
+      if (state.rememberTab !== true){ state.tab = "ledger"; state.tool = ""; state.accPage = ""; state.setPage = ""; }
     }
   }catch(e){}
 }
@@ -1114,6 +1233,8 @@ function dateText(ms){
   }
 }
 function dateTimeText(ms){ return dateText(ms) + " " + timeText(ms); }
+/* bidi-safe embedding: numeric dates/times always keep written (LTR) order, isolated from surrounding RTL text */
+function dtB(txt){ return `<bdi dir="ltr">${esc(txt)}</bdi>`; }
 function toLocalInput(ms){
   const d = new Date(ms);
   return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -1269,6 +1390,38 @@ if (window.matchMedia){
 
 /* ---------------- server + license (same as Android) ---------------- */
 const SERVER = "https://esmairo-admin-ledger.pocof5-2302.workers.dev";
+let appCfg = {};
+async function loadAppCfg(){ try{ const c = await (await fetch(SERVER + "/api/config")).json(); if (c && typeof c === "object") appCfg = c; }catch(e){} }
+function cfgPick(base){ const k = state.lang === "en" ? base + "En" : state.lang === "ar" ? base + "Ar" : base; const v = String(appCfg[k] || "").trim(); return v || String(appCfg[base] || "").trim(); }
+function poweredBy(){ const t = cfgPick("power"); if (t) return t; return state.lang === "en" ? "Powered by Ismail" : state.lang === "ar" ? "مدعوم من إسماعيل" : "قدرت گرفته از اسماعیل"; }
+function siteUrl(){ return String(appCfg.site || "").trim(); }
+function applyBg(){
+  const b = document.body, bg = state.bg;
+  b.classList.remove("has-bg");
+  b.style.backgroundImage = ""; b.style.backgroundSize = ""; b.style.backgroundRepeat = ""; b.style.backgroundPosition = ""; b.style.backgroundAttachment = "fixed";
+  if (!bg) return;
+  const overlay = "linear-gradient(color-mix(in srgb, var(--bgBottom) 62%, transparent), color-mix(in srgb, var(--bgBottom) 62%, transparent))";
+  let url = "", size = "cover", repeat = "no-repeat";
+  if (bg.p === "aurora") url = "radial-gradient(1100px 560px at 82% -8%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 62%), radial-gradient(860px 480px at -8% 108%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 56%), linear-gradient(180deg, var(--bgTop), var(--bgBottom))";
+  else if (bg.p === "grid"){ url = "linear-gradient(color-mix(in srgb, var(--primary) 13%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--primary) 13%, transparent) 1px, transparent 1px), linear-gradient(180deg, var(--bgTop), var(--bgBottom))"; size = "34px 34px, 34px 34px, cover"; repeat = "repeat, repeat, no-repeat"; }
+  else if (bg.p === "dots"){ url = "radial-gradient(color-mix(in srgb, var(--primary) 26%, transparent) 1.2px, transparent 1.3px), linear-gradient(180deg, var(--bgTop), var(--bgBottom))"; size = "22px 22px, cover"; repeat = "repeat, no-repeat"; }
+  else if (bg.u) url = overlay + ", url(\"" + String(bg.u).replace(/"/g, "%22") + "\")";
+  else if (bg.img) url = overlay + ", url(\"" + bg.img + "\")";
+  if (!url) return;
+  b.classList.add("has-bg");
+  b.style.backgroundImage = url; b.style.backgroundSize = size; b.style.backgroundRepeat = repeat; b.style.backgroundAttachment = "fixed";
+}
+function resizeImg(file, cb){
+  const rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => {
+    const max = 1600; let w = im.width, h = im.height;
+    if (w > max || h > max){ const k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(im, 0, 0, w, h);
+    try{ cb(cv.toDataURL("image/jpeg", 0.72)); }catch(e){ cb(""); }
+  }; im.src = rd.result; };
+  rd.readAsDataURL(file);
+}
 let ledPoll = null;
 let lic = { checking: true, active: false, exp: "", trial: false };
 
@@ -1280,6 +1433,32 @@ async function ledPost(path, body, token, dev){
     const r = await fetch(SERVER + path, {method:"POST", headers:h, body:JSON.stringify(body || {})});
     return await r.json();
   }catch(e){ return null; }
+}
+/* stable per-browser device id — lets the server keep up to 3 devices on one license */
+function ledDid(){
+  let d = "";
+  try{
+    d = localStorage.getItem("esmairo_led_did") || "";
+    if (!d){ d = "d-" + Math.random().toString(36).slice(2,10) + Date.now().toString(36); localStorage.setItem("esmairo_led_did", d); }
+  }catch(e){ d = "d-anon"; }
+  return d;
+}
+/* tiny IndexedDB kv store: backup folder handle + internal rotating copies */
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const q = indexedDB.open("esmairo_led_bk", 1);
+    q.onupgradeneeded = () => { q.result.createObjectStore("kv"); };
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+async function idbSet(k, v){
+  const db = await idbOpen();
+  return new Promise((res, rej) => { const t = db.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete = () => res(1); t.onerror = () => rej(t.error); });
+}
+async function idbGet(k){
+  const db = await idbOpen();
+  return new Promise((res, rej) => { const t = db.transaction("kv","readonly"); const r = t.objectStore("kv").get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
 /* ---- local offline license codes: ECDSA P-256, public key embedded ----
    Codes are issued by the seller's generator (private key never ships in the app).
@@ -1330,12 +1509,37 @@ async function refreshLicense(){
       const u = me.user;
       if (u.active){ active = true; exp = u.exp || exp; trial = !!u.trial && !loc; }
     }else if (me && me.ok !== 1){
-      localStorage.removeItem("esmairo_led_token");
-      localStorage.removeItem("esmairo_led_user");
+      if (me.err === "relogin" && me.why === "other"){ evictedKick(); }   // 4th device signed in → this one is out
+      else {
+        localStorage.removeItem("esmairo_led_token");
+        localStorage.removeItem("esmairo_led_user");
+      }
     }
   }
   lic = { checking: false, active, exp, trial };
   render();
+  if (localStorage.getItem("esmairo_led_token") && !ledMeTimer) ledMeStart();
+}
+/* ---- account session: poll so admin-side license control reaches this device ---- */
+let ledMeTimer = null;
+function ledMeStart(){
+  if (ledMeTimer) return;
+  ledMeTimer = setInterval(async () => {
+    const t = localStorage.getItem("esmairo_led_token");
+    if (!t){ clearInterval(ledMeTimer); ledMeTimer = null; return; }
+    await refreshLicense();
+  }, 120000);
+}
+/* another device took this account: save this device's data to a file, warn, sign out */
+function evictedKick(){
+  try{
+    const data = backupData();
+    dlFile("esmairo-ledger-evicted-backup.json", JSON.stringify(data, null, 2), "application/json");
+  }catch(e){}
+  if (ledMeTimer){ clearInterval(ledMeTimer); ledMeTimer = null; }
+  try{ localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); }catch(e){}
+  refreshLicense();          // local code license still applies
+  alert(L("evictMsg"));
 }
 /* activate a code: local (works fully offline) → legacy server code with an existing account */
 async function ledActivate(code, m){
@@ -1358,7 +1562,7 @@ async function ledActivate(code, m){
     if (r){ msg(m, ledErrText(r, "rateSub"), false); return false; }
   } else {
     // legacy admin code (ESM-…) with no account: one server check → activate locally
-    const r2 = await ledPost("/api/code-local", { code: code }, null);
+    const r2 = await ledPost("/api/code-local", { code: code, did: ledDid() }, null);
     if (r2 && r2.ok === 1){
       const exp = isoLocal(Date.now() + (parseInt(r2.days) || 30) * 864e5);
       licLocalSave(code, exp);
@@ -1492,12 +1696,13 @@ function renderHeader(){
 function tickClock(){
   const now = Date.now();
   const c = CAL[state.lang] || CAL.en;
-  let day;
+  let dayHtml;
   try{
     const w = new Intl.DateTimeFormat(c.loc, { timeZone:c.tz, weekday:"long" }).format(new Date(now));
-    day = w + ", " + dateText(now);
-  }catch(e){ day = dateText(now); }
-  $("#clockBox").innerHTML = `<b>${esc(timeText(now))}</b> · ${esc(day)}`;
+    dayHtml = esc(w) + ", " + dtB(dateText(now));
+  }catch(e){ dayHtml = dtB(dateText(now)); }
+  $("#clockBox").innerHTML = `<b>${dtB(timeText(now))}</b> · ${dayHtml}`;
+  updateWclocks();
 }
 function renderTabbar(){
   const tabs = [["ledger","tabLedger"],["tools","tabTools"],["settings","tabSettings"]];
@@ -1779,6 +1984,45 @@ function dlFile(name, content, mime){
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
 }
+/* ---- autosave with rotation: keep the newest N backups, delete the oldest ---- */
+function backupData(){
+  return { version:1, lang:state.lang, settings:{ theme:state.theme, rates:state.rates }, tx:state.tx, notes:state.notes, cheques:state.cheques, goods:state.goods, salary:state.salary, sms:state.sms || [], imported:state.imported || null, saved:new Date().toISOString() };
+}
+async function autoSave(){
+  if (!state.autoOn) return "none";
+  const json = JSON.stringify(backupData(), null, 2);
+  const keep = Math.max(1, Math.min(100, parseInt(state.autoKeep) || 10));
+  try{
+    const h = await idbGet("folder");
+    if (h && h.kind === "directory"){
+      const d = new Date(), pad = n => String(n).padStart(2, "0");
+      const name = "esmairo-backup-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "_" + pad(d.getHours()) + "-" + pad(d.getMinutes()) + "-" + pad(d.getSeconds()) + ".json";
+      const fh = await h.getFileHandle(name, { create: true });
+      const w = await fh.createWritable(); await w.write(json); await w.close();
+      const names = [];
+      for await (const [nm, e] of h.entries()){ if (e.kind === "file" && /^esmairo-backup-.*\.json$/.test(nm)) names.push(nm); }
+      names.sort();
+      while (names.length > keep){ const old = names.shift(); try{ await h.removeEntry(old); }catch(e){} }
+      state.autoLast = Date.now(); save();
+      return "folder";
+    }
+  }catch(e){ /* folder gone/denied → fall back to internal copies */ }
+  try{
+    let arr = (await idbGet("auto")) || [];
+    arr.push({ at: Date.now(), json: json });
+    while (arr.length > keep) arr.shift();
+    await idbSet("auto", arr);
+    state.autoLast = Date.now(); save();
+    return "internal";
+  }catch(e){ return "none"; }
+}
+setInterval(async () => {
+  if (!state.autoOn) return;
+  const min = Math.max(1, parseInt(state.autoMin) || 10);
+  if (Date.now() - (state.autoLast || 0) >= min * 60000) await autoSave();
+}, 30000);
+document.addEventListener("visibilitychange", () => { if (document.hidden && state.autoOn) autoSave(); });
+window.addEventListener("pagehide", () => { if (state.autoOn) autoSave(); });
 function csvCell(v){ v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function csvOf(cols, rows){
   return "\uFEFF" + [cols.map(c => csvCell(c[1])).join(",")]
@@ -1933,11 +2177,11 @@ function erpJe(root){
       </div>
     </div>` : `<div class="card"><button class="btn" id="jeNew">${esc(L("jeNew"))}</button></div>`}
     ${view ? `<div class="card"><h3>${esc(L("jeNo"))} #${view.no} — ${esc(view.memo || "")}</h3>
-      <p class="hint">${esc(dateText(view.date))} · ${esc(view.ref || "")} · ${esc(view.tn || view.src)}</p>
+      <p class="hint">${dtB(dateText(view.date))} · ${esc(view.ref || "")} · ${esc(view.tn || view.src)}</p>
       ${tbl([[ "acc", L("accT")], ["memo", L("erpDesc")], ["dr", L("jeDr"), "num"], ["cr", L("jeCr"), "num"]],
         view.lines.map(l => ({ acc: l.acc + " — " + ((e.coa.find(a => a.code === l.acc) || {}).name || ""), memo: l.memo || "", dr: l.dr, cr: l.cr })),
         { foot: [null, null, view.lines.reduce((s, l) => s + (+l.dr || 0), 0), view.lines.reduce((s, l) => s + (+l.cr || 0), 0)] })}
-      <p class="hint">${esc(L("auditWho"))}: ${esc(view.by || "—")} · ${esc(dateText(view.at))} ${view.log && view.log.length ? "· ⚠ " + view.log.length + " " + L("erpEdit") : ""}</p>
+      <p class="hint">${esc(L("auditWho"))}: ${esc(view.by || "—")} · ${dtB(dateText(view.at))} ${view.log && view.log.length ? "· ⚠ " + view.log.length + " " + L("erpEdit") : ""}</p>
       <button class="btn secondary" id="jeViewX">${esc(L("cancel"))}</button></div>` : ""}
     <div class="card">
       <h3>${esc(L("bookRwz"))} <span class="hint">· ${listRows.length}</span></h3>
@@ -2096,7 +2340,7 @@ function erpFs(root){
     const revs = e.coa.filter(a => a.type === "revenue").map(a => ({ name: a.code + " — " + a.name, v: accSigned(a.code, toMs) - accSigned(a.code, fromMs - 1) })).filter(r => r.v);
     const exps = e.coa.filter(a => a.type === "expense").map(a => ({ name: a.code + " — " + a.name, v: accSigned(a.code, toMs) - accSigned(a.code, fromMs - 1) })).filter(r => r.v);
     const rT = revs.reduce((s, r) => s + r.v, 0), eT = exps.reduce((s, r) => s + r.v, 0);
-    body = `<p class="hint">${esc(dateText(fromMs))} — ${esc(dateText(toMs))}</p>
+    body = `<p class="hint">${dtB(dateText(fromMs))} — ${dtB(dateText(toMs))}</p>
       <h3>${esc(L("fsRev"))}</h3>${tbl([["name", L("accT")], ["v", L("accUsed"), "num"]], revs, { foot: [L("erpTotal"), rT] })}
       <h3 style="margin-top:12px">${esc(L("fsExp"))}</h3>${tbl([["name", L("accT")], ["v", L("accUsed"), "num"]], exps, { foot: [L("erpTotal"), eT] })}
       <p style="margin-top:10px"><span class="badge ${rT - eT >= 0 ? "ok" : "err"}">${esc(L("fsNet"))}: ${money(rT - eT)}</span></p>`;
@@ -2219,7 +2463,7 @@ function invModule(root, kind){
   } else if (invViewId){
     const x = e.invs.find(v => v.id === invViewId);
     body = x ? `<div class="card"><h3>${esc(title)} #${x.no} ${x.ret ? "↩" : ""}</h3>
-      <p class="hint">${esc(dateText(x.date))} · ${esc(x.partyName || "—")} · ${esc(L("invDue"))}: ${esc(dateText(x.due))} ${x.approved ? `<span class="badge ok">✓ ${esc(L("usPermA"))}</span>` : ""}</p>
+      <p class="hint">${dtB(dateText(x.date))} · ${esc(x.partyName || "—")} · ${esc(L("invDue"))}: ${dtB(dateText(x.due))} ${x.approved ? `<span class="badge ok">✓ ${esc(L("usPermA"))}</span>` : ""}</p>
       ${tbl([["name", L("erpName")], ["qty", L("invQty"), "num"], ["price", L("invPrice"), "num"], ["disc", L("invDisc"), "num"], ["tot", L("erpTotal"), "num"]],
         x.lines.map(l => { const it = e.items.find(i => i.id == l.item); return { name: it ? it.name : "—", qty: l.qty, price: l.price, disc: l.disc, tot: (+l.qty) * (+l.price) * (1 - (+l.disc || 0) / 100) }; }))}
       <div class="summary" style="margin-top:8px">
@@ -2659,7 +2903,7 @@ function erpCrm(root){
           ${tbl([["no", L("invNo")], ["dateT", L("erpDate")], ["kind", L("erpType")], ["grand", L("invGrand"), "num"], ["paid", L("invPaid"), "num"]],
             invs.map(x => ({ no: x.no, dateT: dateText(x.date), kind: L(x.kind === "sale" ? "invKindSale" : "invKindPur") + (x.ret ? " ↩" : ""), grand: x.grand, paid: x.paid })))}
           <h3 style="margin-top:12px">${esc(L("crmNote"))}</h3>
-          <ul class="list">${notes.length ? notes.map((n, i) => `<li><div class="main"><div class="s">${esc(dateText(n.when))}</div><div class="t">${esc(n.text)}</div></div><button class="iconbtn" data-nd="${i}">✕</button></li>`).join("") : `<li class="empty">${esc(L("erpEmpty"))}</li>`}</ul>
+          <ul class="list">${notes.length ? notes.map((n, i) => `<li><div class="main"><div class="s">${dtB(dateText(n.when))}</div><div class="t">${esc(n.text)}</div></div><button class="iconbtn" data-nd="${i}">✕</button></li>`).join("") : `<li class="empty">${esc(L("erpEmpty"))}</li>`}</ul>
           <div class="rowline"><input id="crmNoteIn" placeholder="${esc(L("crmAddNote"))}" style="flex:1"><button class="btn secondary" id="crmNoteAdd">${esc(L("add"))}</button>
           <button class="btn secondary" id="crmBack">${esc(L("cancel"))}</button></div></div>`;
       } else crmView = 0;
@@ -3551,7 +3795,7 @@ function erpFinset(root){
     <div class="card"><h3>${esc(L("closedU"))}</h3>
       <div class="fgrid"><div class="fcell"><label>${esc(L("erpDate"))}</label><input type="date" id="clDate" value="${isoLocal(Date.now())}"></div></div>
       <div class="rowline" style="margin-top:8px"><button class="btn danger" id="clGo">${esc(L("jeClosedP"))}</button></div>
-      ${closedList.length ? `<ul class="list" style="margin-top:8px">${closedList.map((c, i) => `<li><div class="main"><div class="t">${esc(dateText(c))}</div></div><button class="iconbtn" data-clx="${i}">↺</button></li>`).join("")}</ul>
+      ${closedList.length ? `<ul class="list" style="margin-top:8px">${closedList.map((c, i) => `<li><div class="main"><div class="t">${dtB(dateText(c))}</div></div><button class="iconbtn" data-clx="${i}">↺</button></li>`).join("")}</ul>
       <p class="hint">${esc(L("reopen"))}</p>` : `<p class="hint">${esc(L("jeOpen"))}</p>`}</div>
     <div class="card"><h3>${esc(L("openEntry"))}</h3>
       <p class="hint">${esc(L("openEntry"))}</p>
@@ -3827,12 +4071,15 @@ function renderTx(root){
           <li>
             <div class="main">
               <div class="t">${esc(t.title)}</div>
-              <div class="s">${esc(catLabelL(t.category))} · ${esc(dateTimeText(t.dateMillis))}</div>
+              <div class="s">${esc(catLabelL(t.category))} · ${dtB(dateTimeText(t.dateMillis))}</div>
             </div>
             <span class="amt ${t.isIncome?"pos":"neg"}">${t.isIncome?"+":"−"}${money(t.amount)}</span>
             <button class="iconbtn" data-del="${t.id}">✕</button>
           </li>`).join("") : `<li class="empty">${esc(L("empty"))}</li>`}
       </ul>
+    </div>
+    <div class="card" style="text-align:center;padding:9px 14px">
+      <p class="hint" style="margin:0">${esc(poweredBy())}</p>
     </div>`;
   accBack(root, L("accTx"), html, r => {
     $$("[data-kin]", r).forEach(b => b.onclick = () => { state.txIsIncome = b.dataset.kin === "1"; save(); render(); });
@@ -3897,7 +4144,7 @@ function renderReports(root){
       <ul class="list">
         ${list.length ? list.slice().sort((a,b) => b.dateMillis - a.dateMillis).map(t => `
           <li><div class="main"><div class="t">${esc(t.title)}</div>
-          <div class="s">${esc(catLabelL(t.category))} · ${esc(dateTimeText(t.dateMillis))}</div></div>
+          <div class="s">${esc(catLabelL(t.category))} · ${dtB(dateTimeText(t.dateMillis))}</div></div>
           <span class="amt ${t.isIncome?"pos":"neg"}">${t.isIncome?"+":"−"}${money(t.amount)}</span></li>`).join("")
           : `<li class="empty">${esc(L("noneInPeriod"))}</li>`}
       </ul>
@@ -3932,7 +4179,7 @@ function renderCheques(root){
         ${state.cheques.length ? state.cheques.slice().sort((a,b) => a.due_millis - b.due_millis).map(c => `
           <li class="${c.done ? "done" : ""}">
             <div class="main"><div class="t">${c.kind==="get"?"📥":"📤"} ${esc(c.title)}</div>
-            <div class="s">${esc(L(c.kind==="get"?"chqGet":"chqPay"))} · ${esc(L("chqDue"))}: ${esc(dateText(c.due_millis))} · ${esc(c.done?L("chqDone"):L("chqOpen"))}</div></div>
+            <div class="s">${esc(L(c.kind==="get"?"chqGet":"chqPay"))} · ${esc(L("chqDue"))}: ${dtB(dateText(c.due_millis))} · ${esc(c.done?L("chqDone"):L("chqOpen"))}</div></div>
             <span class="amt ${c.kind==="get"?"pos":"neg"}">${money(c.amount)}</span>
             <button class="iconbtn" data-done="${c.id}">${c.done?"↩":"✓"}</button>
             <button class="iconbtn" data-del="${c.id}">✕</button>
@@ -4214,7 +4461,7 @@ function shGridHTML(doc){
       const cell = doc.cells[ref] || {};
       const val = shEval(doc, ref, {});
       const disp = typeof val === "number" ? (Number.isInteger(val) ? dig(String(val)) : dig(String(Math.round(val * 10000) / 10000))) : esc(String(val == null ? "" : val));
-      const st = [cell.b ? "font-weight:800" : "", cell.i ? "font-style:italic" : "", cell.bg ? "background:" + cell.bg : "", cell.fg ? "color:" + cell.fg : ""].filter(Boolean).join(";");
+      const st = [cell.b ? "font-weight:800" : "", cell.i ? "font-style:italic" : "", cell.bg ? "background:" + cell.bg : "", cell.fg ? "color:" + cell.fg : "", cell.fs ? "font-size:" + cell.fs + "px" : "", cell.a === "center" ? "text-align:center" : cell.a === "end" ? "text-align:end" : cell.a === "start" ? "text-align:start" : ""].filter(Boolean).join(";");
       body += `<td data-cell="${ref}" class="${typeof val === "number" ? "num" : ""} ${shSel === ref ? "sel" : ""}" style="${st}">${disp}</td>`;
     }
     body += "</tr>";
@@ -4223,12 +4470,16 @@ function shGridHTML(doc){
 }
 function shDocsList(root, o, kind){
   const items = o[kind];
+  const tpls = kind === "sheets" ? [["budget", L("tplBudget")], ["todo", L("tplTodo")]]
+    : kind === "writes" ? [["letter", L("tplLetter")], ["report", L("tplReport")]]
+    : kind === "decks" ? [["title", L("tplTitle")], ["agenda", L("tplAgenda")]] : [];
+  const tplSel = tpls.length ? `<select id="docTpl" title="${esc(L("tpl"))}" style="height:38px"><option value="">${esc(L("tpl"))}…</option>${tpls.map(t => `<option value="${t[0]}">${esc(t[1])}</option>`).join("")}</select>` : "";
   return `<div class="card"><h3>${esc(L(kind === "sheets" ? "tSheet" : kind === "writes" ? "tWrite" : kind === "decks" ? "tSlides" : "tDb"))}</h3>
-    <div class="rowline"><input id="docName" placeholder="${esc(L("sheetDocName"))}" style="flex:1">
+    <div class="rowline"><input id="docName" placeholder="${esc(L("sheetDocName"))}" style="flex:1">${tplSel}
     <button class="btn" id="docNew">${esc(L("add"))}</button>
     <label class="btn secondary" style="cursor:pointer">${esc(L("dbImport"))}<input type="file" id="docImport" accept=".csv,text/csv" style="display:none"></label></div>
     <ul class="list" style="margin-top:10px">${items.length ? items.map(d => `
-      <li><div class="main"><div class="t">${esc(d.name)}</div><div class="s">${esc(dateText(d.updated || d.created || Date.now()))}</div></div>
+      <li><div class="main"><div class="t">${esc(d.name)}</div><div class="s">${dtB(dateText(d.updated || d.created || Date.now()))}</div></div>
       <button class="btn secondary" data-open="${d.id}" style="padding:5px 10px">${esc(L("sheetOpen"))}</button>
       <button class="iconbtn" data-x="${d.id}">✕</button></li>`).join("") : `<li class="empty">${esc(L("officeOpenNone"))}</li>`}</ul></div>`;
 }
@@ -4241,6 +4492,17 @@ function renderSheet(root){
     $("#docNew", root).onclick = () => {
       const name = $("#docName", root).value.trim() || (L("sheetNew") + " " + (o.sheets.length + 1));
       const d = { id: nextId(o.sheets), name, created: Date.now(), updated: Date.now(), rows: 30, cols: 12, cells: {} };
+      const tpl = (($("#docTpl", root) || {}).value) || "";
+      if (tpl === "budget"){
+        [L("tplB1"), L("tplB2"), L("tplB3"), L("tplB4")].forEach((h, i) => { d.cells[shRef(shColName(i), 1)] = { v: h, f: "", b: 1, bg: "#e2e8f0" }; });
+        for (let r = 2; r <= 5; r++) d.cells[shRef("D", r)] = { v: "", f: "=B" + r + "-C" + r };
+        d.cells[shRef("A", 7)] = { v: L("count"), f: "", b: 1 };
+        d.cells[shRef("B", 7)] = { v: "", f: "=SUM(B2:B5)" };
+        d.cells[shRef("C", 7)] = { v: "", f: "=SUM(C2:C5)" };
+        d.cells[shRef("D", 7)] = { v: "", f: "=SUM(D2:D5)" };
+      } else if (tpl === "todo"){
+        [L("tplT1"), L("tplT2"), L("tplT3")].forEach((h, i) => { d.cells[shRef(shColName(i), 1)] = { v: h, f: "", b: 1, bg: "#e2e8f0" }; });
+      }
       o.sheets.push(d); shDoc = d.id; save(); render();
     };
     $$("[data-open]", root).forEach(b => b.onclick = () => { shDoc = +b.dataset.open; shSel = "A1"; render(); });
@@ -4277,14 +4539,20 @@ function renderSheet(root){
   const sum = colVals.reduce((s, v) => s + v, 0);
   root.innerHTML = `
     <div class="toolhead"><button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button><span class="g" style="font-size:24px">▦</span><span class="name">${esc(doc.name)}</span></div>
-    <div class="tbar">
-      <button id="sB" title="B" style="font-weight:900">B</button><button id="sI" title="I" style="font-style:italic">I</button>
-      <input type="color" id="sBg" value="${esc(sel.bg || "#ffffff")}" title="bg"><input type="color" id="sFg" value="${esc(sel.fg || "#111827")}" title="fg">
-      <button id="sClr">${esc(L("cancel"))}</button>
-      <span style="flex:1"></span>
-      <button id="sRowsUp">＋${esc(L("count"))}</button><button id="sColsUp">＋▤</button>
-      <button id="sCsv">${esc(L("erpCsv"))}</button><button id="sPrint">${esc(L("erpPrint"))}</button>
-      <button id="sList">${esc(L("tSheet"))} ↩</button><button id="sSave" class="btn" style="height:30px">${esc(L("erpSave"))}</button>
+    <div class="ribbon">
+      <div class="rbg"><div class="rrow"><button id="sList">↩</button><button id="sSave">${esc(L("erpSave"))}</button><button id="sCsv">${esc(L("erpCsv"))}</button><button id="sPrint">${esc(L("erpPrint"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="sUndo" title="${esc(L("rbHist"))}">↺</button></div><div class="rlab">${esc(L("rbHist"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <select id="sSize"><option value="">13</option><option value="11">11</option><option value="14">14</option><option value="16">16</option><option value="20">20</option></select>
+        <button id="sB" title="B" style="font-weight:900">B</button><button id="sI" title="I" style="font-style:italic">I</button>
+        <input type="color" id="sBg" value="${esc(sel.bg || "#ffffff")}" title="bg"><input type="color" id="sFg" value="${esc(sel.fg || "#111827")}" title="fg">
+        <button id="sClr">${esc(L("cancel"))}</button>
+      </div><div class="rlab">${esc(L("rbFont"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="sAL" title="⇤">⇤</button><button id="sAC" title="≡">≡</button><button id="sAR" title="⇥">⇥</button></div><div class="rlab">${esc(L("rbAlign"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <button id="sRowsUp">＋${esc(L("count"))}</button><button id="sColsUp">＋▤</button>
+        <button id="sRowDel" title="${esc(L("rbRowDel"))}">−↩</button><button id="sColDel" title="${esc(L("rbColDel"))}">−▤</button>
+      </div><div class="rlab">${esc(L("rbRows"))}</div></div>
     </div>
     <div class="rowline" style="margin-top:8px">
       <b style="min-width:44px">${esc(shSel)}</b>
@@ -4296,6 +4564,11 @@ function renderSheet(root){
   $("#sList", root).onclick = () => { shDoc = 0; save(); render(); };
   const commit = (move) => {
     const raw = $("#sF", root).value;
+    if (raw === cur){
+      if (move){ const p0 = shParseRef(shSel); if (p0){ shSel = shRef(shColName(p0.ci), Math.min(doc.rows, p0.ri + 2)); render(); } }
+      return;
+    }
+    shMut(doc);
     const c = doc.cells[shSel] = doc.cells[shSel] || {};
     if (raw.charAt(0) === "="){ c.f = raw; c.v = ""; }
     else { c.v = raw; c.f = ""; }
@@ -4306,13 +4579,47 @@ function renderSheet(root){
   $("#sF", root).onkeydown = ev => { if (ev.key === "Enter"){ ev.preventDefault(); commit(true); } };
   $("#sF", root).onblur = () => { if ($("#sF", root).value !== cur) commit(false); };
   $$("[data-cell]", root).forEach(td => td.onclick = () => { shSel = td.dataset.cell; render(); });
-  $("#sB", root).onclick = () => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.b = c.b ? 0 : 1; save(); render(); };
-  $("#sI", root).onclick = () => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.i = c.i ? 0 : 1; save(); render(); };
-  $("#sBg", root).onchange = ev => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.bg = ev.target.value; save(); render(); };
-  $("#sFg", root).onchange = ev => { const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.fg = ev.target.value; save(); render(); };
-  $("#sClr", root).onclick = () => { delete doc.cells[shSel]; save(); render(); };
-  $("#sRowsUp", root).onclick = () => { doc.rows = Math.min(200, doc.rows + 10); save(); render(); };
-  $("#sColsUp", root).onclick = () => { doc.cols = Math.min(50, doc.cols + 4); save(); render(); };
+  $("#sB", root).onclick = () => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.b = c.b ? 0 : 1; save(); render(); };
+  $("#sI", root).onclick = () => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.i = c.i ? 0 : 1; save(); render(); };
+  $("#sBg", root).onchange = ev => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.bg = ev.target.value; save(); render(); };
+  $("#sFg", root).onchange = ev => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.fg = ev.target.value; save(); render(); };
+  $("#sClr", root).onclick = () => { shMut(doc); delete doc.cells[shSel]; save(); render(); };
+  $("#sRowsUp", root).onclick = () => { shMut(doc); doc.rows = Math.min(200, doc.rows + 10); save(); render(); };
+  $("#sColsUp", root).onclick = () => { shMut(doc); doc.cols = Math.min(50, doc.cols + 4); save(); render(); };
+  $("#sUndo", root).onclick = () => { shUndo(doc); save(); render(); };
+  $("#sSize", root).onchange = ev => { if (!ev.target.value) return; shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.fs = +ev.target.value; save(); render(); };
+  const sAlign = a => { shMut(doc); const c = doc.cells[shSel] = doc.cells[shSel] || {}; c.a = a; save(); render(); };
+  $("#sAL", root).onclick = () => sAlign("start");
+  $("#sAC", root).onclick = () => sAlign("center");
+  $("#sAR", root).onclick = () => sAlign("end");
+  $("#sRowDel", root).onclick = () => {
+    const p = shParseRef(shSel); if (!p || doc.rows <= 5) return;
+    shMut(doc);
+    for (let R = p.ri + 1; R < doc.rows; R++){
+      for (let c = 0; c < doc.cols; c++){
+        const src = shRef(shColName(c), R + 1), dst = shRef(shColName(c), R);
+        if (doc.cells[src]) doc.cells[dst] = doc.cells[src]; else delete doc.cells[dst];
+      }
+    }
+    for (let c = 0; c < doc.cols; c++) delete doc.cells[shRef(shColName(c), doc.rows)];
+    doc.rows--;
+    shSel = shRef(shColName(p.ci), Math.min(doc.rows, p.ri + 1));
+    save(); render();
+  };
+  $("#sColDel", root).onclick = () => {
+    const p = shParseRef(shSel); if (!p || doc.cols <= 3) return;
+    shMut(doc);
+    for (let C = p.ci + 1; C < doc.cols; C++){
+      for (let R = 1; R <= doc.rows; R++){
+        const src = shRef(shColName(C), R), dst = shRef(shColName(C - 1), R);
+        if (doc.cells[src]) doc.cells[dst] = doc.cells[src]; else delete doc.cells[dst];
+      }
+    }
+    for (let R = 1; R <= doc.rows; R++) delete doc.cells[shRef(shColName(doc.cols - 1), R)];
+    doc.cols--;
+    shSel = shRef(shColName(Math.min(doc.cols - 1, p.ci)), p.ri + 1);
+    save(); render();
+  };
   $("#sSave", root).onclick = () => { commit(false); };
   $("#sCsv", root).onclick = () => {
     let csv = "";
@@ -4330,6 +4637,9 @@ function renderSheet(root){
 }
 /* ---- writer: rich text documents ---- */
 let wrDoc = 0;
+let shUndoMap = {};
+function shMut(doc){ try{ const a = shUndoMap[shDoc] = shUndoMap[shDoc] || []; a.push(JSON.stringify({ cells: doc.cells, rows: doc.rows, cols: doc.cols })); if (a.length > 30) a.shift(); }catch(e){} }
+function shUndo(doc){ const a = shUndoMap[shDoc] || []; const s = a.pop(); if (!s) return; try{ const p = JSON.parse(s); doc.cells = p.cells; doc.rows = p.rows; doc.cols = p.cols; doc.updated = Date.now(); }catch(e){} }
 function renderWrite(root){
   const o = office();
   const doc = o.writes.find(d => d.id === wrDoc);
@@ -4338,28 +4648,38 @@ function renderWrite(root){
     $("#toolBack", root).onclick = () => { state.tool = ""; save(); render(); };
     $("#docNew", root).onclick = () => {
       const name = $("#docName", root).value.trim() || (L("writeNew") + " " + (o.writes.length + 1));
-      const d = { id: nextId(o.writes), name, html: "<p><br></p>", created: Date.now(), updated: Date.now() };
+      const tpl = (($("#docTpl", root) || {}).value) || "";
+      let html = "<p><br></p>";
+      if (tpl === "letter") html = L("tplLetterBody").split("\n").map(x => x ? `<p>${esc(x)}</p>` : "<p><br></p>").join("");
+      else if (tpl === "report") html = `<h1>${esc(name)}</h1>` + L("tplReportBody").split("\n").map(x => x ? `<p>${esc(x)}</p>` : "<p><br></p>").join("");
+      const d = { id: nextId(o.writes), name, html, created: Date.now(), updated: Date.now() };
       o.writes.push(d); wrDoc = d.id; save(); render();
     };
     $$("[data-open]", root).forEach(b => b.onclick = () => { wrDoc = +b.dataset.open; render(); });
     $$("[data-x]", root).forEach(b => b.onclick = () => { if (!confirmDel()) return; o.writes = o.writes.filter(d => d.id != b.dataset.x); save(); render(); });
     return;
   }
-  const cmd = (c, v) => { document.execCommand(c, false, v || null); $("#wEd", root).focus(); };
+  const cmd = (c, v) => { try{ document.execCommand("styleWithCSS", false, "true"); }catch(e){} document.execCommand(c, false, v || null); $("#wEd", root).focus(); };
   root.innerHTML = `
     <div class="toolhead"><button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button><span class="g" style="font-size:24px">✎</span><span class="name">${esc(doc.name)}</span></div>
-    <div class="tbar">
-      <button id="wUndo">↺</button><button id="wRedo">↻</button>
-      <button id="wB" style="font-weight:900">B</button><button id="wI" style="font-style:italic">I</button>
-      <button id="wU" style="text-decoration:underline">U</button><button id="wS" style="text-decoration:line-through">S</button>
-      <select id="wBlock"><option value="p">¶</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option></select>
-      <button id="wUl">•</button><button id="wOl">1.</button>
-      <button id="wLeft">⇤</button><button id="wCenter">≡</button><button id="wRight">⇥</button>
-      <input type="color" id="wFg" value="#111827" title="color"><input type="color" id="wBg" value="#fde68a" title="highlight">
-      <button id="wLink">🔗</button><button id="wImg">🖼</button><button id="wHr">—</button><button id="wClr">Tx</button>
-      <span style="flex:1"></span>
-      <button id="wList">${esc(L("tWrite"))} ↩</button><button id="wSave" class="btn" style="height:30px">${esc(L("erpSave"))}</button>
-      <button id="wHtml">${esc(L("writeHtml"))}</button><button id="wPrint">${esc(L("erpPrint"))}</button>
+    <div class="ribbon">
+      <div class="rbg"><div class="rrow"><button id="wList">↩</button><button id="wSave">${esc(L("erpSave"))}</button><button id="wHtml">${esc(L("writeHtml"))}</button><button id="wPrint">${esc(L("erpPrint"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="wUndo">↺</button><button id="wRedo">↻</button></div><div class="rlab">${esc(L("rbHist"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <select id="wBlock"><option value="p">¶</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option></select>
+        <select id="wFont"><option value="">Aa</option><option value="Vazirmatn">Vazirmatn</option><option value="Tahoma">Tahoma</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Courier New">Courier</option></select>
+        <select id="wSize"><option value="">13</option><option value="1">10</option><option value="2">13</option><option value="3">16</option><option value="4">19</option><option value="5">24</option><option value="6">32</option><option value="7">48</option></select>
+        <button id="wB" style="font-weight:900">B</button><button id="wI" style="font-style:italic">I</button>
+        <button id="wU" style="text-decoration:underline">U</button><button id="wS" style="text-decoration:line-through">S</button>
+        <input type="color" id="wFg" value="#111827" title="color"><input type="color" id="wBg" value="#fde68a" title="highlight">
+        <button id="wClr">Tx</button>
+      </div><div class="rlab">${esc(L("rbFont"))}</div></div>
+      <div class="rbg"><div class="rrow">
+        <button id="wUl">•</button><button id="wOl">1.</button>
+        <button id="wLeft">⇤</button><button id="wCenter">≡</button><button id="wRight">⇥</button>
+        <button id="wIndIn" title="${esc(L("rbPara"))}">→|</button><button id="wIndOut" title="${esc(L("rbPara"))}">|←</button>
+      </div><div class="rlab">${esc(L("rbPara"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="wLink">🔗</button><button id="wImg">🖼</button><button id="wHr">—</button><button id="wTable" title="${esc(L("rbTable"))}">⊞</button></div><div class="rlab">${esc(L("rbInsert"))}</div></div>
       <input type="file" id="wFile" accept="image/*" style="display:none">
     </div>
     <div class="wedit" id="wEd" contenteditable="true" dir="${state.lang === "en" ? "ltr" : "rtl"}">${doc.html}</div>
@@ -4391,6 +4711,11 @@ function renderWrite(root){
   $("#wBg", root).onchange = ev => cmd("hiliteColor", ev.target.value);
   $("#wLink", root).onclick = () => { const u = prompt("URL:", "https://"); if (u) cmd("createLink", u); };
   $("#wHr", root).onclick = () => cmd("insertHorizontalRule");
+  $("#wFont", root).onchange = ev => { if (ev.target.value) cmd("fontName", ev.target.value); ev.target.value = ""; };
+  $("#wSize", root).onchange = ev => { if (ev.target.value) cmd("fontSize", ev.target.value); ev.target.value = ""; };
+  $("#wIndIn", root).onclick = () => cmd("indent");
+  $("#wIndOut", root).onclick = () => cmd("outdent");
+  $("#wTable", root).onclick = () => cmd("insertHTML", '<table style="border-collapse:collapse;width:100%"><tbody>' + Array.from({length:3}, () => '<tr>' + Array.from({length:3}, () => '<td style="border:1px solid #94a3b8;padding:6px;min-width:56px"><br></td>').join('') + '</tr>').join('') + '</tbody></table><p><br></p>');
   $("#wClr", root).onclick = () => cmd("removeFormat");
   $("#wImg", root).onclick = () => $("#wFile", root).click();
   $("#wFile", root).onchange = ev => {
@@ -4415,7 +4740,11 @@ function renderSlides(root){
     $("#toolBack", root).onclick = () => { state.tool = ""; save(); render(); };
     $("#docNew", root).onclick = () => {
       const name = $("#docName", root).value.trim() || (L("slidesNew") + " " + (o.decks.length + 1));
-      const d = { id: nextId(o.decks), name, theme: "#0f172a", updated: Date.now(), slides: [{ id: 1, title: name, body: "", img: "", bg: "" }] };
+      const tpl = (($("#docTpl", root) || {}).value) || "";
+      let slides = [{ id: 1, title: name, body: "", img: "", bg: "" }];
+      if (tpl === "title") slides = [{ id: 1, title: name, body: L("tplTitleSub"), img: "", bg: "" }];
+      else if (tpl === "agenda") slides = [{ id: 1, title: name, body: "", img: "", bg: "" }, { id: 2, title: L("tplAgenda"), body: "1. …\n2. …\n3. …", img: "", bg: "" }];
+      const d = { id: nextId(o.decks), name, theme: "#0f172a", updated: Date.now(), slides };
       o.decks.push(d); slDoc = d.id; slIdx = 0; save(); render();
     };
     $$("[data-open]", root).forEach(b => b.onclick = () => { slDoc = +b.dataset.open; slIdx = 0; render(); });
@@ -4426,13 +4755,9 @@ function renderSlides(root){
   const s = doc.slides[slIdx] || { title: "", body: "", img: "", bg: "" };
   root.innerHTML = `
     <div class="toolhead"><button class="back" id="toolBack">→ ${esc(L("toolsT"))}</button><span class="g" style="font-size:24px">▶</span><span class="name">${esc(doc.name)}</span></div>
-    <div class="tbar">
-      <button id="slAdd">＋${esc(L("slidesAdd"))}</button><button id="slDup">${esc(L("slidesDup"))}</button>
-      <button id="slUp">${esc(L("slidesUp"))}</button><button id="slDown">${esc(L("slidesDown"))}</button>
-      <button id="slDel">✕</button><span style="flex:1"></span>
-      <button id="slList">${esc(L("tSlides"))} ↩</button>
-      <button id="slHtml">${esc(L("slidesExport"))}</button>
-      <button id="slGo" class="btn" style="height:30px">▶ ${esc(L("slidesPresent"))}</button>
+    <div class="ribbon">
+      <div class="rbg"><div class="rrow"><button id="slList">↩</button><button id="slHtml">${esc(L("slidesExport"))}</button><button id="slPrint">${esc(L("erpPrint"))}</button><button id="slGo" class="btn" style="height:28px">▶ ${esc(L("slidesPresent"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
+      <div class="rbg"><div class="rrow"><button id="slAdd">＋${esc(L("slidesAdd"))}</button><button id="slDup">${esc(L("slidesDup"))}</button><button id="slUp">${esc(L("slidesUp"))}</button><button id="slDown">${esc(L("slidesDown"))}</button><button id="slDel">✕</button></div><div class="rlab">${esc(L("rbSlide"))}</div></div>
     </div>
     <div class="slwrap" style="margin-top:10px">
       <div class="sthumbs">${doc.slides.map((x, i) => `<button class="sthumb ${i === slIdx ? "on" : ""}" data-si="${i}"><span class="n">#${i + 1}</span><br>${esc(x.title || "…")}</button>`).join("")}</div>
@@ -4477,6 +4802,10 @@ function renderSlides(root){
   };
   $$("[data-si]", root).forEach(b => b.onclick = () => { slIdx = +b.dataset.si; render(); });
   $("#slGo", root).onclick = () => startPresent(doc);
+  $("#slPrint", root).onclick = () => {
+    const html = doc.slides.map(x => `<div style="page-break-after:always;background:${esc(x.bg || doc.theme || "#0f172a")};color:#fff;padding:36px;min-height:260px;border-radius:12px;margin-bottom:10px;text-align:center"><h1 style="margin:0 0 10px">${esc(x.title || "")}</h1><div style="white-space:pre-wrap;opacity:.95">${esc(x.body || "")}</div>${x.img ? `<img src="${x.img}" style="max-height:140px;border-radius:8px;margin-top:8px">` : ""}</div>`).join("");
+    printArea(doc.name, html);
+  };
   $("#slHtml", root).onclick = () => {
     const slides = doc.slides.map((x, i) => `<div class="sl" style="display:${i === 0 ? "flex" : "none"};background:${esc(x.bg || doc.theme)}">
       <h1>${esc(x.title || "")}</h1><div class="pb">${esc(x.body || "")}</div>${x.img ? `<img src="${x.img}">` : ""}</div>`).join("");
@@ -4556,16 +4885,10 @@ function renderDb(root){
         <label class="btn secondary" style="cursor:pointer;text-align:center">${esc(L("dbImport"))}<input type="file" id="bCsv" accept=".csv,text/csv" style="display:none"></label>
       </div>
       <div>
-        <div class="card">
-          <div class="rowline">
-            <input id="tName" value="${esc(table.name)}" style="flex:1">
-            <button class="btn secondary" id="tSave">${esc(L("erpSave"))}</button>
-            <button class="btn secondary" id="fAdd">＋ ${esc(L("dbFieldAdd"))}</button>
-            <button class="btn secondary" id="rAdd">＋ ${esc(L("dbRowAdd"))}</button>
-            <button class="btn secondary" id="tCsv">${esc(L("erpCsv"))}</button>
-            <button class="btn secondary" id="tPrint">${esc(L("erpPrint"))}</button>
-            <input id="tQ" placeholder="${esc(L("erpSearch"))}" value="${esc(root.__q || "")}" style="flex:1;min-width:140px">
-          </div>
+        <div class="ribbon">
+          <div class="rbg"><div class="rrow"><input id="tName" value="${esc(table.name)}" style="width:150px"><button id="tSave">${esc(L("erpSave"))}</button><button id="fAdd">＋ ${esc(L("dbFieldAdd"))}</button></div><div class="rlab">${esc(L("rbTable"))}</div></div>
+          <div class="rbg"><div class="rrow"><button id="rAdd">＋ ${esc(L("dbRowAdd"))}</button><input id="tQ" placeholder="${esc(L("erpSearch"))}" value="${esc(root.__q || "")}" style="width:140px"></div><div class="rlab">${esc(L("rbRows"))}</div></div>
+          <div class="rbg"><div class="rrow"><button id="tCsv">${esc(L("erpCsv"))}</button><button id="tPrint">${esc(L("erpPrint"))}</button></div><div class="rlab">${esc(L("rbFile"))}</div></div>
         </div>
         <div class="card"><h3>${esc(L("dbFields"))}</h3>
           <div class="tblwrap"><table class="erptbl"><thead><tr><th>${esc(L("erpName"))}</th><th>${esc(L("erpType"))}</th><th>${esc(L("dbOpts"))}</th><th>${esc(L("dbReq"))}</th><th></th></tr></thead><tbody>
@@ -4682,6 +5005,11 @@ function renderDb(root){
 
 /* ================= TOOLS (tab 1) ================= */
 const TOOLS = [
+  /* office suite — FIRST four slots, original names, no third-party trademarks */
+  {k:"sheet", g:"▦", t:"tSheet",  s:"tSheetSub",  free:true},
+  {k:"write", g:"✎", t:"tWrite",  s:"tWriteSub",  free:true},
+  {k:"slides",g:"▶", t:"tSlides", s:"tSlidesSub", free:true},
+  {k:"db",    g:"🗄", t:"tDb",    s:"tDbSub",     free:true},
   {k:"weather",   g:"⛅", t:"tWeather",   s:"tWeatherSub"},
   {k:"notes",     g:"🔔", t:"tNotes",     s:"tNotesSub"},
   {k:"browser",   g:"🌐", t:"tBrowser",   s:"tBrowserSub"},
@@ -4691,6 +5019,7 @@ const TOOLS = [
   {k:"dateconv",  g:"📅", t:"tDateconv",  s:"tDateconvSub"},
   {k:"currency",  g:"💵", t:"tCurrency",  s:"tCurrencySub"},
   {k:"stopwatch", g:"⏱", t:"tStopwatch", s:"tStopwatchSub"},
+  {k:"wclock",    g:"🕐", t:"tWclock",    s:"tWclockSub"},
   {k:"units",     g:"📐", t:"tUnits",     s:"tUnitsSub"},
   {k:"datediff",  g:"📅", t:"tDatediff",  s:"tDatediffSub"},
   {k:"interest",  g:"🏦", t:"tInterest",  s:"tInterestSub"},
@@ -4709,11 +5038,6 @@ const TOOLS = [
   {k:"sms",  g:"💬", t:"accSms", s:"accSmsSub"},
   {k:"inv",  g:"📦", t:"accInv", s:"accInvSub"},
   {k:"sal",  g:"👥", t:"accSal", s:"accSalSub", free:true},
-  /* office suite — original names, no third-party trademarks */
-  {k:"sheet", g:"▦", t:"tSheet",  s:"tSheetSub",  free:true},
-  {k:"write", g:"✎", t:"tWrite",  s:"tWriteSub",  free:true},
-  {k:"slides",g:"▶", t:"tSlides", s:"tSlidesSub", free:true},
-  {k:"db",    g:"🗄", t:"tDb",    s:"tDbSub",     free:true}
 ];
 function renderTools(root){
   const sel = TOOLS.find(x => x.k === state.tool);
@@ -4924,7 +5248,7 @@ function renderDownloads(root){
       if (!list || !list.length){ box.innerHTML = `<p class="empty">${esc(L("dlEmpty"))}</p>`; return; }
       box.innerHTML = `<ul class="list">${list.map(d => `
         <li><div class="main"><div class="t">${esc(d.name)}</div>
-        <div class="s">${esc(dateTimeText(d.time))} · ${esc(d.path || "")}</div></div>
+        <div class="s">${dtB(dateTimeText(d.time))} · ${esc(d.path || "")}</div></div>
         <button class="iconbtn" data-folder="${esc(d.path || "")}">${esc(L("dlOpenFolder"))}</button></li>`).join("")}</ul>`;
       $$("[data-folder]", box).forEach(b => b.onclick = () => { if (b.dataset.folder) window.api.dlOpen(b.dataset.folder); });
     }catch(e){ box.innerHTML = `<p class="empty">${esc(L("dlEmpty"))}</p>`; }
@@ -5174,6 +5498,99 @@ function renderStopwatch(root){
 }
 
 /* ----10 units ---- */
+/* ---- world clock (IANA timezones, digits follow the app language) ---- */
+const WCITIES = [
+  ["Asia/Tehran","تهران","Tehran","طهران"],
+  ["Asia/Dubai","دبی","Dubai","دبي"],
+  ["Asia/Riyadh","ریاض","Riyadh","الرياض"],
+  ["Asia/Mecca","مکه","Mecca","مكة المكرمة"],
+  ["Asia/Baghdad","بغداد","Baghdad","بغداد"],
+  ["Europe/Istanbul","استانبول","Istanbul","إسطنبول"],
+  ["Europe/London","لندن","London","لندن"],
+  ["Europe/Paris","پاریس","Paris","باريس"],
+  ["Europe/Berlin","برلین","Berlin","برلين"],
+  ["Europe/Moscow","مسکو","Moscow","موسكو"],
+  ["America/New_York","نیویورک","New York","نيويورك"],
+  ["America/Chicago","شیکاگو","Chicago","شيكاغو"],
+  ["America/Los_Angeles","لس‌آنجلس","Los Angeles","لوس أنجلوس"],
+  ["Asia/Tokyo","توکیو","Tokyo","طوكيو"],
+  ["Asia/Seoul","سئول","Seoul","سيول"],
+  ["Asia/Kolkata","دهلی","Delhi","دهلي"],
+  ["Asia/Karachi","کراچی","Karachi","كراتشي"],
+  ["Africa/Cairo","قاهره","Cairo","القاهرة"],
+  ["Australia/Sydney","سیدنی","Sydney","سيدني"],
+  ["Asia/Kabul","کابل","Kabul","كابل"]
+];
+const WC_LANG_IDX = { fa:1, en:2, ar:3 };
+function wcLabel(tz){
+  const c = WCITIES.find(x => x[0] === tz);
+  if (c) return c[WC_LANG_IDX[state.lang] || 1];
+  const seg = String(tz).split("/").pop() || String(tz);
+  return seg.replace(/_/g, " ");
+}
+function wcLoc(){ return state.lang === "fa" ? "fa-IR" : state.lang === "ar" ? "ar-EG" : "en-GB"; }
+function wcTime(tz){
+  try{ return dig(new Intl.DateTimeFormat(wcLoc(), { timeZone:tz, hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date())); }
+  catch(e){ return "--:--"; }
+}
+function wcDate(tz){
+  try{
+    const p = new Intl.DateTimeFormat(wcLoc(), { timeZone:tz, year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(new Date());
+    const g = t => (p.find(x => x.type === t) || {value:""}).value;
+    return g("year") + "/" + g("month") + "/" + g("day");
+  }catch(e){ return ""; }
+}
+function wcValid(tz){ try{ new Intl.DateTimeFormat("en", { timeZone:tz }); return true; }catch(e){ return false; } }
+function updateWclocks(){
+  const list = document.getElementById("wcList"); if (!list) return;
+  $$("#wcList .wc").forEach(el => {
+    const tz = el.getAttribute("data-tz"); if (!tz) return;
+    const t = $(".wctime", el); if (t) t.textContent = wcTime(tz);
+    const d = $(".wcdate", el); if (d) d.textContent = wcDate(tz);
+  });
+}
+function renderWclock(root){
+  const list = Array.isArray(state.wclocks) ? state.wclocks : [];
+  const quick = ["Asia/Tehran","Asia/Dubai","Europe/Istanbul","Europe/London","America/New_York","Asia/Tokyo"].filter(tz => !list.includes(tz));
+  const cards = list.map((tz, i) => `
+    <div class="card wc" data-tz="${esc(tz)}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <div style="min-width:0">
+        <div style="font-weight:800">${esc(wcLabel(tz))}</div>
+        <div class="hint" dir="ltr" style="unicode-bidi:isolate;font-size:12px">${esc(tz)}</div>
+      </div>
+      <div style="text-align:center">
+        <div class="wctime" dir="ltr" style="unicode-bidi:isolate;font-size:30px;font-weight:800;letter-spacing:1px">${esc(wcTime(tz))}</div>
+        <div class="wcdate hint" dir="ltr" style="unicode-bidi:isolate">${esc(wcDate(tz))}</div>
+      </div>
+      <button class="iconbtn" data-wcdel="${i}" title="✕">✕</button>
+    </div>`).join("");
+  let tzOpts = "";
+  try{ if (typeof Intl.supportedValuesOf === "function") tzOpts = Intl.supportedValuesOf("timeZone").map(tz => `<option value="${esc(tz)}"></option>`).join(""); }catch(e){}
+  const body = `
+    <div class="row">
+      <input id="wcIn" list="wcTz" placeholder="${esc(L("wcAdd"))}" style="flex:2" dir="ltr">
+      <datalist id="wcTz">${WCITIES.map(c => `<option value="${esc(c[0])}">${esc(c[WC_LANG_IDX[state.lang]||1])}</option>`).join("")}${tzOpts}</datalist>
+      <button class="btn" id="wcGo">${esc(L("wcAddBtn"))}</button>
+    </div>
+    <div class="msg" id="wcMsg"></div>
+    ${quick.length ? `<div class="row" style="margin-top:4px">${quick.map(tz => `<button class="chip" data-wcadd="${esc(tz)}">${esc(wcLabel(tz))}</button>`).join("")}</div>` : ""}
+    <div id="wcList" style="margin-top:12px">${cards || `<p class="empty">${esc(L("wcEmpty"))}</p>`}</div>`;
+  toolShell(root, TOOLS.find(t => t.k === "wclock"), body, r => {
+    const add = raw => {
+      const tz = String(raw || "").trim();
+      const m = $("#wcMsg", r);
+      if (!tz){ msg(m, L("wcBad"), false); return; }
+      if (!wcValid(tz)){ msg(m, L("wcBad"), false); return; }
+      if (state.wclocks.includes(tz)){ msg(m, L("wcDup"), false); return; }
+      if (state.wclocks.length >= 12){ msg(m, L("wcCap"), false); return; }
+      state.wclocks.push(tz); save(); render();
+    };
+    $("#wcGo", r).onclick = () => add($("#wcIn", r).value);
+    $("#wcIn", r).addEventListener("keydown", e => { if (e.key === "Enter") add($("#wcIn", r).value); });
+    $$("[data-wcadd]", r).forEach(b => b.onclick = () => add(b.dataset.wcadd));
+    $$("[data-wcdel]", r).forEach(b => b.onclick = () => { state.wclocks.splice(+b.dataset.wcdel, 1); save(); render(); });
+  });
+}
 function renderUnits(root){
   const UNITS = {
     length: [["m",1,"m"],["km",1000,"km"],["cm",0.01,"cm"],["mm",0.001,"mm"],["mi",1609.344,"mi"],["ft",0.3048,"ft"],["in",0.0254,"in"],["yd",0.9144,"yd"]],
@@ -5541,7 +5958,7 @@ function renderTool(root, tool){
   const map = {
     weather: renderWeather, notes: renderNotes, browser: renderBrowser, downloads: renderDownloads,
     calc: renderCalc, percent: renderPercent, dateconv: renderDateconv, currency: renderCurrency,
-    stopwatch: renderStopwatch, units: renderUnits, datediff: renderDatediff, interest: renderInterest,
+    stopwatch: renderStopwatch, wclock: renderWclock, units: renderUnits, datediff: renderDatediff, interest: renderInterest,
     sumlist: renderSumlist, money: renderMoney, unitprice: renderUnitprice, margin: renderMargin,
     password: renderPassword, scientific: renderScientific, temp: renderTemp, worktime: renderWorktime,
     /* moved from the accounting tab */
@@ -5564,6 +5981,51 @@ function settingsBack(root, title, body, wire){
     ${body}`;
   $("#setBack", root).onclick = () => { state.setPage = ""; state.accPage = ""; save(); render(); };
   if (wire) wire(root);
+}
+function accRender(root){
+  const box = $("#accBox", root);
+  if (!box) return;
+  const tok = localStorage.getItem("esmairo_led_token");
+  const user = localStorage.getItem("esmairo_led_user") || "";
+  if (tok){
+    box.innerHTML = `<div class="row" style="justify-content:space-between">
+      <span class="hint">${esc(L("accIn"))} <bdi dir="ltr"><b>${esc(user)}</b></bdi></span>
+      <button class="btn secondary" id="accOut">${esc(L("accLogout"))}</button></div>`;
+    $("#accOut", root).onclick = async () => {
+      try{ localStorage.removeItem("esmairo_led_token"); localStorage.removeItem("esmairo_led_user"); }catch(e){}
+      if (ledMeTimer){ clearInterval(ledMeTimer); ledMeTimer = null; }
+      await refreshLicense();
+      accRender(root);
+    };
+  } else {
+    box.innerHTML = `
+      <div class="fcell"><input id="accU" placeholder="${esc(L("accUser"))}" autocomplete="username" style="width:100%"></div>
+      <div class="fcell"><input id="accP" type="password" placeholder="${esc(L("accPass"))}" autocomplete="current-password" style="width:100%"></div>
+      <div class="row">
+        <button class="btn" id="accGo">${esc(L("accLogin"))}</button>
+        <button class="btn secondary" id="accNew">${esc(L("accReg"))}</button>
+      </div>
+      <p class="hint">${esc(L("accHint"))}</p>`;
+    $("#accGo", root).onclick = () => accAuth(root, "/api/login");
+    $("#accNew", root).onclick = () => accAuth(root, "/api/register");
+  }
+}
+async function accAuth(root, path){
+  const m = $("#accMsg", root);
+  const u = (($("#accU", root) || {}).value || "").trim();
+  const p = ($("#accP", root) || {}).value || "";
+  if (u.length < 3 || p.length < 6){ msg(m, L("accBad"), false); return; }
+  msg(m, "...", true);
+  const r = await ledPost(path, { username: u, password: p, did: ledDid() }, null);
+  if (r && r.token && r.user){
+    try{ localStorage.setItem("esmairo_led_token", r.token); localStorage.setItem("esmairo_led_user", r.user.name || u); }catch(e){}
+    msg(m, L("accOk"), true);
+    ledMeStart();
+    await refreshLicense();
+    accRender(root);
+  } else if (r && r.err === "taken"){ msg(m, L("accTaken"), false); }
+  else if (r && r.err){ msg(m, L("accErr"), false); }
+  else { msg(m, L("offline"), false); }
 }
 function renderSettings(root){
   const page = state.setPage || (state.accPage === "backup" ? "backup" : "");
@@ -5608,6 +6070,12 @@ function renderSettings(root){
       </div>
       <p class="hint">${esc(L("codeLocalHint"))}</p>
       <div class="msg" id="setCodeMsg"></div>
+      ${siteUrl() ? `<div class="row" style="justify-content:center;margin-top:8px"><a class="hint" dir="ltr" href="${esc(siteUrl())}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(siteUrl())}</a></div>` : ""}
+    </div>
+    <div class="card">
+      <h3>${esc(L("accT"))}</h3>
+      <div id="accBox"></div>
+      <div class="msg" id="accMsg"></div>
     </div>
     <div class="card">
       <ul class="list">
@@ -5620,6 +6088,8 @@ function renderSettings(root){
       </ul>
     </div>`;
   $("#setRecheck", root).onclick = async () => { await refreshLicense(); };
+  accRender(root);
+  if (localStorage.getItem("esmairo_led_token")) ledMeStart();
   $("#setActivate", root).onclick = async () => {
     const code = ($("#setCode", root).value || "").trim();
     const m = $("#setCodeMsg", root);
@@ -5799,11 +6269,33 @@ function renderLookPage(root){
         ${[["auto","autoTh"],["light","lightTh"],["dark","darkTh"]].map(([k,l]) =>
           `<button class="chip ${state.theme===k?"on":""}" data-th="${k}">${esc(L(l))}</button>`).join("")}
       </div>
+      <h3>${esc(L("bgT"))}</h3>
+      <div class="seg">
+        ${[["","bgNone"],["aurora","bgAurora"],["grid","bgGrid"],["dots","bgDots"]].map(([k,l]) =>
+          `<button class="chip ${(state.bg && state.bg.p===k && !state.bg.u && !state.bg.img) || (!state.bg && !k) ? "on":""}" data-bg="${k}">${esc(L(l))}</button>`).join("")}
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="bgUrl" dir="ltr" placeholder="${esc(L("bgUrlPh"))}" value="${esc(state.bg && state.bg.u ? state.bg.u : "")}" style="flex:2">
+        <button class="btn secondary" id="bgUrlGo">${esc(L("bgApply"))}</button>
+        <button class="btn secondary" id="bgUp">${esc(L("bgUpload"))}</button>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+      </div>
+      <h3>${esc(L("rememberTabT"))}</h3>
+      <div class="seg">
+        <button class="chip ${state.rememberTab?"on":""}" data-rt="1">${esc(L("rtOn"))}</button>
+        <button class="chip ${!state.rememberTab?"on":""}" data-rt="0">${esc(L("rtOff"))}</button>
+      </div>
+      <p class="hint">${esc(L("rememberTabS"))}</p>
       <p class="hint">${esc(L("aboutT"))}: ${esc(L("colorT"))} · ${esc(L("appearT"))}</p>
     </div>`;
   settingsBack(root, L("appearT"), body, r => {
     $$("[data-pal]", r).forEach(b => b.onclick = () => { state.palette = b.dataset.pal; save(); render(); });
     $$("[data-th]", r).forEach(b => b.onclick = () => { state.theme = b.dataset.th; save(); render(); });
+    $$("[data-bg]", r).forEach(b => b.onclick = () => { const k = b.dataset.bg; state.bg = k ? {p:k} : null; save(); applyBg(); render(); });
+    $("#bgUrlGo", r).onclick = () => { const u = ($("#bgUrl", r).value || "").trim(); if (u && !/^https?:\/\//i.test(u)) return; state.bg = u ? {u:u} : null; save(); applyBg(); render(); };
+    $("#bgUp", r).onclick = () => $("#bgFile", r).click();
+    $("#bgFile", r).onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; resizeImg(f, d => { if (d){ state.bg = {img:d}; save(); applyBg(); render(); } }); };
+    $$("[data-rt]", r).forEach(b => b.onclick = () => { state.rememberTab = b.dataset.rt === "1"; save(); });
   });
 }
 function renderAbout(root){
@@ -5813,6 +6305,7 @@ function renderAbout(root){
       <h2 style="justify-content:center">ESMAIRO Ledger</h2>
       <p class="hint">${esc(L("aboutBody"))}</p>
       <p class="hint">${esc(L("version"))} 1.0 · Windows</p>
+      <p class="hint" style="color:var(--primary);font-weight:700;margin:4px 0 0">${esc(poweredBy())}</p>
     </div>`;
   settingsBack(root, L("aboutT"), body, null);
 }
@@ -5828,6 +6321,24 @@ function renderBackup(root){
       <button class="btn" id="bkExport">${esc(L("export"))}</button>
       <p class="hint">${esc(L("exportHint"))}</p>
       <div class="msg" id="bkMsg"></div>
+    </div>
+    <div class="card">
+      <h3>${esc(L("autoT"))}</h3>
+      <p class="hint">${esc(L("autoHelp"))}</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <button class="chip ${state.autoOn ? "on" : ""}" id="autoToggle">${esc(state.autoOn ? L("autoOn") : L("autoOff"))}</button>
+        <button class="btn secondary" id="autoPick" style="padding:7px 12px">${esc(L("autoPick"))}</button>
+        <button class="btn secondary" id="autoNow" style="padding:7px 12px">${esc(L("autoNow"))}</button>
+        <button class="btn secondary" id="autoDl" style="padding:7px 12px">${esc(L("autoDl"))}</button>
+      </div>
+      <div class="row" style="margin-top:10px;gap:10px;flex-wrap:wrap;align-items:center">
+        <label class="hint">${esc(L("autoMinL"))}</label>
+        <input id="autoMin" type="number" min="1" max="1440" value="${esc(String(state.autoMin))}" style="width:76px">
+        <label class="hint">${esc(L("autoKeepL"))}</label>
+        <input id="autoKeep" type="number" min="1" max="100" value="${esc(String(state.autoKeep))}" style="width:76px">
+      </div>
+      <p class="hint" id="autoStat" style="margin-top:8px"></p>
+      <div class="msg" id="autoMsg"></div>
     </div>
     <div class="card">
       <h3>${esc(L("importT"))}</h3>
@@ -5850,12 +6361,7 @@ function renderBackup(root){
 
   $("#bkExport", root).onclick = () => {
     try{
-      const data = {
-        version: 1, lang: state.lang,
-        settings: { theme: state.theme, rates: state.rates },
-        tx: state.tx, notes: state.notes, cheques: state.cheques,
-        goods: state.goods, salary: state.salary, sms: state.sms || [], imported: state.imported || null
-      };
+      const data = backupData();
       const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -5865,6 +6371,36 @@ function renderBackup(root){
     }catch(e){ msg($("#bkMsg", root), L("importErr"), false); }
   };
 
+  const autoStat = async () => {
+    const el = $("#autoStat", root); if (!el) return;
+    let where = L("autoStatOff");
+    if (state.autoOn){
+      try{ const h = await idbGet("folder"); where = (h && h.kind === "directory") ? (L("autoStatFolder") + " «" + h.name + "»") : L("autoStatInner"); }
+      catch(e){ where = L("autoStatInner"); }
+    }
+    const last = state.autoLast ? new Date(state.autoLast).toLocaleString() : "—";
+    el.textContent = where + " · " + L("autoStatLast") + ": " + last;
+  };
+  autoStat();
+  $("#autoToggle", root).onclick = () => { state.autoOn = !state.autoOn; save(); if (state.autoOn) autoSave().then(autoStat); render(); };
+  $("#autoPick", root).onclick = async () => {
+    const m = $("#autoMsg", root);
+    if (!window.showDirectoryPicker){ msg(m, L("autoNoFolder"), false); return; }
+    try{ const h = await window.showDirectoryPicker({ mode: "readwrite" }); await idbSet("folder", h); msg(m, L("autoOk"), true); autoStat(); }
+    catch(e){ msg(m, L("autoErr"), false); }
+  };
+  $("#autoNow", root).onclick = async () => { const m = $("#autoMsg", root); const r = await autoSave(); msg(m, r !== "none" ? L("autoOk") : L("autoErr"), r !== "none"); autoStat(); };
+  $("#autoDl", root).onclick = async () => {
+    const m = $("#autoMsg", root);
+    try{
+      const arr = (await idbGet("auto")) || [];
+      if (!arr.length){ msg(m, L("autoEmpty"), false); return; }
+      dlFile("esmairo-backup-internal.json", arr[arr.length - 1].json, "application/json");
+      msg(m, L("autoOk"), true);
+    }catch(e){ msg(m, L("autoErr"), false); }
+  };
+  $("#autoMin", root).onchange = (e) => { state.autoMin = Math.max(1, Math.min(1440, parseInt(e.target.value) || 10)); save(); };
+  $("#autoKeep", root).onchange = (e) => { state.autoKeep = Math.max(1, Math.min(100, parseInt(e.target.value) || 10)); save(); };
   $("#bkFile", root).onchange = async (ev) => {
     const m = $("#bkImpMsg", root);
     const f = ev.target.files && ev.target.files[0];
@@ -5998,7 +6534,9 @@ async function readZipJson(buf){
 }
 
 /* ================= boot ================= */
+applyBg();
 render();
+loadAppCfg().then(() => { try{ if (state.tab === "settings") render(); }catch(e){} });
 setInterval(tickClock, 1000);
 setInterval(noteCheck, 1000);
 refreshLicense();

@@ -1,0 +1,51 @@
+name: Deploy Web (GitHub Pages)
+
+# Serves windows/ESMAIRO-Ledger.html as a single-file web app at
+# https://senfib.github.io/ESMAIRO-Ledger/ (PC + phone browsers).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/ESMAIRO-Ledger.html'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build single-file web app
+        run: |
+          mkdir -p _site
+          cp windows/ESMAIRO-Ledger.html _site/index.html
+          # sanity: the app must be a self-contained HTML document
+          grep -q '<script>' _site/index.html
+          grep -q '</html>' _site/index.html
+          echo "web app bytes: $(wc -c < _site/index.html)"
+
+      - name: Enable Pages if needed
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
