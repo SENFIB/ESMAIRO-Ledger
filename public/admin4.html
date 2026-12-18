@@ -678,6 +678,13 @@ html{ scroll-behavior:smooth; }
     <div id="tMake">
       <div class="glass">
         <h3 data-t="make.t1">ساخت کد فعال‌سازی</h3>
+        <div class="field"><label for="gMode" data-t="make.mode">نوع کد</label>
+          <select id="gMode">
+            <option value="sign" selected data-t="make.modeSign">ESMA2 — امضاشده (فعال‌سازی آفلاین)</option>
+            <option value="db" data-t="make.modeDb">ESM — دیتابیسی (نیازمند اینترنت، قابل لغو)</option>
+          </select>
+          <div class="hint" id="gSignHint" data-t="make.signHint" style="font-size:11px;opacity:.75">کد امضاشده بدون اینترنت فعال می‌شود؛ در لایسنس‌ها دیده نمی‌شود و قابل لغو نیست.</div>
+        </div>
         <div class="grid2">
           <div class="field"><label for="gDays" data-t="make.days">تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="365000">
             <div class="hint" data-t="make.unl" style="font-size:11px;opacity:.75">برای لایسنس نامحدود: 36500 روز یا بیشتر</div></div>
@@ -1391,6 +1398,15 @@ function wire(){
     $('#gErr').textContent='';
     const days=parseInt(en($('#gDays').value))||30,count=parseInt(en($('#gCount').value))||1;
     saveGenDays(days);
+    if($('#gMode').value==='sign'){
+      const r=await call('gen',{days:days,count:count,signed:1});
+      btn.disabled=false;
+      if(!r.codes){const e=r.err==='no_key'?L('make.noKey'):errT(r.err);$('#gErr').textContent=e;logA('a.gen',days+'d×'+count,'fail',r.err||'');toast(e);return}
+      const o=$('#gOut');o.value=r.codes.join('\n');o.classList.remove('hide');$('#gCopy').classList.remove('hide');
+      $('#gCred').classList.add('hide');
+      logA('a.gen',days+'d×'+count,'ok',String(r.codes.length)+' ESMA2');toast(L('msg.genOk'));
+      return;
+    }
     let uname=($('#gUser').value||'').trim();
     let pass=($('#gPass').value||'').trim();
     if(!uname)uname='lic-'+Math.random().toString(36).slice(2,8);
@@ -1407,6 +1423,8 @@ function wire(){
     $('#gCredUser').textContent=uname;$('#gCredPass').textContent=pass;$('#gCred').classList.remove('hide');
     logA('a.gen',days+'d×'+count,'ok',String(r.codes.length));toast(L('msg.genOk'));reload();
   };
+  const syncMode=()=>{const s=$('#gMode').value==='sign';$('#gSignHint').style.display=s?'':'none';$('#gUser').disabled=s;$('#gPass').disabled=s;};
+  $('#gMode').onchange=syncMode;syncMode();
   $('#gCredCopy').onclick=()=>copy($('#gCredUser').textContent+' / '+$('#gCredPass').textContent);
   $('#gCopy').onclick=()=>copy($('#gOut').value);
   $('#cGo').onclick=async()=>{
