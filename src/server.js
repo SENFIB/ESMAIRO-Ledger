@@ -87,7 +87,8 @@ async function tronIncoming(env,minTs){
     return Array.isArray(j.data)?j.data:null;
   }catch{return null}
 }
-const ADMIN_OPS=['gen','codes','users','addDays','revoke','delUser','createUser','resetPass','delCode','orders','orderOk','delOrder','setCfg'];
+const ADMIN_OPS=['gen','codes','users','addDays','revoke','delUser','createUser','resetPass','delCode','orders','orderOk','delOrder','setCfg','overview','audit','auditClear','userPatch','unsuspend','unlimited','limit','verifyUser','resetSv','exportLic'];
+const AUDIT_WRITE=new Set(['gen','addDays','revoke','delUser','createUser','resetPass','delCode','orderOk','delOrder','setCfg','userPatch','unsuspend','unlimited','limit','resetSv','auditClear','exportLic']);
 async function api(req,env,url){
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:CORS});
   const p=url.pathname;
@@ -95,7 +96,7 @@ async function api(req,env,url){
   const devH=String(req.headers.get('x-sen-dev')||'');
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
-  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||'',buy:c.buy||'1',pass:c.pass||'0'})}
+  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||'',buy:c.buy||'1',pass:c.pass||'0',emailOrdersEnabled:c.emailOrdersEnabled===undefined?1:c.emailOrdersEnabled,usdtAutoEnabled:c.usdtAutoEnabled===undefined?1:c.usdtAutoEnabled,trialMode:c.trialMode||0,trialDays:c.trialDays||3,maintenanceMode:c.maintenanceMode||0,maintenanceMessage:c.maintenanceMessage||'',expiringSoonDays:c.expiringSoonDays||7,sessionTtlHours:c.sessionTtlHours||12,maxLoginAttempts:c.maxLoginAttempts||5,checkRateLimitPerMin:c.checkRateLimitPerMin||60})}
   if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req),signKeySet:!!env.LIC_PRIV});
   if(p.startsWith('/api/admin/')){
     const aip=req.headers.get('cf-connecting-ip')||'x';
@@ -106,7 +107,8 @@ async function api(req,env,url){
     }
     const op=p.slice(11);
     if(!ADMIN_OPS.includes(op))return json({err:'nf'},404);
-    const r=await rpc(env,{...body,op});
+    const r=await rpc(env,{...body,op,ip:aip});
+    if(AUDIT_WRITE.has(op))await rpc(env,{op:'aud',act:op,tg:String(body.u||body.code||body.id||body.format||'').slice(0,80),ok:!r.err,ip:aip});
     if(op==='setCfg')CC.v=null;
     return json(r);
   }
@@ -150,6 +152,7 @@ async function api(req,env,url){
     return json({token:await makeToken(env,r.user.name,r.sv,!!dev),user:r.user});
   }
   if(p==='/api/code-local'){
+    const _mc=await getCfg(env);if(Number(_mc.maintenanceMode)===1)return json({err:'maint',msg:_mc.maintenanceMessage||''},503);
     const ip=req.headers.get('cf-connecting-ip')||'';
     if((await rpc(env,{op:'mlm',key:'clip:'+ip,win:6e5,lim:30})).err)return json({err:'rate'},429);
     const r=await rpc(env,{op:'codeLocal',code:body.code,did:String(body.did||dev||'').slice(0,64)});
@@ -161,7 +164,7 @@ async function api(req,env,url){
   const ctx={u:tk.u,s:tk.s,app:tk.d,free:FREE};
   const code=(r)=>(r.err==='relogin'?401:400);
   if(p==='/api/me'){const r=await rpc(env,{op:'me',...ctx});return json(r,r.err?401:200)}
-  if(p==='/api/redeem'){const r=await rpc(env,{op:'redeem',...ctx,code:body.code});return json(r,r.err?code(r):200)}
+  if(p==='/api/redeem'){const _mc=await getCfg(env);if(Number(_mc.maintenanceMode)===1)return json({err:'maint',msg:_mc.maintenanceMessage||''},503);const r=await rpc(env,{op:'redeem',...ctx,code:body.code});return json(r,r.err?code(r):200)}
   if(p==='/api/nick'){const r=await rpc(env,{op:'setNick',...ctx,nick:body.nick});return json(r,r.err?code(r):200)}
   if(p==='/api/plans'){
     const on=addrOk(env);
@@ -306,18 +309,47 @@ export class AuthDO{
       return other(u)?{e:{err:'relogin',why:'other'}}:{u};
     };
     const cl=(x,n)=>String(x||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
+    const sha=async(t)=>b64u(await crypto.subtle.digest('SHA-256',E.encode(String(t))));
+    const aud=async(a,tg,d,ok,ip)=>{try{
+      const ts=Date.now();
+      const ih=ip&&ip!=='x'?(await sha(ip)).slice(0,16):'x';
+      await st.put('lg:'+String(ts).padStart(14,'0')+':'+b64u(crypto.getRandomValues(new Uint8Array(3))),
+        {a:String(a||'').slice(0,32),tg:String(tg||'').slice(0,80),d:String(d||'').slice(0,160),o:ok?1:0,ip:ih,ts});
+      const all=await st.list({prefix:'lg:'});
+      if(all.size>600){const ks=[...all.keys()].sort();for(let i=0;i<ks.length-500;i++)await st.delete(ks[i])}
+    }catch(e){}};
     switch(b.op){
       case'cfg':return{cfg:(await st.get('cfg'))||{}};
       case'setCfg':{
         const su=cl(b.site,200);
         let pl='';
         try{ const o=JSON.parse(String(b.plans||'')); if(o&&typeof o==='object'&&!Array.isArray(o))pl=JSON.stringify(o).slice(0,600); }catch(e){}
-        const c={brand:cl(b.brand,30),brandEn:cl(b.brandEn,30),brandAr:cl(b.brandAr,30),power:cl(b.power,80),powerEn:cl(b.powerEn,80),powerAr:cl(b.powerAr,80),contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:'',plans:pl};
+        const prev=(await st.get('cfg'))||{};
+        const num=(v,pv,d,lo,hi)=>{const q=parseInt(v,10);if(isFinite(q))return Math.min(hi,Math.max(lo,q));const r=parseInt(pv,10);return isFinite(r)?Math.min(hi,Math.max(lo,r)):d};
+        const flag=(v,pv,d)=>{if(v!==undefined)return(v==='1'||v===1||v===true)?1:0;const q=parseInt(pv,10);return isFinite(q)?(q?1:0):d};
+        const strf=(v,pv,d,nn)=>v!==undefined?cl(v,nn):(pv||d);
+        const bin=(v,pv,d)=>v!==undefined?((v==='1'||v===1||v===true)?'1':'0'):(pv||d);
+        const c=Object.assign({},prev,{
+          brand:cl(b.brand,30),brandEn:cl(b.brandEn,30),brandAr:cl(b.brandAr,30),
+          power:cl(b.power,80),powerEn:cl(b.powerEn,80),powerAr:cl(b.powerAr,80),
+          contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:'',plans:pl,
+          buy:bin(b.buy,prev.buy,'1'),pass:bin(b.pass,prev.pass,'0'),
+          maintenanceMode:flag(b.maintenanceMode,prev.maintenanceMode,0),
+          maintenanceMessage:strf(b.maintenanceMessage,prev.maintenanceMessage,'',300),
+          emailOrdersEnabled:flag(b.emailOrdersEnabled,prev.emailOrdersEnabled,1),
+          usdtAutoEnabled:flag(b.usdtAutoEnabled,prev.usdtAutoEnabled,1),
+          trialMode:flag(b.trialMode,prev.trialMode,0),
+          trialDays:num(b.trialDays,prev.trialDays,3,1,30),
+          expiringSoonDays:num(b.expiringSoonDays,prev.expiringSoonDays,7,1,90),
+          sessionTtlHours:num(b.sessionTtlHours,prev.sessionTtlHours,12,1,720),
+          maxLoginAttempts:num(b.maxLoginAttempts,prev.maxLoginAttempts,5,1,50),
+          checkRateLimitPerMin:num(b.checkRateLimitPerMin,prev.checkRateLimitPerMin,60,1,600)
+        });
         await st.put('cfg',c);
         return{ok:1,cfg:c};
       }
       case'arl':return{lock:over('adm:'+String(b.ip||'x'),15,900e3)};
-      case'arh':hit('adm:'+String(b.ip||'x'),900e3);return{ok:1};
+      case'arh':hit('adm:'+String(b.ip||'x'),900e3);await aud('login_fail','','',0,b.ip);return{ok:1};
       case'mlm':{
         const k='ml:'+String(b.key||''),win=Math.max(6e4,Number(b.win)||864e5),lim=Math.max(1,Number(b.lim)||1);
         let a=await st.get(k);if(!Array.isArray(a))a=[];
@@ -512,7 +544,7 @@ export class AuthDO{
         return{ok:1,codes:out,days};
       }
       case'codes':return{codes:[...(await st.list({prefix:'k:'})).values()].sort((x,y)=>y.created-x.created)};
-      case'users':return{users:[...(await st.list({prefix:'a:'})).values()].map(adm).sort((x,y)=>y.created-x.created)};
+      case'users':return{users:[...(await st.list({prefix:'a:'})).values()].map(u=>Object.assign(adm(u),{holder:u.holder||'',contact:u.contact||'',note:u.note||'',susp:u.expP!=null&&Number(u.exp)===0?1:0})).sort((x,y)=>y.created-x.created)};
       case'addDays':{
         const u=await st.get(key(b.u));if(!u)return{err:'nf'};
         const d=Number(b.days)||0;
@@ -523,6 +555,7 @@ export class AuthDO{
       }
       case'revoke':{
         const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        if(Number(u.exp)>0)u.expP=u.exp;
         u.exp=0;u.tr=1;await st.put(key(b.u),u);
         return{ok:1};
       }
@@ -543,6 +576,100 @@ export class AuthDO{
         return{ok:1};
       }
       case'delCode':await st.delete('k:'+String(b.code||'').trim().toUpperCase());return{ok:1};
+      case'aud':await aud(b.act||'?',b.tg,b.d||'',b.ok!==false,b.ip);return{ok:1};
+      case'userPatch':{
+        const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        if(b.holder!==undefined)u.holder=cl(b.holder,60);
+        if(b.contact!==undefined)u.contact=cl(b.contact,120);
+        if(b.note!==undefined)u.note=cl(b.note,300);
+        await st.put(key(b.u),u);
+        return{ok:1,user:Object.assign(adm(u),{holder:u.holder||'',contact:u.contact||'',note:u.note||''})};
+      }
+      case'unsuspend':{
+        const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        if(u.expP){u.exp=u.expP;delete u.expP}
+        u.tr=0;await st.put(key(b.u),u);
+        return{ok:1,user:adm(u)};
+      }
+      case'unlimited':{
+        const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        u.exp=Date.UTC(2099,0,1);u.paid=1;u.tr=0;delete u.expP;
+        await st.put(key(b.u),u);
+        return{ok:1,user:adm(u)};
+      }
+      case'limit':{
+        const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        const days=b.months?Math.round(Number(b.months)*30):Number(b.days)||0;
+        if(!(days>0))return{err:'bad_plan'};
+        u.exp=now+days*864e5;u.paid=1;u.tr=0;delete u.expP;
+        await st.put(key(b.u),u);
+        return{ok:1,user:adm(u)};
+      }
+      case'verifyUser':{
+        const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        return{ok:1,user:Object.assign(adm(u),{holder:u.holder||'',contact:u.contact||'',note:u.note||''})};
+      }
+      case'resetSv':{
+        const u=await st.get(key(b.u));if(!u)return{err:'nf'};
+        u.svs=[];u.sv='';await st.put(key(b.u),u);
+        return{ok:1};
+      }
+      case'overview':{
+        const us=[...(await st.list({prefix:'a:'})).values()];
+        const cfgo=(await st.get('cfg'))||{};
+        const soonD=Math.min(90,Math.max(1,parseInt(cfgo.expiringSoonDays)||7));
+        let active=0,soon=0,expired=0,unl=0,tr=0,free=0;
+        const expL=[];
+        for(const u of us){
+          const e=Number(u.exp)||0;
+          if(e>=Date.UTC(2099,0,1))unl++;
+          else if(e>now){active++;if(e-now<=soonD*864e5){soon++;expL.push({name:u.name,exp:e})}}
+          else if(e>0)expired++;
+          else if(u.tr)tr++;
+          else free++;
+        }
+        expL.sort((x,y)=>x.exp-y.exp);
+        const ks=[...(await st.list({prefix:'k:'})).values()];
+        const os=[...(await st.list({prefix:'o:'})).values()];
+        const recent=[...(await st.list({prefix:'lg:'})).values()].sort((x,y)=>y.ts-x.ts).slice(0,8);
+        return{ok:1,stats:{total:us.length,active,soon,expired,unl,trial:tr,free,
+          codes:ks.length,codesUsed:ks.filter(c=>c.used||Array.isArray(c.uses)).length,
+          orders:os.length,ordersPaid:os.filter(o=>o.st==='paid').length,ordersPending:os.filter(o=>o.st!=='paid').length},
+          expiring:expL.slice(0,6),recent};
+      }
+      case'audit':{
+        const q=String(b.q||'').toLowerCase(),act=String(b.action||'');
+        const rawOut=b.out===undefined||b.out===''?null:String(b.out);
+        const out=rawOut===null?null:(rawOut==='ok'||rawOut==='1'?1:rawOut==='fail'||rawOut==='0'?0:rawOut);
+        const size=Math.min(100,Math.max(5,parseInt(b.size)||20));
+        const page=Math.max(1,parseInt(b.page)||1);
+        let items=[...(await st.list({prefix:'lg:'})).values()];
+        items=items.filter(e=>(!q||String(e.a).toLowerCase().includes(q)||String(e.tg).toLowerCase().includes(q)||String(e.d||'').toLowerCase().includes(q))&&(!act||e.a===act)&&(out===null||Number(e.o)===out));
+        items.sort((x,y)=>y.ts-x.ts);
+        const total=items.length,pages=Math.max(1,Math.ceil(total/size));
+        return{ok:1,items:items.slice((page-1)*size,page*size),total,page:Math.min(page,pages),totalPages:pages};
+      }
+      case'auditClear':{
+        const all=await st.list({prefix:'lg:'});
+        for(const k of all.keys())await st.delete(k);
+        return{ok:1};
+      }
+      case'exportLic':{
+        const us=[...(await st.list({prefix:'a:'})).values()].sort((x,y)=>(y.created||0)-(x.created||0));
+        const fmt=String(b.format||'json');
+        const cfge=(await st.get('cfg'))||{};
+        const soonD=Math.min(90,Math.max(1,parseInt(cfge.expiringSoonDays)||7));
+        const statusOf=(u)=>{const e=Number(u.exp)||0;
+          return e>=Date.UTC(2099,0,1)?'unlimited':e>now?(e-now<=soonD*864e5?'soon':'active'):e>0?'expired':u.tr?'revoked':'free'};
+        if(fmt==='csv'){
+          const esc=(v)=>{v=v==null?'':String(v);return/^[=+\-@\t\r]/.test(v)?"'"+v:v};
+          const q=(v)=>'"'+esc(v).replace(/"/g,'""')+'"';
+          const rows=[['name','status','exp','created','paid','trial','holder','contact','note'].join(',')];
+          for(const u of us)rows.push([q(u.name),q(statusOf(u)),q(u.exp||0),q(u.created||0),q(u.paid?1:0),q(u.tr?1:0),q(u.holder||''),q(u.contact||''),q(u.note||'')].join(','));
+          return{ok:1,csv:'﻿'+rows.join('\r\n')};
+        }
+        return{ok:1,items:us.map(u=>({name:u.name,status:statusOf(u),exp:u.exp||0,created:u.created||0,paid:u.paid?1:0,tr:u.tr?1:0,holder:u.holder||'',contact:u.contact||'',note:u.note||''}))};
+      }
     }
     return{err:'bad_op'};
   }

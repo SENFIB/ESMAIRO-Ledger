@@ -8,7 +8,8 @@
   var DEFAULT_API_URL = '';
 
   // Public key of ESMA2 license codes (ECDSA P-256). Public by design.
-  var LIC_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==';
+  var LIC_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEX58jSETzbRhKGe+Iq+XtxsMfPTOHSkHblR/KwnMquuah7TVioYzLZMIliwrYMsINhGSaO7nDC/7op6YebBvoNQ==';
+  var LIC_PUB_OLD = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==';
 
   function apiUrl(path) { return DEFAULT_API_URL + path; }
 
@@ -52,9 +53,15 @@
       var m = /^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code || '').trim());
       if (!m) return { notCode: true };
       if (!root.crypto || !root.crypto.subtle) return { bad: true };
-      var key = await root.crypto.subtle.importKey('spki', b64uRaw(LIC_PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
       var payload = b64uRaw(m[1]);
-      var good = await root.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64uRaw(m[2]), payload);
+      var sig = b64uRaw(m[2]);
+      var pubs = [LIC_PUB, LIC_PUB_OLD], good = false;
+      for (var pi = 0; pi < pubs.length && !good; pi++) {
+        try {
+          var key = await root.crypto.subtle.importKey('spki', b64uRaw(pubs[pi]), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+          good = await root.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, payload);
+        } catch (e) { good = false; }
+      }
       if (!good) return { bad: true };
       var p = JSON.parse(new TextDecoder().decode(payload));
       if (!p || !p.exp) return { bad: true };
