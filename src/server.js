@@ -26,7 +26,7 @@ async function readToken(env,t){
 }
 const rpc=async(env,body)=>(await env.AUTH.get(env.AUTH.idFromName('auth4')).fetch('https://auth/rpc',{method:'POST',body:JSON.stringify(body)})).json();
 /* ESMA2 license codes: ECDSA P-256 offline-verifiable (same public key as the apps) */
-const LIC_PUB="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzc8O69zX3h+VDljmoe39CQ2TaSuQm8/ICV/SlJe/WNPRSCPCfz++czxJC0rJAT2jXlmytjkgRtGuG8lugG0P5w==";const LIC_PUB_OLD="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";   // previous keypair: codes issued before rotation stay valid
+const LIC_PUB="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEX58jSETzbRhKGe+Iq+XtxsMfPTOHSkHblR/KwnMquuah7TVioYzLZMIliwrYMsINhGSaO7nDC/7op6YebBvoNQ==";const LIC_PUB_OLD="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";   // previous keypair: codes issued before rotation stay valid
 async function esma2Verify(code){
   try{
     const m=/^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code||"").trim());
