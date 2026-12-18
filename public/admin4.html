@@ -249,6 +249,7 @@ input[type=color]{width:38px;height:34px;min-height:34px;padding:2px;border:1px 
 /* ---------- lists / rows ---------- */
 .u{display:flex;flex-direction:column;gap:10px}
 .uh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.uSel{width:16px;height:16px;accent-color:#2563eb;cursor:pointer;flex:none}
 .un{font-weight:700;font-size:16px;word-break:break-all}
 .info{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .info b{color:var(--text-soft);font-weight:700}
@@ -559,6 +560,10 @@ button span{line-height:1.35}
         </div>
         <div class="stats" id="stats"></div>
         <div class="field"><div class="input-icon-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="q" data-t-ph="search.ph" autocomplete="off"></div></div>
+        <div class="row" style="margin:8px 0;gap:12px;align-items:center;flex-wrap:wrap">
+          <label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="selAll"><span data-t="users.selAll">انتخاب همه (نمایش‌داده‌شده‌ها)</span></label>
+          <button class="btn danger" id="bulkDel" disabled><svg class="ic xs" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="users.delSel">حذف انتخاب‌شده‌ها</span> (<span id="selCnt">0</span>)</button>
+        </div>
         <div id="uList"></div>
       </section>
       <section id="tOrders" class="hide"><div class="glass" id="oStats" style="margin-bottom:12px"></div><div id="oList"></div></section>
@@ -632,6 +637,13 @@ button span{line-height:1.35}
         <div class="glass">
           <h3 data-t="set.prefs">ترجیحات</h3>
           <div class="field"><label for="sGenDays" data-t="set.genDefault">مدت پیش‌فرض ساخت کد (روز)</label><input id="sGenDays" type="number" min="1" max="3650" value="30"></div>
+        </div>
+        <div class="glass">
+          <h3 data-t="set.commerce">خرید و دسترسی</h3>
+          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="s_buy"><span data-t="set.buyOn">خرید اشتراک فعال باشد</span></label>
+          <p class="muted small" style="margin:0 0 12px" data-t="set.buyNote">وقتی غیرفعال شود، دکمه‌های خرید (ایمیلی و تتر) در برنامه و سایت پنهان می‌شوند.</p>
+          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="s_pass"><span data-t="set.passOn">محدودیت‌ها موقتاً برداشته شود (حالت رایگان)</span></label>
+          <p class="muted small" style="margin:0" data-t="set.passNote">برای چند روز اول یا دورهٔ تبلیغاتی: بدون نیاز به اشتراک، همهٔ امکانات باز است. با «خرید غیرفعال» ترکیب کنید.</p>
         </div>
         <div class="glass">
           <h3 data-t="set.security">امنیت</h3>
@@ -762,6 +774,8 @@ function logA(a,target,outcome,details){
 /* ---------- state ---------- */
 let key=sessionStorage.getItem('sen-ak')||'',users=[],codes=[],orders=[];
 let flt='all',cflt='free',q='',sort='created_desc',connOk=null;
+let usel=new Set(),uselVis=[];
+function updSel(){const el=$('#selCnt');if(el)el.textContent=num(usel.size);const bd=$('#bulkDel');if(bd)bd.disabled=!usel.size}
 async function call(op,body){return API.adminOp(op,body,key)}
 const FONTS=[['font0','Estedad,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif'],['font1','Vazirmatn,Tahoma,sans-serif'],['font2','Tahoma,sans-serif'],['font3','system-ui,-apple-system,"Segoe UI",sans-serif']];
 const ACC=['#d4af37','#4c8dff','#2fbf86','#ec5f8f','#8b6cff','#ff8a3d'];
@@ -820,12 +834,13 @@ function showBrand(){
 async function loadCfg(){
   const c=await API.getConfig();
   connOk=!!c;
-  if(c){CK.forEach((k)=>cfg[k]=c[k]||'');cfg.plans=c.plans||''}
+  if(c){CK.forEach((k)=>cfg[k]=c[k]||'');cfg.plans=c.plans||'';cfg.buy=c.buy;cfg.pass=c.pass}
   const d=$('#loginDot');
   if(d){d.className='dot '+(connOk?'ok':'bad');$('#loginTxt').textContent=connOk?L('st.connOn'):L('st.connOff')}
   showBrand();
 }
-function fillCfg(){CK.forEach((k)=>{$('#s_'+k).value=cfg[k]||''});fillPrices()}
+function fillCfg(){CK.forEach((k)=>{$('#s_'+k).value=cfg[k]||''});fillPrices();fillToggles()}
+function fillToggles(){const b=$('#s_buy'),p=$('#s_pass');if(b)b.checked=(cfg.buy!=='0');if(p)p.checked=(cfg.pass==='1')}
 /* ---- plan prices: admin-editable toman + USDT per plan (defaults = server defaults) ---- */
 const PLAN_MS=[1,3,6,9,12];
 const PLAN_DEF_USD={1:2.99,3:7.99,6:14.99,9:20.99,12:26.99};
@@ -935,8 +950,9 @@ function userCard(u,i){
     h('button',{dataset:{a:'revoke'},class:'danger',text:L('act.revoke')}),
     h('button',{dataset:{a:'del'},class:'danger',text:L('act.del')}),
     h('button',{dataset:{dr:n}},ic('i-info','xs'),L('act.details')));
+  const cb=h('input',{type:'checkbox',class:'uSel',dataset:{su:n}});cb.checked=usel.has(n);
   return h('div',{class:'glass u'},
-    h('div',{class:'uh'},h('span',{class:'un',attrs:{dir:'auto'},text:n}),
+    h('div',{class:'uh'},cb,h('span',{class:'un',attrs:{dir:'auto'},text:n}),
       h('span',{class:'row'},tr,badge(i.st==='active'?'b-ok':i.st==='soon'?'b-warn':i.st==='unl'?'b-unl':'b-bad',stIcon(i.st),stTxt(i.st)))),
     h('div',{class:'info'},h('span',{},L('u.left')+': ',h('b',{text:left})),
       h('span',{},L('u.exp')+': ',h('b',{text:exp})),
@@ -948,7 +964,9 @@ function renderUsers(){
   let list=users.map((u)=>({u,i:info(u)}))
     .filter(({u,i})=>match(i)&&(!q||u.name.toLowerCase().includes(q)||codesOf(u).some((c)=>c.code.toLowerCase().includes(q))));
   list.sort(SORTS[sort]||SORTS.created_desc);
+  uselVis=list.map(({u})=>u.name);
   const box=clear($('#uList'));
+  const sa=$('#selAll');if(sa)sa.checked=uselVis.length>0&&uselVis.every(n=>usel.has(n));
   if(!list.length){box.appendChild(emptyBox(L('users.none')));return}
   list.forEach(({u,i})=>box.appendChild(userCard(u,i)));
 }
@@ -1215,7 +1233,7 @@ async function act(a,name){
   }
   if(!r)return;
   if(r.err){logA(A,name,'fail',r.err);toast(errT(r.err));return}
-  logA(A,name,'ok',det);toast(L('msg.done'));closeDrawer();reload();
+  logA(A,name,'ok',det);toast(L('msg.done'));usel.delete(name);updSel();closeDrawer();reload();
 }
 const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);toast(L('msg.copied'))}catch{toast(L('msg.copyFail'))}};
 
@@ -1297,11 +1315,22 @@ function wire(){
   $('#refresh').onclick=()=>{reload();loadCfg().then(fillCfg);toast(L('msg.refreshed'))};
   // users
   $('#q').addEventListener('input',(e)=>{q=e.target.value.trim().toLowerCase();renderUsers()});
+  $('#selAll').onchange=(e)=>{if(e.target.checked)uselVis.forEach(n=>usel.add(n));else uselVis.forEach(n=>usel.delete(n));renderUsers();updSel()};
+  $('#bulkDel').onclick=async()=>{
+    if(!usel.size)return;
+    if(!(await askConfirm({title:L('users.delSel'),text:L('cf.delSel',{n:num(usel.size)}),danger:true,ok:L('act.del')})))return;
+    let fail=0;
+    for(const n of [...usel]){const r=await call('delUser',{u:n});if(r&&r.err)fail++}
+    usel.clear();updSel();reload();
+    if(fail)toast(errT('some_fail'));else toast(L('msg.done'));
+  };
   $('#sortSel').onchange=(e)=>{sort=e.target.value;renderUsers()};
   $('#expCsv').onclick=exportCsv;
   $('#expJson').onclick=exportJson;
   $('#newLicBtn').onclick=openCreate;
   $('#uList').addEventListener('click',(e)=>{
+    const s=e.target.closest('input.uSel');
+    if(s){s.checked?usel.add(s.dataset.su):usel.delete(s.dataset.su);updSel();return}
     const c=e.target.closest('button[data-cc]');if(c){copy(c.dataset.cc);return}
     const d=e.target.closest('button[data-dr]');if(d){openDrawer(d.dataset.dr);return}
     const b=e.target.closest('button[data-a]');
@@ -1397,13 +1426,13 @@ function wire(){
   };
   // settings
   $('#sSave').onclick=async()=>{
-    const b={};CK.forEach((k)=>{b[k]=$('#s_'+k).value});b.plans=collectPrices();
+    const b={};CK.forEach((k)=>{b[k]=$('#s_'+k).value});b.plans=collectPrices();b.buy=$('#s_buy').checked?'1':'0';b.pass=$('#s_pass').checked?'1':'0';
     const site=b.site.trim();
     if(site&&!/^https?:\/\/[^\s"']{3,}$/i.test(site)){toast(L('set.siteErr'));return}
     b.site=site;
     const r=await call('setCfg',b);
     if(r.err||!r.cfg){logA('a.cfg','—','fail',r.err||'server');toast(errT(r.err));return}
-    CK.forEach((k)=>cfg[k]=r.cfg[k]||'');cfg.plans=r.cfg.plans||'';fillCfg();showBrand();
+    CK.forEach((k)=>cfg[k]=r.cfg[k]||'');cfg.plans=r.cfg.plans||'';if(r.cfg.buy!=null)cfg.buy=r.cfg.buy;if(r.cfg.pass!=null)cfg.pass=r.cfg.pass;fillCfg();showBrand();
     logA('a.cfg','—','ok');toast(L('set.saved'));
   };
   $('#sGenDays').addEventListener('change',(e)=>saveGenDays(e.target.value));

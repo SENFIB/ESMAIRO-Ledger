@@ -228,6 +228,15 @@
   }
   .dialog h3{ margin:0 0 8px; font-size:17px; }
   .dialog .acts{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  /* language dialog — solid high-contrast card, readable over any background */
+  .langdlg{ background:#0e1626; border:1px solid #2b3a55; color:#e9eefb; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .langdlg h3{ color:#fff; text-align:center; margin:0 0 12px; font-size:17px; }
+  .langdlg .acts{ flex-direction:column; gap:8px; }
+  .langdlg .langopt{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:12px; background:#16213a; border:1px solid #2b3a55; color:#e9eefb; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .langdlg .langopt:hover{ background:#1d2a47; }
+  .langdlg .langopt.on{ background:#2563eb; border-color:#3b82f6; color:#fff; }
+  .langdlg .btn.secondary{ background:#16213a; border:1px solid #2b3a55; color:#e9eefb; }
+  .langdlg .btn.secondary:hover{ background:#1d2a47; }
   /* ---- report bars ---- */
   .bars{ display:flex; flex-direction:column; gap:7px; margin-top:8px; }
   .barRow{ display:flex; align-items:center; gap:8px; font-size:13px; }
@@ -819,6 +828,7 @@ const T = {
   rtOff: tr3("غیرفعال","Off","إيقاف"),
   /* language dialog */
   langPick: tr3("انتخاب زبان","Choose language","اختر اللغة"),
+  buyOff: tr3("خرید در حال حاضر غیرفعال است","Purchasing is currently disabled","الشراء معطّ حالياً"),
   /* wipe all local data */
   wipeT: tr3("پاک کردن کامل اطلاعات دستگاه","Clear all data on this device","مسح كل بيانات الجهاز"),
   wipeSub: tr3("اطلاعات ذخیره‌شده، تنظیمات و ورود حساب را کامل پاک می‌کند","Deletes all saved data, settings and account sign-in","يحذف كل البيانات المحفوظة والإعدادات وتسجيل الدخول"),
@@ -1421,6 +1431,8 @@ function updateFoot(){
     `<div style="margin-top:2px;color:var(--primary);font-weight:700">${esc(poweredBy())}</div>`;
 }
 function siteUrl(){ return String(appCfg.site || "").trim(); }
+function buyOn(){ return String(appCfg.buy || "1") !== "0"; }   // admin: purchase enabled
+function freePass(){ return String(appCfg.pass || "0") === "1"; } // admin: restrictions lifted (grace/promo days)
 function applyBg(){
   const b = document.body, bg = state.bg;
   b.classList.remove("has-bg");
@@ -1522,6 +1534,10 @@ async function licVerify(code){
 }
 async function refreshLicense(){
   lic.checking = true;
+  if (freePass()){   // admin lifted restrictions — nothing to enforce, never gate
+    lic.active = true; lic.needNet = false; lic.checking = false;
+    return;
+  }
   // local license first — synchronous truth, no network, never creates anything
   const loc = licLocalGet();
   const now = Date.now();
@@ -1646,10 +1662,10 @@ async function ledActivate(code, m){
   msg(m, L("noConn"), false);
   return false;
 }
-function restricted(){ return !lic.active; }   // fail-closed, same as Android
+function restricted(){ return !freePass() && !lic.active; }   // fail-closed unless admin free-pass
 /* hard lock: a purchased license ran out (or the device clock was rolled back)
    and the online re-check could not confirm it — EVERYTHING stays locked */
-function hardLock(){ return !!(lic.needNet && !lic.active && !lic.unlimited); }
+function hardLock(){ return !freePass() && !!(lic.needNet && !lic.active && !lic.unlimited); }
 let netGateShown = false;
 function ledErrText(r, rateKey){
   if (!r) return L("offline");
@@ -1681,7 +1697,7 @@ function openGate(){
       <div class="acts">
         ${net ? `<button class="btn" id="gateRetry">${esc(L("gateRetry"))}</button>` : ""}
         <button class="btn ${net ? "secondary" : ""}" id="gateAct">${esc(L("activate"))}</button>
-        <button class="btn secondary" id="gateBuy">${esc(L("buySub"))}</button>
+        ${buyOn() ? `<button class="btn secondary" id="gateBuy">${esc(L("buySub"))}</button>` : ""}
         ${net ? "" : `<button class="btn secondary" id="gateLater">${esc(L("later"))}</button>`}
       </div>
     </div>`;
@@ -1689,7 +1705,8 @@ function openGate(){
   const m = $("#gateMsg", ov);
   const later = $("#gateLater", ov);
   if (later) later.onclick = () => ov.remove();
-  $("#gateBuy", ov).onclick = () => { ov.remove(); state.tab = "settings"; state.accPage = "premium"; save(); render(); };
+  const gb = $("#gateBuy", ov);
+  if (gb) gb.onclick = () => { ov.remove(); state.tab = "settings"; state.accPage = "premium"; save(); render(); };
   const rt = $("#gateRetry", ov);
   if (rt) rt.onclick = async () => {
     rt.disabled = true; msg(m, "...", true);
@@ -1712,12 +1729,12 @@ function openLangDialog(){
   ov.className = "overlay";
   const opts = [["fa","فارسی"],["en","English"],["ar","العربية"]];
   ov.innerHTML = `
-    <div class="dialog">
+    <div class="dialog langdlg">
       <h3>${esc(L("langPick"))}</h3>
-      <div class="acts" style="flex-direction:column">
-        ${opts.map(([k,n]) => `<button class="btn ${state.lang===k?"":"secondary"}" data-lg="${k}" style="width:100%;text-align:center">${n}${state.lang===k?" ✓":""}</button>`).join("")}
+      <div class="acts">
+        ${opts.map(([k,n]) => `<button class="langopt ${state.lang===k?"on":""}" data-lg="${k}" dir="auto"><span>${n}</span><span>${state.lang===k?"✓":""}</span></button>`).join("")}
       </div>
-      <div class="acts"><button class="btn secondary" id="lgCancel">${esc(L("cancel"))}</button></div>
+      <div class="acts"><button class="btn secondary" id="lgCancel" style="width:100%">${esc(L("cancel"))}</button></div>
     </div>`;
   document.body.appendChild(ov);
   $("#lgCancel", ov).onclick = () => ov.remove();
@@ -6314,6 +6331,7 @@ async function ledMailReq(u, email, plan){
   return await ledPost("/api/subscribe-mail", { user: u, email: email, months: plan.plan }, null);
 }
 async function startUsdt(u, plan, isRenew, priceLabel, m){
+  if (!buyOn()){ toast(L("buyOff")); return; }
   const r = await ledPost("/api/order", {username: u, plan: plan.plan, term: plan.term, amount: plan.usdt, renew: !!isRenew}, null);
   if (!r || r.ok !== 1 || !r.address || !r.orderId){ msg(m, L("orderFail"), false); return; }
   msg(m, "✓ " + priceLabel + " → " + r.address, true);
@@ -6347,6 +6365,7 @@ function renderPremium(root){
     if (lic.active && !lic.trial){
       box.innerHTML = `<p class="chip on" style="display:inline-block">${esc(L("activeUntil"))}${esc(lic.exp)}</p>`;
     }
+    if (!buyOn()){ box.innerHTML += `<p class="empty" style="margin-top:8px">${esc(L("buyOff"))}</p>`; return; }
     const rows = plans.map((p, i) => {
       const price = ledPrice(p);
       return `<li>
@@ -6734,10 +6753,9 @@ async function readZipJson(buf){
 /* ================= boot ================= */
 applyBg();
 render();
-loadAppCfg().then(() => { try{ if (state.tab === "settings") render(); }catch(e){} });
+loadAppCfg().then(() => { try{ if (state.tab === "settings") render(); }catch(e){} refreshLicense(); });
 setInterval(tickClock, 1000);
 setInterval(noteCheck, 1000);
-refreshLicense();
 if (state.weather && state.weather.temp != null){ /* chip painted on render */ }
 window.addEventListener("beforeunload", save);
 </script>
