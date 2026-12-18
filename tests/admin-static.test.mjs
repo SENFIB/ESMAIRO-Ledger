@@ -1,6 +1,6 @@
 // admin-static.test.mjs — static checks for the admin panel (per spec: no innerHTML,
 // no foreign product names, EN/FA/AR translation-key completeness, JS syntax).
-import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -80,6 +80,17 @@ check(nl(readFileSync(join(root, 'public/js/i18n.js'), 'utf8')), 'js/i18n.js par
 console.log('[6] no console output of secrets');
 ok(!/console\.(log|debug|info|warn|error)\s*\(/.test(scriptSrc) && !/console\.(log|debug|info|warn|error)\s*\(/.test(apiJs),
    'no console.* calls in admin scripts (key never logged)');
+
+console.log('[7] no external CDN/resources (spec: vanilla, self-hosted, no CDN)');
+const extRes = [];
+for (const m of html.matchAll(/<link[^>]+href="(https?:\/\/[^"]+)"/g)) extRes.push(m[0]);
+for (const m of html.matchAll(/<script[^>]+src="(https?:\/\/[^"]+)"/g)) extRes.push(m[0]);
+ok(extRes.length === 0, 'no external <link>/<script> resources' + (extRes.length ? ' — found: ' + extRes.join(' | ') : ''));
+const styleBlocks = [...html.matchAll(/<style>[\s\S]*?<\/style>/g)].map(m => m[0]).join('\n');
+const cssExt = styleBlocks.match(/url\(\s*['"]?https?:/g) || [];
+ok(cssExt.length === 0, 'no external url() in inline CSS' + (cssExt.length ? ' — ' + cssExt.join(',') : ''));
+ok(existsSync(join(root, 'public/fonts/vazirmatn/Vazirmatn-font-face.css')), 'self-hosted Vazirmatn font css present');
+ok(existsSync(join(root, 'public/fonts/vazirmatn/fonts/webfonts/Vazirmatn-Regular.woff2')), 'self-hosted Vazirmatn woff2 files present');
 
 console.log(failed === 0 ? '\nADMIN STATIC: ALL PASS' : `\nADMIN STATIC: ${failed} FAILED`);
 process.exit(failed === 0 ? 0 : 1);
