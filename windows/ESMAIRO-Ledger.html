@@ -1516,7 +1516,8 @@ async function idbGet(k){
 /* ---- local offline license codes: ECDSA P-256, public key embedded ----
    Codes are issued by the seller's generator (private key never ships in the app).
    Activation is100% local — no connection, no account, no license is auto-created. */
-const LIC_PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";
+const LIC_PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzc8O69zX3h+VDljmoe39CQ2TaSuQm8/ICV/SlJe/WNPRSCPCfz++czxJC0rJAT2jXlmytjkgRtGuG8lugG0P5w==";
+const LIC_PUB_OLD = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";   // previous keypair: codes issued before rotation stay valid
 function b64uRaw(s){
   s = String(s).replace(/-/g, "+").replace(/_/g, "/");
   while (s.length % 4) s += "=";
@@ -1536,9 +1537,15 @@ async function licVerify(code){
     const m = /^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code || "").trim());
     if (!m) return { ok: false, format: false };        // not our format → maybe a legacy server code
     if (!crypto.subtle) return { ok: false, format: false };   // no WebCrypto here → fall through to the server check
-    const key = await crypto.subtle.importKey("spki", b64uRaw(LIC_PUB), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
     const payloadBytes = b64uRaw(m[1]);            // signature covers the raw payload bytes
-    const good = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64uRaw(m[2]), payloadBytes);
+    const sigBytes = b64uRaw(m[2]);
+    let good = false;
+    for (const pub of [LIC_PUB, LIC_PUB_OLD]){      // current key, then the previous one
+      try{
+        const key = await crypto.subtle.importKey("spki", b64uRaw(pub), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+        if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, sigBytes, payloadBytes)){ good = true; break; }
+      }catch(e){}
+    }
     if (!good) return { ok: false, format: true };
     const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
     if (!payload || !payload.exp) return { ok: false, format: true };

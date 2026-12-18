@@ -26,19 +26,36 @@ async function readToken(env,t){
 }
 const rpc=async(env,body)=>(await env.AUTH.get(env.AUTH.idFromName('auth4')).fetch('https://auth/rpc',{method:'POST',body:JSON.stringify(body)})).json();
 /* ESMA2 license codes: ECDSA P-256 offline-verifiable (same public key as the apps) */
-const LIC_PUB="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";
+const LIC_PUB="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzc8O69zX3h+VDljmoe39CQ2TaSuQm8/ICV/SlJe/WNPRSCPCfz++czxJC0rJAT2jXlmytjkgRtGuG8lugG0P5w==";const LIC_PUB_OLD="MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDLnuoDJ2EybC9alkxlQ4oZmGhl/w+SnLSqspRSA8vGyHOaieeiMyZRkKwrLUDs2UJ9XYyNQtTdDLQu5xCCMXjg==";   // previous keypair: codes issued before rotation stay valid
 async function esma2Verify(code){
   try{
     const m=/^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code||"").trim());
     if(!m)return null;
-    const key=await crypto.subtle.importKey("spki",unb64u(LIC_PUB),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
-    const payload=unb64u(m[1]);
-    if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,unb64u(m[2]),payload))return null;
+    const payload=unb64u(m[1]),sig=unb64u(m[2]);
+    let good=false;
+    for(const pub of[LIC_PUB,LIC_PUB_OLD]){   // current key, then the previous one
+      try{
+        const key=await crypto.subtle.importKey("spki",unb64u(pub),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+        if(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,sig,payload)){good=true;break}
+      }catch(e){}
+    }
+    if(!good)return null;
     const p=JSON.parse(D.decode(payload));
     if(!p||!p.exp)return null;
     return{exp:String(p.exp)};
   }catch(e){return null}
 }
+/* sign a license payload with the worker secret LIC_PRIV (PKCS8 base64) → ESMA2 code */
+const esma2Sign=async(env,payload)=>{
+  const raw=String(env.LIC_PRIV||'').replace(/-----[^-]+-----/g,'').replace(/\s+/g,'');
+  if(!raw)return null;
+  try{
+    const key=await crypto.subtle.importKey('pkcs8',unb64u(raw),{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+    const data=E.encode(JSON.stringify(payload));
+    const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,data);
+    return'ESMA2-'+b64u(data)+'.'+b64u(sig);
+  }catch(e){return null}
+};
 function ice(env){
   const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
   if(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS){
@@ -79,7 +96,7 @@ async function api(req,env,url){
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
   if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||'',buy:c.buy||'1',pass:c.pass||'0'})}
-  if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
+  if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req),signKeySet:!!env.LIC_PRIV});
   if(p.startsWith('/api/admin/')){
     const aip=req.headers.get('cf-connecting-ip')||'x';
     if((await rpc(env,{op:'arl',ip:aip})).lock)return json({err:'rate'},429);
@@ -474,6 +491,15 @@ export class AuthDO{
       case'gen':{
         const days=Math.min(365000,Math.max(1,parseInt(b.days)||30));
         const count=Math.min(100,Math.max(1,parseInt(b.count)||1));
+        if(b.signed){
+          const exp=new Date(now+days*864e5).toISOString().slice(0,10),codes=[];
+          for(let i=0;i<count;i++){
+            const c=await esma2Sign(this.env,{exp,j:randTok()});
+            if(!c)return{err:'no_key'};
+            codes.push(c);
+          }
+          return{ok:1,codes,days,signed:1};
+        }
         const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',out=[];
         for(let i=0;i<count;i++){
           const r=crypto.getRandomValues(new Uint8Array(12));
@@ -1163,3 +1189,5 @@ export class RoomDO{
   }
   async webSocketError(ws){this.gone(ws,1006)}
 }
+
+export{b64u,unb64u,esma2Sign,esma2Verify,LIC_PUB};
