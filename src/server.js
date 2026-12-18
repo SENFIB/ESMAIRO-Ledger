@@ -139,6 +139,7 @@ async function api(req,env,url){
     if((await rpc(env,{op:'mlm',key:'chk:'+await ipH(ip),win:6e4,lim})).err)return json({error:'rate'},429);
     const did=String(url.searchParams.get('did')||dev||'').slice(0,64);
     const reclaim=url.searchParams.get('reclaim')==='1'?1:0;
+    await rpc(env,{op:'chkbump'});
     const r=await rpc(env,{op:'codeLocal',code:k,did,reclaim});
     if(r.err==='used_code'&&r.full)return json({error:'DEVICE_SLOT_TAKEN'},409);
     if(r.err)return json({error:r.err},r.err==='expired'?410:400);
@@ -663,7 +664,21 @@ export class AuthDO{
         return{ok:1};
       }
       case'delCode':await st.delete('k:'+String(b.code||'').trim().toUpperCase());return{ok:1};
-      case'aud':await aud(b.act||'?',b.tg,b.d||'',b.ok!==false,b.ip);return{ok:1};
+      case'chkbump':{
+          const d=new Date().toISOString().slice(0,10);
+          const last=(await st.get('chk:last'))||'';
+          if(last&&last!==d)await st.delete('chk:'+last);
+          const c=(await st.get('chk:'+d))||{n:0};
+          c.n=(c.n||0)+1;
+          await st.put('chk:'+d,c);await st.put('chk:last',d);
+          return{ok:1};
+        }
+        case'chkget':{
+          const d=new Date().toISOString().slice(0,10);
+          const c=(await st.get('chk:'+d))||{n:0};
+          return{ok:1,n:c.n||0};
+        }
+        case'aud':await aud(b.act||'?',b.tg,b.d||'',b.ok!==false,b.ip);return{ok:1};
       case'txClaim':{const k='t:'+String(b.tx||'');if(await st.get(k))return{err:'used_tx'};await st.put(k,{at:now,of:String(b.of||'').slice(0,20)});return{ok:1}}
       case'txDrop':{await st.delete('t:'+String(b.tx||''));return{ok:1}}
       case'userPatch':{
@@ -721,9 +736,18 @@ export class AuthDO{
         const ks=[...(await st.list({prefix:'k:'})).values()];
         const os=[...(await st.list({prefix:'o:'})).values()];
         const recent=[...(await st.list({prefix:'lg:'})).values()].sort((x,y)=>y.ts-x.ts).slice(0,8);
+        let sessions=0;
+        const ttlH=Math.min(720,Math.max(1,parseInt(cfgo.sessionTtlHours)||12));
+        for(const u of us){
+          if(!Array.isArray(u.svs))continue;
+          for(const sv of u.svs)if(sv&&sv.at&&now-sv.at<ttlH*3600e3)sessions++;
+        }
+        const chkDay=new Date(now).toISOString().slice(0,10);
+        const chkRec=(await st.get('chk:'+chkDay))||{n:0};
         return{ok:1,stats:{total:us.length,active,soon,expired,unl,trial:tr,free,
           codes:ks.length,codesUsed:ks.filter(c=>c.used||Array.isArray(c.uses)).length,
-          orders:os.length,ordersPaid:os.filter(o=>o.st==='paid').length,ordersPending:os.filter(o=>o.st!=='paid').length},
+          orders:os.length,ordersPaid:os.filter(o=>o.st==='paid').length,ordersPending:os.filter(o=>o.st!=='paid').length,
+          checks24h:chkRec.n||0,sessions},
           expiring:expL.slice(0,6),recent};
       }
       case'audit':{
