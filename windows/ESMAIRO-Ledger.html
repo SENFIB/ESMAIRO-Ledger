@@ -1391,9 +1391,17 @@ if (window.matchMedia){
 /* ---------------- server + license (same as Android) ---------------- */
 const SERVER = "https://esmairo-admin-ledger.pocof5-2302.workers.dev";
 let appCfg = {};
-async function loadAppCfg(){ try{ const c = await (await fetch(SERVER + "/api/config")).json(); if (c && typeof c === "object") appCfg = c; }catch(e){} }
+async function loadAppCfg(){ try{ const c = await (await fetch(SERVER + "/api/config")).json(); if (c && typeof c === "object") appCfg = c; }catch(e){} updateFoot(); }
 function cfgPick(base){ const k = state.lang === "en" ? base + "En" : state.lang === "ar" ? base + "Ar" : base; const v = String(appCfg[k] || "").trim(); return v || String(appCfg[base] || "").trim(); }
-function poweredBy(){ const t = cfgPick("power"); if (t) return t; return state.lang === "en" ? "Powered by Ismail" : state.lang === "ar" ? "مدعوم من إسماعيل" : "قدرت گرفته از اسماعیل"; }
+const APP_VER = "1.0.1";   /* bump every release: patch digit 0-9 only — after x.y.9 comes x.(y+1).0 (never x.y.10) */
+function poweredBy(){ const t = cfgPick("power"); if (t) return t; return state.lang === "en" ? "Powered by ESMAIRO" : state.lang === "ar" ? "مدعوم من ESMAIRO" : "قدرت گرفته از اسمایرو"; }
+/* footer: data note → version → powered-by (admin-configurable via /api/config power*) */
+function updateFoot(){
+  const f = $("#foot"); if (!f) return;
+  f.innerHTML = esc(L("foot")) +
+    `<div style="margin-top:5px">${esc(L("version"))} ${APP_VER}</div>` +
+    `<div style="margin-top:2px;color:var(--primary);font-weight:700">${esc(poweredBy())}</div>`;
+}
 function siteUrl(){ return String(appCfg.site || "").trim(); }
 function applyBg(){
   const b = document.body, bg = state.bg;
@@ -1689,7 +1697,7 @@ function renderHeader(){
   const wx = state.weather;
   $("#wxChip").textContent = (wx && wx.temp != null) ? Math.round(wx.temp) + "°" : "--°";
   $("#wxChip").title = wx && wx.place ? wx.place : L("tWeather");
-  $("#foot").textContent = L("foot");
+  updateFoot();
   document.documentElement.lang = state.lang;
   document.documentElement.dir = DIRS[LANG_IDX[state.lang]];
 }
@@ -6046,7 +6054,7 @@ function renderSettings(root){
     ["lang","🌐", L("langT"), L("langName")],
     ["look","🎨", L("appearT"), L("colorT") + " · " + L("autoTh")],
     ["wipe","🧨", L("wipeT"), L("wipeSub")],
-    ["about","ℹ️", L("aboutT"), L("version") + " 1.0"]
+    ["about","ℹ️", L("aboutT"), L("version") + " " + APP_VER]
   ];
   root.innerHTML = `
     <div class="card">
@@ -6304,7 +6312,7 @@ function renderAbout(root){
       <img class="aboutLogo" src="icon.png" alt="" onerror="this.style.display='none'">
       <h2 style="justify-content:center">ESMAIRO Ledger</h2>
       <p class="hint">${esc(L("aboutBody"))}</p>
-      <p class="hint">${esc(L("version"))} 1.0 · Windows</p>
+      <p class="hint">${esc(L("version"))} ${APP_VER}</p>
       <p class="hint" style="color:var(--primary);font-weight:700;margin:4px 0 0">${esc(poweredBy())}</p>
     </div>`;
   settingsBack(root, L("aboutT"), body, null);

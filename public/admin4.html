@@ -598,7 +598,7 @@ button span{line-height:1.35}
         <div class="glass">
           <h3 data-t="set.brandTitle">نام و متن‌های برنامه</h3>
           <p class="muted small" style="margin-bottom:10px" data-t="set.help1"></p>
-          <div class="prev"><b id="pvB">ESMAIRO Admin Ledger</b><span id="pvP">قدرت گرفته از اسماعیل</span></div>
+          <div class="prev"><b id="pvB">ESMAIRO Admin Ledger</b><span id="pvP">قدرت گرفته از اسمایرو</span></div>
           <div class="sub" data-t="set.nameT">نام برنامه</div>
           <div class="grid3">
             <div class="field"><label for="s_brand">فارسی</label><input id="s_brand" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
@@ -607,9 +607,9 @@ button span{line-height:1.35}
           </div>
           <div class="sub" data-t="set.powerT">متن «قدرت گرفته از …»</div>
           <div class="grid3">
-            <div class="field"><label for="s_power">فارسی</label><input id="s_power" maxlength="80" placeholder="قدرت گرفته از اسماعیل"></div>
-            <div class="field"><label for="s_powerEn">English</label><input id="s_powerEn" dir="ltr" maxlength="80" placeholder="Powered by Ismail"></div>
-            <div class="field"><label for="s_powerAr">عربي</label><input id="s_powerAr" maxlength="80" placeholder="مدعوم من إسماعيل"></div>
+            <div class="field"><label for="s_power">فارسی</label><input id="s_power" maxlength="80" placeholder="قدرت گرفته از اسمایرو"></div>
+            <div class="field"><label for="s_powerEn">English</label><input id="s_powerEn" dir="ltr" maxlength="80" placeholder="Powered by ESMAIRO"></div>
+            <div class="field"><label for="s_powerAr">عربي</label><input id="s_powerAr" maxlength="80" placeholder="مدعوم من ESMAIRO"></div>
           </div>
           <div class="sub" data-t="set.other">متن‌های دیگر</div>
           <div class="field"><label for="s_contact" data-t="set.contact">متن تماس</label><input id="s_contact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
@@ -812,7 +812,7 @@ function showBrand(){
   $('#ttl').textContent=b+' · '+L('ttl.suffix');
   document.title=b+' · '+L('ttl.suffix');
   $('#pvB').textContent=b;
-  $('#pvP').textContent=cfg.power||'قدرت گرفته از اسماعیل';
+  $('#pvP').textContent=cfg.power||'قدرت گرفته از اسمایرو';
 }
 async function loadCfg(){
   const c=await API.getConfig();

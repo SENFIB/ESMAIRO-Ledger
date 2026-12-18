@@ -5,9 +5,6 @@ name: Deploy Web (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths:
-      - 'windows/ESMAIRO-Ledger.html'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
