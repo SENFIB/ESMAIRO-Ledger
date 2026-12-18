@@ -36,13 +36,14 @@ function hl(tag, props) {
     else if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]);
     else e.setAttribute(k, v === true ? '' : v);
   }
-  for (let i = 2; i < arguments.length; i++) {
-    const c = arguments[i];
-    if (c == null || c === false) continue;
-    if (Array.isArray(c)) c.forEach((x) => e.appendChild(x));
-    else e.appendChild(c);
-  }
+  for (let i = 2; i < arguments.length; i++) ap(e, arguments[i]);
   return e;
+}
+function ap(e, c) {
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach((x) => ap(e, x)); return; }
+  if (typeof c === 'string' || typeof c === 'number') { e.appendChild(document.createTextNode(String(c))); return; }
+  e.appendChild(c);
 }
 
 /* ---------- table ---------- */

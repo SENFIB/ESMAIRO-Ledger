@@ -31,7 +31,7 @@ function kpiData() {
 }
 
 async function loadWatch() {
-  const box = $('#ovWatch'); if (!box) return;
+  const box = $('#ovWatchList'); if (!box) return;
   const errBox = $('#ovErr');
   try {
     const r = await call('overview');
