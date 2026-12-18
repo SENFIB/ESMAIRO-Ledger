@@ -78,7 +78,7 @@ async function api(req,env,url){
   const devH=String(req.headers.get('x-sen-dev')||'');
   const dev=DEV_RE.test(devH)?devH:'';
   const FREE=isFree(req);
-  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||''})}
+  if(p==='/api/config'){let c={};try{c=await getCfg(env)}catch{}return json({contact:c.contact||env.CONTACT_TEXT||'',brand:c.brand||'',brandEn:c.brandEn||'',brandAr:c.brandAr||'',power:c.power||'',powerEn:c.powerEn||'',powerAr:c.powerAr||'',site:c.site||'',plans:c.plans||''})}
   if(p==='/api/debug')return json({v:4,adminKeySet:!!env.ADMIN_KEY,tokenSecretSet:!!env.TOKEN_SECRET,turnSet:!!(env.TURN_HOST&&env.TURN_USER&&env.TURN_PASS),ed:edOf(req)});
   if(p.startsWith('/api/admin/')){
     const aip=req.headers.get('cf-connecting-ip')||'x';
@@ -110,10 +110,10 @@ async function api(req,env,url){
     if(!_mail(email))return json({err:'bad_email'},400);
     if(!/^(1|3|6|9|12)$/.test(months))return json({err:'bad_plan'},400);
     const ip=req.headers.get('cf-connecting-ip')||'x';
-    if((await rpc(env,{op:'mlm',key:'sml:'+email.toLowerCase(),win:864e5,lim:1})).err)return json({err:'rate'},429);
+    if((await rpc(env,{op:'mlm',key:'sml:'+email.toLowerCase(),win:8064e5,lim:1})).err)return json({err:'rate'},429);
     if((await rpc(env,{op:'mlm',key:'smlip:'+ip,win:864e5,lim:2})).err)return json({err:'rate'},429);
     const txt=['درخواست خرید اشتراک پرمیوم — ESMAIRO Ledger','','ایمیل خریدار: '+email,'نام کاربری در برنامه: '+(user||'—'),'پلن: '+months+' ماه','تاریخ (UTC): '+new Date().toISOString(),'IP: '+ip,'','(این درخواست از داخل برنامه ارسال شده است)'].join('\n');
-    if(!await _send('efmfib.1373@gmail.com','خرید اشتراک پرمیوم — ESMAIRO Ledger',txt))return json({err:'send'},502);
+    if(!await _send('efmfib.1373@gmail.com','خرید اشتراک برنامه',txt))return json({err:'send'},502);
     return json({ok:1});
   }
   if(p==='/api/feedback'){
@@ -145,7 +145,24 @@ async function api(req,env,url){
   if(p==='/api/me'){const r=await rpc(env,{op:'me',...ctx});return json(r,r.err?401:200)}
   if(p==='/api/redeem'){const r=await rpc(env,{op:'redeem',...ctx,code:body.code});return json(r,r.err?code(r):200)}
   if(p==='/api/nick'){const r=await rpc(env,{op:'setNick',...ctx,nick:body.nick});return json(r,r.err?code(r):200)}
-  if(p==='/api/plans'){const on=addrOk(env);return json({on,addr:on?env.USDT_ADDRESS:'',plans:planList(env),irt:irtMap(env)})}
+  if(p==='/api/plans'){
+    const on=addrOk(env);
+    let pl=planList(env);
+    try{
+      const c=await getCfg(env);
+      if(c&&c.plans){
+        const o=JSON.parse(c.plans), im=irtMap(env);
+        pl=pl.map(x=>{
+          const q=o[x.m]||{};
+          return {m:x.m,
+            usdt:isFinite(+q.usdt)&&+q.usdt>0?+q.usdt:x.usdt,
+            irt:isFinite(+q.irt)&&+q.irt>0?+q.irt:(im[x.m]||0),
+            days:x.days};
+        });
+      }
+    }catch(e){}
+    return json({on,addr:on?env.USDT_ADDRESS:'',plans:pl,irt:irtMap(env)})
+  }
   if(p==='/api/order'){
     if(!addrOk(env))return json({err:'pay_off'},400);
     const pl=planList(env).find((x)=>x.m===parseInt(body.months));
@@ -243,7 +260,8 @@ export class AuthDO{
       if(!list.length&&u.sv)list=[{s:u.sv,at:now,did:''}];
       if(d)list=list.filter(x=>!(x&&x.did&&x.did===d));
       list.push({s,did:d,at:now});
-      while(list.length>3)list.shift();
+      const unl=(u.exp||0)>=Date.UTC(2099,0,1);
+      while(list.length>(unl?50:3))list.shift();
       u.svs=list;u.sv=s; };
     const other=(u)=>{ const s=String(b.s||''); if(Array.isArray(u.svs)&&u.svs.length)return !u.svs.some(x=>x&&x.s===s); return !!(u.sv&&s!==u.sv); };
     const check=(n,p)=>{
@@ -274,7 +292,9 @@ export class AuthDO{
       case'cfg':return{cfg:(await st.get('cfg'))||{}};
       case'setCfg':{
         const su=cl(b.site,200);
-        const c={brand:cl(b.brand,30),brandEn:cl(b.brandEn,30),brandAr:cl(b.brandAr,30),power:cl(b.power,80),powerEn:cl(b.powerEn,80),powerAr:cl(b.powerAr,80),contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:''};
+        let pl='';
+        try{ const o=JSON.parse(String(b.plans||'')); if(o&&typeof o==='object'&&!Array.isArray(o))pl=JSON.stringify(o).slice(0,600); }catch(e){}
+        const c={brand:cl(b.brand,30),brandEn:cl(b.brandEn,30),brandAr:cl(b.brandAr,30),power:cl(b.power,80),powerEn:cl(b.powerEn,80),powerAr:cl(b.powerAr,80),contact:cl(b.contact,300),site:/^https?:\/\/[^\s"']{3,}$/i.test(su)?su:'',plans:pl};
         await st.put('cfg',c);
         return{ok:1,cfg:c};
       }
@@ -340,25 +360,41 @@ export class AuthDO{
             const k1='k:ESM-'+f,k2='k:SEN-'+f;
             c=await st.get(k1);if(c)ck=k1;else{c=await st.get(k2);if(c)ck=k2}}
         }
-        if(!c)return{err:'bad_code'};
-        const days=Math.min(3650,Math.max(1,parseInt(c.days)||30));
+        if(!c){
+          /* ESMA2 offline codes are not in the DB — verify signature and return
+             the signed expiry + server time (anti clock-rollback anchor) */
+          if(code.startsWith('ESMA2-')){
+            const v=await esma2Verify(code);
+            if(!v)return{err:'bad_code'};
+            const e=Date.parse(v.exp+'T20:29:59Z');
+            if(!isFinite(e))return{err:'bad_code'};
+            if(e<now)return{err:'expired'};
+            return{ok:1,days:Math.max(1,Math.ceil((e-now)/864e5)),t:now,exp:e};
+          }
+          return{err:'bad_code'};
+        }
+        const daysRaw=Math.max(1,parseInt(c.days)||30);
+        const unlimited=daysRaw>=36500;
+        const days=Math.min(unlimited?365000:3650,daysRaw);
         const did=String(b.did||'').slice(0,64);
         if(c.used||Array.isArray(c.uses)){
           let list=Array.isArray(c.uses)&&c.uses.length?c.uses.slice():(c.used?[{did:'',at:c.used.at||now}]:[]);
           const has=did?list.some(x=>x&&x.did===did):list.some(x=>x&&x.did==='');
           if(!has){
-            if(list.length>=3)return{err:'used_code',full:1};
+            if(list.length>=3&&!unlimited)return{err:'used_code',full:1};
             list.push({did,at:now});
           }
-          c.uses=list.slice(-3);
+          c.uses=list.slice(unlimited?49:2);
           c.used={by:'local',at:now};
           await st.put(ck,c);
-          return{ok:1,days};
+          const mine=list.filter(x=>x&&x.did===did).map(x=>Number(x.at)||now);
+          const expMs=unlimited?(now+days*864e5):(mine.length?(Math.min(...mine)+days*864e5):(now+days*864e5));
+          return{ok:1,days,t:now,exp:expMs};
         }
         c.used={by:'local',at:now};
         c.uses=[{did,at:now}];
         await st.put(ck,c);
-        return{ok:1,days};
+        return{ok:1,days,t:now,exp:now+days*864e5};
       }
       case'redeem':{
         const raw=String(b.code||'').trim();
@@ -435,7 +471,7 @@ export class AuthDO{
       }
       case'delOrder':await st.delete('o:'+String(b.id||''));return{ok:1};
       case'gen':{
-        const days=Math.min(3650,Math.max(1,parseInt(b.days)||30));
+        const days=Math.min(365000,Math.max(1,parseInt(b.days)||30));
         const count=Math.min(100,Math.max(1,parseInt(b.count)||1));
         const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',out=[];
         for(let i=0;i<count;i++){

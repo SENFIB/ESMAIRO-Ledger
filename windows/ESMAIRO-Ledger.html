@@ -54,6 +54,13 @@
     display:flex; align-items:center; gap:5px;
   }
   .hbtn:hover{ border-color:var(--primary); color:var(--primary); }
+  #langBtn{ font-weight:800; background:var(--chip); color:var(--chipInk); border-color:transparent; border-radius:999px; padding:6px 13px; }
+  #langBtn:hover{ transform:translateY(-1px); box-shadow:0 2px 8px color-mix(in srgb, var(--primary) 30%, transparent); }
+  .calgrid table{ width:100%; border-collapse:collapse; }
+  .calgrid th{ font-size:11px; opacity:.65; padding:7px 0; font-weight:800; }
+  .calgrid td{ text-align:center; padding:8px 0; font-size:14.5px; font-variant-numeric:tabular-nums; border-top:1px solid var(--border); cursor:default; }
+  .calgrid td.calpad{ opacity:.22; }
+  .calgrid td.today{ background:var(--primary); color:#fff; border-radius:9px; font-weight:900; }
   main{ max-width:1000px; margin:0 auto; padding:14px 14px calc(84px + env(safe-area-inset-bottom)); }
   nav.tabbar{
     position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:30;
@@ -458,6 +465,9 @@ const T = {
   toolsSub: tr3("همه ابزارهای کاربردی","All everyday tools","جميع الأدوات اليومية"),
   locked: tr3("قفل","Locked","مقفل"),
   gateTitle: tr3("اشتراک فعال نیست","Subscription inactive","الاشتراك غير نشط"),
+  gateNetT: tr3("بررسی لایسنس لازم است","License check required","مطلوب التحقق من الترخيص"),
+  gateNetB: tr3("مدت اشتراک به پایان رسیده یا ساعت دستگاه تغییر کرده است. برای ادامه استفاده — حتی بخش‌های رایگان — به اینترنت وصل شوید و «تلاش مجدد» را بزنید.","The subscription ran out or the device clock was changed. Connect to the internet and press Retry to keep using any part of the app.","انتهى الاشتراك أو تم تغيير ساعة الجهاز. اتصل بالإنترنت واضغط إعادة المحاولة لاستخدام أي جزء من التطبيق."),
+  gateRetry: tr3("تلاش مجدد","Retry","إعادة المحاولة"),
   gateBody: tr3("برای استفاده از این بخش، اشتراک فعال داشته باشید یا کد لایسنس را وارد کنید.",
                 "Activate a subscription or enter your license code to use this section.",
                 "فعّل الاشتراك أو أدخل رمز التخيص لاستخدام هذا القسم."),
@@ -478,6 +488,12 @@ const T = {
   tCalcSub: tr3("حساب سریع روزمره","Quick everyday math","حساب سريع يومي"),
   tPercent: tr3("درصد و تخفیف","Percent & discount","النسبة والخصم"),
   tPercentSub: tr3("مالیات، تخفیف، کمیسیون","VAT, discount, commission","الضريبة والخصم"),
+  tCal: tr3("تقویم","Calendar","التقويم"),
+  tCalSub: tr3("میلادی، شمسی و قمری — هر کدام را بخواهید انتخاب کنید","Gregorian, Jalali and Hijri — pick whichever you want","ميلادي و هجري و شمسي — اختر ما تريد"),
+  calG: tr3("میلادی","Gregorian","ميلادي"),
+  calJ: tr3("شمسی","Jalali","شمسي"),
+  calH: tr3("قمری","Hijri","هجري"),
+  calToday: tr3("امروز","Today","اليوم"),
   tDateconv: tr3("تبدیل تاریخ","Date converter","تحويل التاريخ"),
   tDateconvSub: tr3("شمسی، میلادی، قمری","Persian, Gregorian, Hijri","شمسي وميلادي وهجري"),
   tCurrency: tr3("تبدیل ارز","Currency converter","تحويل العملات"),
@@ -652,6 +668,8 @@ const T = {
   expired: tr3("اشتراک منقضی شده — یک پلن بخرید.","Subscription expired — choose a plan.","انتهى الاشتراك — اختر خطة."),
   activeUntil: tr3("اشتراک فعال ✓ — تا: ","Subscription active ✓ — until: ","الاشتراك فعال ✓ — حتى: "),
   trialLbl: tr3("دوره آزمایشی","Trial period","فترة تجريبية"),
+  planName: tr3("اشتراک {n} ماهه","{n}-month plan","اشتراك {n} أشهر"),
+  planDesc: tr3("دسترسی کامل به همهٔ بخش‌های برنامه","Full access to every section of the app","وصول كامل لكل أقسام التطبيق"),
   mailT: tr3("درخواست خرید اشتراک","Subscription request","طلب اشتراك"),
   mailHint: tr3("پلن انتخاب شد. فقط ایمیل خود را وارد کنید؛ موضوع و متن ایمیل از پیش تعیین شده است.",
                 "Plan selected. Just enter your email; subject and body are predefined.",
@@ -678,7 +696,7 @@ const T = {
   offline: tr3("اتصال برقرار نشد","No connection","لا يوجد اتصال"),
   badEmail: tr3("ایمیل معتبر نیست","Invalid email address","البريد غير صالح"),
   sendFail: tr3("ارسال ناموفق بود؛ بعداً تلاش کنید","Send failed — try again later","فشل الإرسال — حاول لاحقاً"),
-  rateSub: tr3("هر ۲۴ ساعت فقط یک درخواست خرید می‌توانید بفرستید","Only one purchase request per 24 hours","طلب شراء واحد كل 24 ساعة فقط"),
+  rateSub: tr3("هر ۲۲۴ ساعت فقط یک درخواست خرید می‌توانید بفرستید","Only one purchase request every 224 hours","طلب شراء واحد كل 224 ساعة فقط"),
   tomanLbl: tr3("تومان","Toman","تومان"),
   sentSub: tr3("ارسال شد ✓ — پس از بررسی، اشتراک فعال می‌شود","Sent ✓ — subscription activates after review","تم الإرسال ✓ — يُفعّل الاشتراك بعد المراجعة"),
   ratesT: tr3("نرخ‌ها و درصدها","Rates & percentages","النِسب والأسعار"),
@@ -761,7 +779,7 @@ const T = {
   titleErr: tr3("عنوان را وارد کنید","Enter a description","أدخل البيان"),
   dateErr: tr3("زمان را وارد کنید","Enter a time","أدخل الوقت"),
   langT: tr3("زبان","Language","اللغة"),
-  langName: tr3("English","فارسی","العربية"),
+  langName: tr3("فارسی","English","العربية"),
   appearT: tr3("ظاهر","Appearance","المظهر"),
   autoTh: tr3("خودکار (سیستم)","Automatic (system)","تلقائي (النظام)"),
   lightTh: tr3("روشن","Light","فاتح"),
@@ -1431,7 +1449,7 @@ function resizeImg(file, cb){
   rd.readAsDataURL(file);
 }
 let ledPoll = null;
-let lic = { checking: true, active: false, exp: "", trial: false };
+let lic = { checking: true, active: false, exp: "", trial: false, unlimited: false, needNet: false };
 
 async function ledPost(path, body, token, dev){
   try{
@@ -1485,7 +1503,7 @@ function b64uEnc(x){
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function licLocalGet(){ try{ return JSON.parse(localStorage.getItem("esmairo_led_local") || "null"); }catch(e){ return null; } }
-function licLocalSave(code, exp){ try{ localStorage.setItem("esmairo_led_local", JSON.stringify({ code, exp, at: Date.now() })); }catch(e){} }
+function licLocalSave(code, exp, anchor){ try{ localStorage.setItem("esmairo_led_local", JSON.stringify({ code, exp, at: Date.now(), anchor: Number(anchor) || Date.now() })); }catch(e){} }
 async function licVerify(code){
   try{
     const m = /^ESMA2-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(code || "").trim());
@@ -1506,16 +1524,30 @@ async function refreshLicense(){
   lic.checking = true;
   // local license first — synchronous truth, no network, never creates anything
   const loc = licLocalGet();
-  let active = !!(loc && loc.exp && String(loc.exp) >= isoLocal(Date.now()));
-  let exp = (loc && loc.exp) || "";
-  let trial = false;
+  const now = Date.now();
+  let active = false, exp = (loc && loc.exp) || "", trial = false, unlimited = false, needNet = false;
+  if (loc && loc.exp){
+    if (String(loc.exp) >= "2099-01-01"){ unlimited = true; active = true; }
+    else {
+      const anchor = Number(loc.anchor || loc.at || 0);
+      // valid while the local clock sits inside [anchor, exp);
+      // reached expiry OR a rolled-back clock forces an online re-check
+      if (String(loc.exp) >= isoLocal(now) && now >= anchor - 60000) active = true;
+      else needNet = true;
+    }
+  }
   // legacy server account: checked ONLY when a token already exists (no register, no account creation)
   const token = localStorage.getItem("esmairo_led_token");
   if (token){
     const me = await ledPost("/api/me", {}, token);
     if (me && me.ok === 1 && me.user){
       const u = me.user;
-      if (u.active){ active = true; exp = u.exp || exp; trial = !!u.trial && !loc; }
+      const uExp = typeof u.exp === "number" ? isoLocal(u.exp) : String(u.exp || "");
+      if (u.active){
+        active = true; exp = uExp || exp; trial = !!u.trial && !loc;
+        if (uExp >= "2099-01-01") unlimited = true;
+        needNet = false;
+      }
     }else if (me && me.ok !== 1){
       if (me.err === "relogin" && me.why === "other"){ evictedKick(); }   // 4th device signed in → this one is out
       else {
@@ -1524,8 +1556,38 @@ async function refreshLicense(){
       }
     }
   }
-  lic = { checking: false, active, exp, trial };
+  /* expired or clock tampered → the server has the final word (fresh time anchor) */
+  if (needNet && !unlimited && loc && loc.code){
+    const r = await ledPost("/api/code-local", { code: loc.code, did: ledDid() }, null);
+    if (r && r.ok === 1 && r.t){
+      const serverExp = Number(r.exp) || (Number(r.t) + (Number(r.days) || 0) * 864e5);
+      if (serverExp > Number(r.t)){
+        licLocalSave(loc.code, isoLocal(serverExp), Number(r.t));
+        active = true; exp = isoLocal(serverExp); needNet = false;
+        if (isoLocal(serverExp) >= "2099-01-01") unlimited = true;
+      }else{
+        active = false; exp = isoLocal(serverExp); needNet = false;   // genuinely expired
+      }
+    }
+    // offline / unreachable → needNet stays true → HARD lock (even free sections)
+  }else if (active && !unlimited && loc && loc.code && !needNet && !token){
+    // best-effort anchor refresh while online; failure never locks an active license
+    ledPost("/api/code-local", { code: loc.code, did: ledDid() }, null).then(r => {
+      if (r && r.ok === 1 && r.t){
+        const a = licLocalGet();
+        if (a && a.code === loc.code){
+          a.anchor = Number(r.t);
+          const e = Number(r.exp);
+          if (e > Number(r.t)) a.exp = isoLocal(e);
+          try{ localStorage.setItem("esmairo_led_local", JSON.stringify(a)); }catch(e2){}
+        }
+      }
+    }).catch(() => {});
+  }
+  lic = { checking: false, active, exp, trial, unlimited, needNet: needNet && !unlimited && !active };
   render();
+  if (lic.needNet && !netGateShown){ netGateShown = true; openGate(); }
+  if (!lic.needNet) netGateShown = false;
   if (localStorage.getItem("esmairo_led_token") && !ledMeTimer) ledMeStart();
 }
 /* ---- account session: poll so admin-side license control reaches this device ---- */
@@ -1572,9 +1634,9 @@ async function ledActivate(code, m){
     // legacy admin code (ESM-…) with no account: one server check → activate locally
     const r2 = await ledPost("/api/code-local", { code: code, did: ledDid() }, null);
     if (r2 && r2.ok === 1){
-      const exp = isoLocal(Date.now() + (parseInt(r2.days) || 30) * 864e5);
-      licLocalSave(code, exp);
-      lic = { checking: false, active: true, exp, trial: false };
+      const exp = isoLocal(Number(r2.exp) || (Date.now() + (parseInt(r2.days) || 30) * 864e5));
+      licLocalSave(code, exp, Number(r2.t) || Date.now());
+      lic = { checking: false, active: true, exp, trial: false, unlimited: exp >= "2099-01-01", needNet: false };
       msg(m, L("codeOk"), true); render(); return true;
     }
     if (r2 && r2.err === "bad_code"){ msg(m, L("codeBad"), false); return false; }
@@ -1585,6 +1647,10 @@ async function ledActivate(code, m){
   return false;
 }
 function restricted(){ return !lic.active; }   // fail-closed, same as Android
+/* hard lock: a purchased license ran out (or the device clock was rolled back)
+   and the online re-check could not confirm it — EVERYTHING stays locked */
+function hardLock(){ return !!(lic.needNet && !lic.active && !lic.unlimited); }
+let netGateShown = false;
 function ledErrText(r, rateKey){
   if (!r) return L("offline");
   if (r.err === "rate") return L(rateKey);
@@ -1601,25 +1667,36 @@ function ledPrice(plan){
 
 /* ---------------- license gate dialog ---------------- */
 function openGate(){
+  const net = hardLock();
+  if (net) netGateShown = true;
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.innerHTML = `
     <div class="dialog">
-      <h3>${esc(L("gateTitle"))}</h3>
-      <p class="hint">${esc(L("gateBody"))}</p>
+      <h3>${esc(net ? L("gateNetT") : L("gateTitle"))}</h3>
+      <p class="hint">${esc(net ? L("gateNetB") : L("gateBody"))}</p>
       <input id="gateCode" placeholder="${esc(L("codePh"))}" style="margin-top:8px">
       <p class="hint">${esc(L("codeLocalHint"))}</p>
       <div class="msg" id="gateMsg"></div>
       <div class="acts">
-        <button class="btn" id="gateAct">${esc(L("activate"))}</button>
+        ${net ? `<button class="btn" id="gateRetry">${esc(L("gateRetry"))}</button>` : ""}
+        <button class="btn ${net ? "secondary" : ""}" id="gateAct">${esc(L("activate"))}</button>
         <button class="btn secondary" id="gateBuy">${esc(L("buySub"))}</button>
-        <button class="btn secondary" id="gateLater">${esc(L("later"))}</button>
+        ${net ? "" : `<button class="btn secondary" id="gateLater">${esc(L("later"))}</button>`}
       </div>
     </div>`;
   document.body.appendChild(ov);
   const m = $("#gateMsg", ov);
-  $("#gateLater", ov).onclick = () => ov.remove();
+  const later = $("#gateLater", ov);
+  if (later) later.onclick = () => ov.remove();
   $("#gateBuy", ov).onclick = () => { ov.remove(); state.tab = "settings"; state.accPage = "premium"; save(); render(); };
+  const rt = $("#gateRetry", ov);
+  if (rt) rt.onclick = async () => {
+    rt.disabled = true; msg(m, "...", true);
+    await refreshLicense();
+    if (!hardLock()) ov.remove();
+    else { rt.disabled = false; msg(m, L("gateNetB"), false); }
+  };
   $("#gateAct", ov).onclick = async () => {
     const code = ($("#gateCode", ov).value || "").trim();
     if (code.length < 8){ msg(m, L("codeBad"), false); return; }
@@ -1627,7 +1704,7 @@ function openGate(){
     if (ok) setTimeout(() => ov.remove(), 900);
   };
 }
-function gated(){ if (restricted()){ openGate(); return true; } return false; }
+function gated(){ if (hardLock()){ openGate(); return true; } if (restricted()){ openGate(); return true; } return false; }
 
 /* ---- language picker dialog (same as Android) ---- */
 function openLangDialog(){
@@ -1692,7 +1769,7 @@ function renderHeader(){
       ? "'Vazirmatn', Tahoma, sans-serif"
       : "'Vazirmatn', 'Segoe UI', sans-serif";
   document.documentElement.style.setProperty("--font-ui", fontUI);
-  $("#langBtn").textContent = L("langName");
+  $("#langBtn").textContent = "🌐 " + L("langName");
   $("#themeBtn").textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "☀" : "◐";
   const wx = state.weather;
   $("#wxChip").textContent = (wx && wx.temp != null) ? Math.round(wx.temp) + "°" : "--°";
@@ -1722,6 +1799,7 @@ function renderTabbar(){
     if (k === "ledger") state.accPage = "";
     else if (k === "tools") state.tool = "";
     else { state.setPage = ""; state.accPage = ""; }
+    if (hardLock()){ openGate(); return; }
     state.tab = k; save(); render();
   });
 }
@@ -1797,7 +1875,7 @@ function renderAccounting(root){
   $$("[data-erp]", root).forEach(b => b.onclick = () => {
     const key = b.dataset.erp;
     const item = ERP_ITEMS.find(x => x.k === key);
-    if (item && !item.free && gated()) return;
+    if (item && ((!item.free || hardLock()) && gated())) return;
     if (!erpCan(key, "v")){ alert(L("usNoPerm")); return; }
     state.accPage = key; save(); render();
   });
@@ -5024,6 +5102,7 @@ const TOOLS = [
   {k:"downloads", g:"⬇", t:"tDownloads", s:"tDownloadsSub"},
   {k:"calc",      g:"🧮", t:"tCalc",      s:"tCalcSub"},
   {k:"percent",   g:"٪",  t:"tPercent",   s:"tPercentSub"},
+  {k:"cal",       g:"🗓", t:"tCal",       s:"tCalSub", free:true},
   {k:"dateconv",  g:"📅", t:"tDateconv",  s:"tDateconvSub"},
   {k:"currency",  g:"💵", t:"tCurrency",  s:"tCurrencySub"},
   {k:"stopwatch", g:"⏱", t:"tStopwatch", s:"tStopwatchSub"},
@@ -5065,7 +5144,7 @@ function renderTools(root){
     </div>`;
   $$("[data-tool]", root).forEach(b => b.onclick = () => {
     const t = TOOLS.find(x => x.k === b.dataset.tool);
-    if (t && !t.free && gated()) return;
+    if (t && ((!t.free || hardLock()) && gated())) return;
     state.tool = b.dataset.tool; save(); render();
   });
 }
@@ -5269,6 +5348,89 @@ function calcEval(expr){
   if (!/^[0-9+\-*/().%\s]+$/.test(expr)) throw 0;
   const js = expr.replace(/%/g, "/100");
   return Function('"use strict";return (' + js + ')')();
+}
+/* ---- calendar: Gregorian / Jalali / Hijri, user-switchable ---- */
+let calKind = "", calAnchor = 0;
+function calParts(d, kind){
+  const loc = kind === "j" ? "en-US-u-ca-persian" : kind === "h" ? "en-US-u-ca-islamic" : "en-US-u-ca-gregory";
+  const p = new Intl.DateTimeFormat(loc, { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+  const g = t => parseInt((p.find(x => x.type === t) || {}).value || "0", 10) || 0;
+  return { y: g("year"), m: g("month"), d: g("day") };
+}
+function calShift(dir){
+  const p0 = calParts(new Date(calAnchor), calKind);
+  const d = new Date(calAnchor);
+  for (let i = 0; i < 80; i++){
+    d.setDate(d.getDate() + dir);
+    const p = calParts(d, calKind);
+    if (p.m !== p0.m || p.y !== p0.y){ calAnchor = d.getTime(); return; }
+  }
+}
+function renderCal(root){
+  if (!calAnchor) calAnchor = Date.now();
+  if (!calKind) calKind = state.lang === "fa" ? "j" : state.lang === "ar" ? "h" : "g";
+  const kind = calKind;
+  const labelLoc = kind === "j" ? "fa-IR-u-ca-persian" : kind === "h" ? "ar-SA-u-ca-islamic" : "en-US-u-ca-gregory";
+  const anchor = new Date(calAnchor);
+  const p0 = calParts(anchor, kind);
+  // scan a window to collect every day of the anchor's calendar-month
+  let first = null; const days = [];
+  const start = new Date(anchor); start.setDate(start.getDate() - 45);
+  for (let i = 0; i < 130; i++){
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const p = calParts(d, kind);
+    if (!first){ if (p.y === p0.y && p.m === p0.m){ first = d; days.push({ d, p }); } }
+    else if (p.y === p0.y && p.m === p0.m) days.push({ d, p });
+    else if (days.length) break;
+  }
+  const today = calParts(new Date(), kind);
+  const monthLabel = new Intl.DateTimeFormat(labelLoc, { month: "long", year: "numeric" }).format(anchor);
+  const wdFmt = new Intl.DateTimeFormat(labelLoc, { weekday: "short" });
+  const weekStart = kind === "g" ? 0 : 6;   // Sunday for Gregorian, Saturday for Jalali/Hijri
+  const pad = first ? ((first.getDay() - weekStart + 7) % 7) : 0;
+  const head = [];
+  if (first){
+    for (let i = 0; i < 7; i++){
+      const dd = new Date(first); dd.setDate(first.getDate() - pad + i);
+      head.push(wdFmt.format(dd));
+    }
+  }
+  const cells = [];
+  for (let i = 0; i < pad; i++) cells.push(`<td class="calpad"></td>`);
+  days.forEach(({ p }) => {
+    const isToday = p.y === today.y && p.m === today.m && p.d === today.d;
+    cells.push(`<td class="calday${isToday ? " today" : ""}">${dig(String(p.d))}</td>`);
+  });
+  while (cells.length % 7) cells.push(`<td class="calpad"></td>`);
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join("")}</tr>`);
+  const html = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <button class="btn secondary" id="calPrev" style="padding:6px 14px">›</button>
+        <b style="font-size:15px">${esc(monthLabel)}</b>
+        <button class="btn secondary" id="calNext" style="padding:6px 14px">‹</button>
+      </div>
+      <div class="row" style="justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <button class="chip ${kind === "g" ? "on" : ""}" data-cal="g">${esc(L("calG"))}</button>
+        <button class="chip ${kind === "j" ? "on" : ""}" data-cal="j">${esc(L("calJ"))}</button>
+        <button class="chip ${kind === "h" ? "on" : ""}" data-cal="h">${esc(L("calH"))}</button>
+        <button class="btn secondary" id="calToday" style="padding:6px 12px">${esc(L("calToday"))}</button>
+      </div>
+      <div class="calgrid" style="margin-top:10px">
+        <table>
+          <thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table>
+      </div>
+      <p class="hint" style="text-align:center;margin-bottom:0">${esc(L("tCalSub"))}</p>
+    </div>`;
+  toolShell(root, TOOLS.find(t => t.k === "cal"), html, r => {
+    $("#calPrev", r).onclick = () => { calShift(-1); render(); };
+    $("#calNext", r).onclick = () => { calShift(1); render(); };
+    $("#calToday", r).onclick = () => { calAnchor = Date.now(); render(); };
+    $$("[data-cal]", r).forEach(b => b.onclick = () => { calKind = b.dataset.cal; render(); });
+  });
 }
 function renderCalc(root){
   const keys = [
@@ -5965,7 +6127,7 @@ function renderWorktime(root){
 function renderTool(root, tool){
   const map = {
     weather: renderWeather, notes: renderNotes, browser: renderBrowser, downloads: renderDownloads,
-    calc: renderCalc, percent: renderPercent, dateconv: renderDateconv, currency: renderCurrency,
+    cal: renderCal, calc: renderCalc, percent: renderPercent, dateconv: renderDateconv, currency: renderCurrency,
     stopwatch: renderStopwatch, wclock: renderWclock, units: renderUnits, datediff: renderDatediff, interest: renderInterest,
     sumlist: renderSumlist, money: renderMoney, unitprice: renderUnitprice, margin: renderMargin,
     password: renderPassword, scientific: renderScientific, temp: renderTemp, worktime: renderWorktime,
@@ -6106,6 +6268,7 @@ function renderSettings(root){
   };
   $$("[data-set]", root).forEach(li => li.onclick = () => {
     const k = li.dataset.set;
+    if (hardLock()){ openGate(); return; }
     if (k === "lang"){ openLangDialog(); return; }
     if (k === "wipe"){
       if (confirm(L("wipeConfirm"))){
@@ -6120,12 +6283,35 @@ function renderSettings(root){
 
 /* ---- premium (email for fa, USDT for ar/en) ---- */
 async function ledPlans(){
-  try{ const r = await (await fetch(SERVER + "/api/plans")).json(); return (r.ok === 1 && Array.isArray(r.plans)) ? r.plans : []; }
+  try{
+    const r = await (await fetch(SERVER + "/api/plans")).json();
+    if (!Array.isArray(r.plans)) return [];
+    return r.plans.map(p => ({
+      plan: String(p.m), term: String(p.m), months: p.m,
+      irt: p.irt, usdt: p.usdt, days: p.days,
+      title: L("planName").replace("{n}", String(p.m)), desc: L("planDesc")
+    }));
+  }
   catch(e){ return []; }
 }
+/* silent account for USDT purchases — same idea as the Android app */
+async function ledEnsureAccount(){
+  try{
+    const tok = localStorage.getItem("esmairo_led_token");
+    if (tok) return localStorage.getItem("esmairo_led_user") || "";
+    const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n))).map(x => x.toString(16).padStart(2, "0")).join("");
+    const u = "es" + rnd(3), p = rnd(6);
+    const r = await ledPost("/api/register", { username: u, password: p, did: ledDid() }, null);
+    if (r && r.token && r.user){
+      localStorage.setItem("esmairo_led_token", r.token);
+      localStorage.setItem("esmairo_led_user", u);
+      return u;
+    }
+  }catch(e){}
+  return "";
+}
 async function ledMailReq(u, email, plan){
-  const r = await ledPost("/api/subscribe-mail", {username: u, email, plan: plan.plan, term: plan.term, price: plan.irt}, null);
-  return r && r.ok === 1;
+  return await ledPost("/api/subscribe-mail", { user: u, email: email, months: plan.plan }, null);
 }
 async function startUsdt(u, plan, isRenew, priceLabel, m){
   const r = await ledPost("/api/order", {username: u, plan: plan.plan, term: plan.term, amount: plan.usdt, renew: !!isRenew}, null);
@@ -6191,8 +6377,10 @@ function renderPremium(root){
           const mm = $("#mailMsg", r);
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg(mm, L("badEmail"), false); return; }
           msg(mm, "...", true);
-          const ok = await ledMailReq(u, email, plan);
-          msg(mm, ok ? L("sentSub") : ledErrText({err:null}, "fbRate"), ok);
+          const r = await ledMailReq(u, email, plan);
+          if (r && r.ok === 1) msg(mm, L("sentSub"), true);
+          else if (r && r.err === "rate") msg(mm, L("rateSub"), false);
+          else msg(mm, L("sendFail"), false);
         };
       }else{
         box.innerHTML += `
@@ -6206,7 +6394,9 @@ function renderPremium(root){
             <p class="hint">${esc(L("waitMsg"))}</p>
             <div class="msg" id="usdtStatus"></div>
           </div>`;
-        startUsdt(u, plan, false, price, m);
+        const acct = await ledEnsureAccount();
+        if (!acct){ msg(m, L("offline"), false); return; }
+        startUsdt(acct, plan, false, price, m);
       }
     });
   });

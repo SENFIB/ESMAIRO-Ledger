@@ -611,6 +611,8 @@ button span{line-height:1.35}
             <div class="field"><label for="s_powerEn">English</label><input id="s_powerEn" dir="ltr" maxlength="80" placeholder="Powered by ESMAIRO"></div>
             <div class="field"><label for="s_powerAr">عربي</label><input id="s_powerAr" maxlength="80" placeholder="مدعوم من ESMAIRO"></div>
           </div>
+          <div class="sub" data-t="set.plansT">قیمت پلن‌ها (تومان و تتر)</div>
+          <div class="grid3" id="priceGrid" style="gap:8px"></div>
           <div class="sub" data-t="set.other">متن‌های دیگر</div>
           <div class="field"><label for="s_contact" data-t="set.contact">متن تماس</label><input id="s_contact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
           <div class="field"><label for="s_site" data-t="set.site">آدرس سایت</label><input id="s_site" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
@@ -656,7 +658,8 @@ button span{line-height:1.35}
       <div class="glass">
         <h3 data-t="make.t1">ساخت کد فعال‌سازی</h3>
         <div class="grid2">
-          <div class="field"><label for="gDays" data-t="make.days">تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="3650"></div>
+          <div class="field"><label for="gDays" data-t="make.days">تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="365000">
+            <div class="hint" data-t="make.unl" style="font-size:11px;opacity:.75">برای لایسنس نامحدود: 36500 روز یا بیشتر</div></div>
           <div class="field"><label for="gCount" data-t="make.count">تعداد کد</label><input id="gCount" type="number" value="1" min="1" max="100"></div>
         </div>
         <div class="grid2">
@@ -817,12 +820,42 @@ function showBrand(){
 async function loadCfg(){
   const c=await API.getConfig();
   connOk=!!c;
-  if(c)CK.forEach((k)=>cfg[k]=c[k]||'');
+  if(c){CK.forEach((k)=>cfg[k]=c[k]||'');cfg.plans=c.plans||''}
   const d=$('#loginDot');
   if(d){d.className='dot '+(connOk?'ok':'bad');$('#loginTxt').textContent=connOk?L('st.connOn'):L('st.connOff')}
   showBrand();
 }
-function fillCfg(){CK.forEach((k)=>{$('#s_'+k).value=cfg[k]||''})}
+function fillCfg(){CK.forEach((k)=>{$('#s_'+k).value=cfg[k]||''});fillPrices()}
+/* ---- plan prices: admin-editable toman + USDT per plan (defaults = server defaults) ---- */
+const PLAN_MS=[1,3,6,9,12];
+const PLAN_DEF_USD={1:2.99,3:7.99,6:14.99,9:20.99,12:26.99};
+const PLAN_DEF_IRT={1:99000,3:265000,6:499000,9:699000,12:890000};
+function priceObj(){try{const o=JSON.parse(cfg.plans||'{}');return(o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return{}}}
+function fillPrices(){
+  const g=$('#priceGrid');if(!g)return;const o=priceObj();
+  while(g.firstChild)g.removeChild(g.firstChild);
+  PLAN_MS.forEach(m=>{
+    const tm=(o[m]&&o[m].irt!=null)?o[m].irt:PLAN_DEF_IRT[m];
+    const usd=(o[m]&&o[m].usdt!=null)?o[m].usdt:PLAN_DEF_USD[m];
+    const mk=(id,val,ph,step)=>{const i=document.createElement('input');i.id=id;i.type='number';i.min='0';if(step)i.step=step;i.value=String(val);i.placeholder=ph;i.style.flex='1';i.style.minWidth='0';return i};
+    const lab=document.createElement('label');lab.textContent=m+' '+L('set.mo');
+    const row=document.createElement('div');row.style.display='flex';row.style.gap='6px';
+    row.appendChild(mk('pTm_'+m,tm,L('set.tm')));
+    row.appendChild(mk('pUsd_'+m,usd,L('set.usd'),'0.01'));
+    const f=document.createElement('div');f.className='field';
+    f.appendChild(lab);f.appendChild(row);
+    g.appendChild(f);
+  });
+}
+function collectPrices(){
+  const o={};
+  PLAN_MS.forEach(m=>{
+    const tm=parseFloat(($('#pTm_'+m)||{}).value);
+    const usd=parseFloat(($('#pUsd_'+m)||{}).value);
+    o[m]={irt:isFinite(tm)&&tm>0?tm:PLAN_DEF_IRT[m],usdt:isFinite(usd)&&usd>0?usd:PLAN_DEF_USD[m]};
+  });
+  return JSON.stringify(o);
+}
 ['brand','power'].forEach((k)=>$('#s_'+k).addEventListener('input',()=>{cfg[k]=$('#s_'+k).value.trim();showBrand()}));
 
 /* ---------- generic modals (confirm / input) ---------- */
@@ -1364,13 +1397,13 @@ function wire(){
   };
   // settings
   $('#sSave').onclick=async()=>{
-    const b={};CK.forEach((k)=>{b[k]=$('#s_'+k).value});
+    const b={};CK.forEach((k)=>{b[k]=$('#s_'+k).value});b.plans=collectPrices();
     const site=b.site.trim();
     if(site&&!/^https?:\/\/[^\s"']{3,}$/i.test(site)){toast(L('set.siteErr'));return}
     b.site=site;
     const r=await call('setCfg',b);
     if(r.err||!r.cfg){logA('a.cfg','—','fail',r.err||'server');toast(errT(r.err));return}
-    CK.forEach((k)=>cfg[k]=r.cfg[k]||'');fillCfg();showBrand();
+    CK.forEach((k)=>cfg[k]=r.cfg[k]||'');cfg.plans=r.cfg.plans||'';fillCfg();showBrand();
     logA('a.cfg','—','ok');toast(L('set.saved'));
   };
   $('#sGenDays').addEventListener('change',(e)=>saveGenDays(e.target.value));
