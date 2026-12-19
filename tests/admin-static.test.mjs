@@ -134,5 +134,21 @@ ok(!utilsSrc.includes('localStorage.setItem(K.session'), 'session NEVER in local
 ok(utilsSrc.includes("esmairo_hub_admin_session"), 'session key name per spec (esmairo_hub_admin_session)');
 ok(html.includes('esmairo-admin') || html.includes('admin-app.json'), 'admin entry intact');
 
+console.log('[9] every class used in shell/JS has CSS coverage (no unstyled components)');
+{
+  const css = nl(readFileSync(join(root, 'public/admin4.css'), 'utf8'));
+  const cssClasses = new Set([...css.matchAll(/\.([a-zA-Z][a-zA-Z0-9_-]*)/g)].map((m) => m[1]));
+  const used = new Set();
+  const collect = (src) => {
+    for (const m of src.matchAll(/class="([^"]+)"/g)) m[1].split(/\s+/).forEach((c) => c && used.add(c));
+    for (const m of src.matchAll(/class:\s*'([^']+)'/g)) m[1].split(/\s+/).forEach((c) => c && used.add(c));
+    for (const m of src.matchAll(/class:\s*"([^"]+)"/g)) m[1].split(/\s+/).forEach((c) => c && used.add(c));
+  };
+  collect(html);
+  for (const f of allJs) collect(srcOf[f]);
+  const missing = [...used].filter((c) => !c.startsWith('i-') && !cssClasses.has(c)).sort();
+  ok(missing.length === 0, 'all used classes styled' + (missing.length ? ' (missing: ' + missing.join(', ') + ')' : ' (' + used.size + ' classes)'));
+}
+
 console.log(failed === 0 ? '\nADMIN STATIC: ALL PASS' : `\nADMIN STATIC: ${failed} FAILED`);
 process.exit(failed === 0 ? 0 : 1);

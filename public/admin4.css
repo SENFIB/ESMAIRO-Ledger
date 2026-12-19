@@ -425,6 +425,14 @@ input[type=checkbox].sw:checked::before{inset-inline-start:20px;background:#fff}
 .badge .ic{flex:none}
 button span{line-height:1.35}
 .btn span{color:inherit}
+
+/* button variants (used across views: ghost/secondary, compact, full-width) */
+.btn-ghost{background:var(--surface-2);border:1px solid var(--border);color:var(--text-soft);box-shadow:none}
+.btn-ghost:hover{background:var(--surface-3);border-color:var(--border-strong);color:var(--text);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn-ghost:active{transform:translateY(0);box-shadow:none}
+.btn-sm{min-height:30px;padding:5px 11px;font-size:12.5px;border-radius:9px}
+.btn-block{width:100%}
+.hint{color:var(--muted);font-size:11.5px;line-height:1.6}
 @media(max-width:760px){
   .dist-row{grid-template-columns:minmax(64px,auto) 1fr 36px}
   .modal{padding:16px}
