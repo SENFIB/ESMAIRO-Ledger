@@ -1,16 +1,25 @@
 /* ESMAIRO Admin — UI primitives (spec §7): toast, openModal/askOverlay, confirmDialog,
-   openDrawer, skeletonRows, stateBox — all built from the existing design system. */
+   openDrawer, skeletonRows, stateBox — v2.2 design system (toast-stack / drawer-overlay). */
 import { h, clear, $, L } from './utils.js';
 import { ic } from './icons.js';
 
-/** toast (ok/bad/warn/info via message only — single toast node, same as before). */
-export function toast(m) {
-  const s = $('#toast span');
-  if (!s) return;
-  s.textContent = m;
-  s.classList.add('on');
-  clearTimeout(toast.t);
-  toast.t = setTimeout(() => s.classList.remove('on'), 2200);
+const TOAST_ICON = { ok: 'i-check-c', bad: 'i-x-c', warn: 'i-alert', info: 'i-info' };
+const TOAST_CLS = { ok: 'toast toast-ok', bad: 'toast toast-bad', warn: 'toast toast-warn', info: 'toast toast-info' };
+
+/** toast — kind: ok|bad|warn|info (default ok), 4200ms, stacked in #toast-root. */
+export function toast(m, kind) {
+  const root = $('#toast-root');
+  if (!root) return;
+  const k = TOAST_ICON[kind] ? kind : 'ok';
+  const el = h('div', { class: TOAST_CLS[k] },
+    ic(TOAST_ICON[k], 'sm'),
+    h('span', { text: String(m) }),
+    h('button', {
+      class: 'toast-close', 'aria-label': 'close', title: L('c.close'),
+      on: { click: () => el.remove() }
+    }, ic('i-x', 'xs')));
+  root.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
 }
 
 /** openModal-style prompt: {title,text,input,value,placeholder,ok,danger} → Promise<value|null> */
@@ -24,7 +33,7 @@ export function askOverlay(o) {
     w.classList.toggle('hide', !o.input);
     if (o.input) { inp.value = o.value || ''; inp.placeholder = o.placeholder || ''; }
     const okb = $('#askOk');
-    okb.classList.toggle('danger', !!o.danger);
+    okb.classList.toggle('btn-danger-solid', !!o.danger);
     okb.textContent = o.ok || L('m.ok');
     ov.classList.remove('hide');
     const done = (v) => {
@@ -54,42 +63,44 @@ export const askConfirm = confirmDialog;
 
 /** copy helper with toasts (spec: msg.copied / msg.copyFail). */
 export async function copy(txt) {
-  try { await navigator.clipboard.writeText(txt); toast(L('msg.copied')); } catch (e) { toast(L('msg.copyFail')); }
+  try { await navigator.clipboard.writeText(txt); toast(L('msg.copied')); } catch (e) { toast(L('msg.copyFail'), 'bad'); }
 }
 
-/** openDrawer primitive — caller passes content nodes. */
+/** openDrawer primitive — reveals overlay + panel together. */
 export function openDrawer() {
-  const dr = $('#drawer');
+  const dr = $('#drawer'), back = $('#drawerBack');
   if (!dr) return null;
   clear(dr);
   dr.classList.remove('hide');
+  if (back) back.classList.remove('hide');
   return dr;
 }
 export function closeDrawer() {
-  const dr = $('#drawer');
+  const dr = $('#drawer'), back = $('#drawerBack');
   if (dr) dr.classList.add('hide');
+  if (back) back.classList.add('hide');
 }
 
-/** loading skeleton rows (same glass surfaces, no new visuals). */
+/** loading skeleton rows (spec §4: shimmer lines). */
 export function skeletonRows(n) {
-  const wrap = h('div', {});
-  for (let i = 0; i < (n || 5); i++) wrap.appendChild(h('div', { class: 'glass', style: 'height:44px;margin:8px 0;opacity:.6' }));
+  const wrap = h('div', { class: 'item-list' });
+  for (let i = 0; i < (n || 5); i++) wrap.appendChild(h('div', { class: 'skeleton', style: 'margin:10px 0' }));
   return wrap;
 }
 
-/** stateBox — empty/error state with optional retry (existing .state-box look). */
+/** stateBox — empty/error state with optional retry (spec §4). */
 export function stateBox(msg, onRetry) {
   const b = h('div', { class: 'state-box' },
-    h('span', { class: 'st-ic' }, ic('i-info')),
-    h('b', { text: msg }));
+    h('span', { class: 'state-icon' }, ic('i-info')),
+    h('h3', { text: msg }));
   if (onRetry) b.appendChild(h('button', { class: 'btn btn-ghost btn-sm', text: L('top.refresh'), on: { click: onRetry } }));
   return b;
 }
 
-/** emptyBox — the panel's standard empty state (kept identical). */
+/** emptyBox — the panel's standard empty state. */
 export function emptyBox(msg) {
   return h('div', { class: 'state-box' },
-    h('span', { class: 'st-ic' }, ic('i-search')),
-    h('b', { text: msg }),
+    h('span', { class: 'state-icon' }, ic('i-search')),
+    h('h3', { text: msg }),
     h('p', { text: L('c.emptySub') }));
 }

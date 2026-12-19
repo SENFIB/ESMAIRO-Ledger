@@ -6,7 +6,7 @@ import { ic } from '../icons.js';
 
 let cflt = 'all';
 
-export function setCflt(v) { cflt = v; $$('#cf button').forEach((x) => x.classList.toggle('on', x.dataset.cf === v)); render(); }
+export function setCflt(v) { cflt = v; $$('#cf button').forEach((x) => x.classList.toggle('active', x.dataset.cf === v)); render(); }
 
 export function render() {
   const list = S.codes.filter((c) => cflt === 'all' || (cflt === 'free' && !c.used) || (cflt === 'used' && c.used));
@@ -28,10 +28,10 @@ export function render() {
     left.appendChild(meta);
     const right = document.createElement('div'); right.className = 'row';
     right.appendChild(st);
-    const copyB = document.createElement('button'); copyB.dataset.cc = c.code;
+    const copyB = document.createElement('button'); copyB.dataset.cc = c.code; copyB.className = 'btn btn-ghost btn-sm';
     copyB.appendChild(ic('i-copy', 'xs')); copyB.appendChild(document.createTextNode(L('c.copy')));
     right.appendChild(copyB);
-    const delB = document.createElement('button'); delB.dataset.cd = c.code; delB.className = 'danger';
+    const delB = document.createElement('button'); delB.dataset.cd = c.code; delB.className = 'btn btn-danger btn-sm';
     delB.appendChild(ic('i-trash', 'xs')); delB.appendChild(document.createTextNode(L('codes.del')));
     right.appendChild(delB);
     row.appendChild(left); row.appendChild(right);
@@ -43,7 +43,7 @@ export function wire() {
   const host = $('#tCodes');
   if (host) host.addEventListener('click', async (e) => {
     const f = e.target.closest('button[data-cf]');
-    if (f) { cflt = f.dataset.cf; $$('#cf button').forEach((x) => x.classList.toggle('on', x === f)); render(); return; }
+    if (f) { cflt = f.dataset.cf; $$('#cf button').forEach((x) => x.classList.toggle('active', x === f)); render(); return; }
     const c = e.target.closest('button[data-cc]');
     if (c) { copy(c.dataset.cc); return; }
     const d = e.target.closest('button[data-cd]');

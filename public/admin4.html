@@ -48,128 +48,211 @@
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
 </svg>
+<body>
 <div id="vLogin" class="login-shell">
-  <div class="login-top">
-    <div class="seg lang-sw" role="group"><button data-lang="fa">FA</button><button data-lang="en">EN</button><button data-lang="ar">AR</button></div>
-    <button class="ib" id="thmLogin" data-t-title="top.theme"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  <div class="login-topbar">
+    <select class="select lang-select" id="langSelL" aria-label="Language">
+      <option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option>
+    </select>
+    <button class="btn btn-ghost btn-icon btn-sm" id="thmLogin" data-t-title="top.theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
   </div>
   <div class="login-center">
-    <div class="login-card">
-      <svg class="logo" aria-hidden="true"><use href="#lg"/></svg>
-      <h1 class="bn">ESMAIRO Admin Ledger</h1>
-      <p class="sub-t" data-t="login.sub">پنل مدیریت</p>
-      <div class="login-status"><span class="dot" id="loginDot"></span><span id="loginTxt" data-t="login.checking">در حال بررسی سرور…</span><button class="ib" id="statusRe" data-t-title="login.recheck"><svg class="ic sm" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
-      <div class="input-group"><input id="keyIn" type="password" data-t-ph="login.keyPh" autocomplete="off" dir="ltr"><button class="eye" id="keyEye" type="button" data-t-title="login.eyeShow"><svg class="ic sm" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
-      <button class="btn wide" id="keyGo" data-t="login.go">ورود</button>
-      <div class="err" id="keyErr" role="alert"></div>
-      <div class="login-note"><svg class="ic xs" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="login.note">کلید مدیریت فقط در همین مرورگر نگه داشته می‌شود</span></div>
-    </div>
+    <main class="login-card">
+      <div class="login-brand">
+        <svg class="brand-logo" aria-hidden="true"><use href="#lg"/></svg>
+        <div><h1 class="bn">ESMAIRO Admin Ledger</h1><p data-t="login.sub">پنل مدیریت</p></div>
+      </div>
+      <div class="login-status">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0">
+          <span class="dot" id="loginDot"></span><span id="loginTxt" data-t="login.checking">در حال بررسی سرور…</span>
+        </div>
+        <button class="btn btn-ghost btn-icon btn-sm" id="statusRe" data-t-title="login.recheck"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
+      <div class="login-head">
+        <h2 data-t="login.h2">ورود به پنل</h2>
+      </div>
+      <div class="alert alert-danger hide" id="keyErr" role="alert"></div>
+      <form class="login-form" novalidate>
+        <div class="field">
+          <label for="keyIn" data-t="login.keyL">کلید مدیریت</label>
+          <div class="input-group">
+            <input id="keyIn" type="password" class="input mono" data-t-ph="login.keyPh" placeholder="کلید مدیریت را وارد کنید" autocomplete="current-password" dir="ltr">
+            <button type="button" class="input-action" id="keyEye" data-t-title="login.eyeShow"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="keyGo"><svg class="icon icon-sm icon-flip-rtl" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="login.go">ورود</span></button>
+      </form>
+      <div class="login-footer-note"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="login.note">کلید مدیریت فقط در همین مرورگر نگه داشته می‌شود</span></div>
+    </main>
   </div>
 </div>
 <div id="vMain" class="hide">
- <div class="app-shell">
-  <aside class="sidebar" id="sidebar">
-    <button class="ib sidebar-close" id="sbClose" data-t-title="m.close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <div class="brand"><svg class="logo" aria-hidden="true"><use href="#lg"/></svg><div class="bt"><span class="bn">ESMAIRO Admin Ledger</span><span class="bs" data-t="brand.sub">پنل مدیریت</span></div></div>
-    <nav class="tabs">
-      <button data-tab="overview" class="on"><em><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></em><span data-t="nav.overview">نمای کلی</span></button>
-      <button data-tab="users"><em><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></em><span data-t="nav.users">لایسنس‌ها</span></button>
-      <button data-tab="codes"><em><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></em><span data-t="nav.codes">کدها</span></button>
-      <button data-tab="orders"><em><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></em><span data-t="nav.orders">سفارش‌ها</span></button>
-      <button data-tab="audit"><em><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></em><span data-t="nav.audit">گزارش رویدادها</span></button>
-      <button data-tab="set"><em><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></em><span data-t="nav.set">تنظیمات</span></button>
+ <div class="app-shell" id="appShell">
+  <aside class="sidebar" id="sidebar" aria-label="ESMAIRO">
+    <div class="sidebar-brand">
+      <svg class="brand-logo-sm" aria-hidden="true"><use href="#lg"/></svg>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-title bn">ESMAIRO Admin Ledger</div>
+        <div class="sidebar-brand-sub" data-t="brand.sub">پنل مدیریت</div>
+      </div>
+      <button class="btn btn-ghost btn-icon btn-sm sidebar-close" id="sbClose" data-t-title="m.close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <nav class="sidebar-nav" id="sideNav">
+      <button data-tab="overview" class="nav-item active"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chart"/></svg><span data-t="nav.overview">نمای کلی</span></button>
+      <button data-tab="users" class="nav-item"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-users"/></svg><span data-t="nav.users">لایسنس‌ها</span></button>
+      <button data-tab="codes" class="nav-item"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"/></svg><span data-t="nav.codes">کدها</span></button>
+      <button data-tab="orders" class="nav-item"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-receipt"/></svg><span data-t="nav.orders">سفارش‌ها</span></button>
+      <button data-tab="audit" class="nav-item"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clip"/></svg><span data-t="nav.audit">گزارش رویدادها</span></button>
+      <button data-tab="set" class="nav-item"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-gear"/></svg><span data-t="nav.set">تنظیمات</span></button>
     </nav>
-    <div class="sidebar-foot">
-      <span class="session-pill"><svg class="ic xs" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="side.session">کلید مدیریت فعال</span></span>
-      <button id="out"><svg class="ic sm icon-flip-rtl" aria-hidden="true"><use href="#i-logout"/></svg><span data-t="side.logout">خروج</span></button>
+    <div class="sidebar-footer">
+      <span class="session-pill"><strong data-t="side.session">کلید مدیریت فعال</strong></span>
+      <button id="out" class="btn btn-danger btn-sm btn-block"><svg class="icon icon-sm icon-flip-rtl" aria-hidden="true"><use href="#i-logout"/></svg><span data-t="side.logout">خروج</span></button>
     </div>
   </aside>
-  <div class="sb-back" id="sbBack"></div>
+  <div class="sidebar-backdrop" id="sbBack"></div>
   <div class="main-col">
     <header class="topbar">
-      <button class="ib menu-btn" id="menuBtn" data-t-title="top.menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
-      <div class="tt"><h1 id="ttl">ESMAIRO Admin Ledger · مدیریت</h1><span class="stamp" id="stamp"></span></div>
-      <div class="acts-end">
-        <div class="seg lang-sw" role="group"><button data-lang="fa">FA</button><button data-lang="en">EN</button><button data-lang="ar">AR</button></div>
-        <button class="ib" id="refresh" data-t-title="top.refresh"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
-        <button class="ib" id="thm" data-t-title="top.theme"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <div class="topbar-start">
+        <button class="btn btn-ghost btn-icon btn-sm menu-btn" id="menuBtn" data-t-title="top.menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <div class="page-heading">
+          <h1 id="ttl">ESMAIRO Admin Ledger · مدیریت</h1>
+          <div class="subtitle"><span id="stamp"></span></div>
+        </div>
+      </div>
+      <div class="topbar-end">
+        <button class="btn btn-sm hide-sm btn-primary" id="autoRef" aria-pressed="true" data-t-title="top.auto"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clock"/></svg><span data-t="top.auto">هر ۶۰ ثانیه</span></button>
+        <button class="btn btn-ghost btn-sm" id="refresh" data-t-title="top.refresh"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span data-t="top.refresh">به‌روزرسانی</span></button>
+        <select class="select lang-select" id="langSel" aria-label="Language">
+          <option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option>
+        </select>
+        <button class="btn btn-ghost btn-icon btn-sm" id="thm" data-t-title="top.theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
       </div>
     </header>
     <main class="workspace">
       <section id="tOverview">
-        <div id="ovMaint" class="glass hide"></div>
+        <div id="ovMaint" class="alert alert-warn hide" role="alert"></div>
         <div id="ovErr" class="hide"></div>
-        <div class="stats" id="ovKpi"></div>
-        <div class="glass">
-          <h3 data-t="ov.dist">توزیع وضعیت‌ها</h3>
-          <div id="ovDist" class="dist"></div>
-        </div>
-        <div class="glass">
-          <h3 data-t="ov.recent">فعالیت اخیر</h3>
-          <div id="ovRecent" class="dist"></div>
-        </div>
-        <div class="grid2">
-          <div class="glass">
-          <h3 data-t="ov.watchT">انقضاهای پیش رو</h3>
-          <div id="ovWatchList"></div>
-          <button class="btn btn-ghost btn-sm" id="ovWatchAll" data-t="ov.seeAll">دیدن همه</button>
-        </div>
-        <div class="glass">
-            <h3 data-t="ov.verify">ابزار بررسی سریع کلید</h3>
-            <div class="row"><div class="input-icon-wrap" style="flex:1;min-width:200px"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="ovVerifyIn" dir="ltr" data-t-ph="ov.verifyPh" autocomplete="off"></div><button class="btn" id="ovVerifyGo" data-t="ov.verifyGo">بررسی</button></div>
-            <div id="ovVerifyOut" class="verdict hide"></div>
-          </div>
-          <div class="glass">
-            <h3 data-t="ov.quick">دسترسی سریع</h3>
-            <div class="row">
-              <button class="btn" id="qNew"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="ov.newLic">ساخت لایسنس جدید</span></button>
-              <button id="qLic" data-t="ov.goLic">رفتن به لیست لایسنس‌ها</button>
-              <button id="qExp" data-t="ov.goExport">خروجی گرفتن</button>
-              <button id="qSet" data-t="ov.goSet">رفتن به تنظیمات</button>
+        <div class="kpi-grid" id="ovKpi"></div>
+        <div class="grid-asymmetric">
+          <section class="card">
+            <div class="card-header">
+              <div><h2 class="card-title" data-t="ov.dist">توزیع وضعیت‌ها</h2></div>
+              <button class="btn btn-primary btn-sm" id="qNew"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="ov.newLic">ساخت لایسنس جدید</span></button>
             </div>
-          </div>
+            <div id="ovDist" class="bar-list"></div>
+          </section>
+          <section class="card">
+            <div class="card-header"><div><h2 class="card-title" data-t="ov.verify">ابزار بررسی سریع کلید</h2></div></div>
+            <form class="inline-row" id="ovVerifyForm">
+              <div class="input-icon-wrap search-box" style="flex:1;min-width:180px">
+                <span class="leading-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg></span>
+                <input id="ovVerifyIn" class="input" dir="ltr" data-t-ph="ov.verifyPh" autocomplete="off">
+              </div>
+              <button class="btn btn-primary" id="ovVerifyGo" type="submit" data-t="ov.verifyGo">بررسی</button>
+            </form>
+            <div id="ovVerifyOut" class="hide" style="margin-top:10px"></div>
+          </section>
         </div>
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-header">
+              <div><h2 class="card-title" data-t="ov.watchT">انقضاهای پیش رو</h2></div>
+              <button class="btn btn-ghost btn-sm" id="ovWatchAll" data-t="ov.seeAll">دیدن همه</button>
+            </div>
+            <div id="ovWatchList" class="item-list"></div>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <div><h2 class="card-title" data-t="ov.recent">فعالیت اخیر</h2></div>
+              <button class="btn btn-ghost btn-sm" id="ovRecentAll" data-t="ov.seeAll">دیدن همه</button>
+            </div>
+            <div id="ovRecent" class="item-list"></div>
+          </section>
+        </div>
+        <section class="card">
+          <div class="card-header"><div><h2 class="card-title" data-t="ov.quick">دسترسی سریع</h2></div></div>
+          <div class="row">
+            <button class="btn btn-ghost" id="qLic" data-t="ov.goLic">رفتن به لیست لایسنس‌ها</button>
+            <button class="btn btn-ghost" id="qExp" data-t="ov.goExport">خروجی گرفتن</button>
+            <button class="btn btn-ghost" id="qSet" data-t="ov.goSet">رفتن به تنظیمات</button>
+          </div>
+        </section>
       </section>
       <section id="tUsers" class="hide">
-        <div class="row" style="margin-bottom:10px">
-          <div class="field" style="margin:0"><label for="sortSel" data-t="sort.label">مرتب‌سازی</label><select id="sortSel">
-            <option value="created_desc" data-t="sort.created_desc">جدیدترین</option>
-            <option value="created_asc" data-t="sort.created_asc">قدیمی‌ترین</option>
-            <option value="expires_asc" data-t="sort.expires_asc">انقضا نزدیک‌تر</option>
-            <option value="expires_desc" data-t="sort.expires_desc">انقضا دورتر</option>
-            <option value="name_asc" data-t="sort.name_asc">نام (صعودی)</option>
-            <option value="name_desc" data-t="sort.name_desc">نام (نزولی)</option>
-          </select></div>
-          <div class="row" style="margin-inline-start:auto">
-            <details class="exp-dd" id="expMenu"><summary class="btn"><svg class="ic sm" aria-hidden="true"><use href="#i-dl"/></svg><span data-t="a.export">خروجی</span></summary><div class="glass exp-pop"><button class="btn btn-ghost btn-block" id="expCsv">CSV</button><button class="btn btn-ghost btn-block" id="expJson">JSON</button><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" id="expContact"><span data-t="exp.contact">شامل اطلاعات تماس</span></label></div></details>
-            
-            <button class="btn" id="newLicBtn"><svg class="ic sm" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="ov.newLic">ساخت لایسنس جدید</span></button>
+        <section class="card">
+          <div class="toolbar">
+            <div class="input-icon-wrap search-box">
+              <span class="leading-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg></span>
+              <input id="q" class="input" dir="auto" data-t-ph="search.ph" autocomplete="off">
+            </div>
+            <select id="sortSel" class="select" data-t-title="sort.label">
+              <option value="created_desc" data-t="sort.created_desc">جدیدترین</option>
+              <option value="created_asc" data-t="sort.created_asc">قدیمی‌ترین</option>
+              <option value="expires_asc" data-t="sort.expires_asc">انقضا نزدیک‌تر</option>
+              <option value="expires_desc" data-t="sort.expires_desc">انقضا دورتر</option>
+              <option value="name_asc" data-t="sort.name_asc">نام (صعودی)</option>
+              <option value="name_desc" data-t="sort.name_desc">نام (نزولی)</option>
+            </select>
+            <div class="menu-wrap">
+              <button class="btn btn-ghost" id="expBtn" aria-haspopup="true" aria-expanded="false"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-dl"/></svg><span data-t="a.export">خروجی</span></button>
+              <div class="dropdown hide" id="expMenu">
+                <button id="expCsv" data-t="exp.csv">CSV</button>
+                <button id="expJson" data-t="exp.json">JSON</button>
+                <label class="checkbox-row" style="padding:9px 11px"><input type="checkbox" id="expContact"><span data-t="exp.contact">شامل اطلاعات تماس</span></label>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="newLicBtn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="ov.newLic">ساخت لایسنس جدید</span></button>
           </div>
-        </div>
-        <div class="stats" id="stats"></div>
-        <div class="field"><div class="input-icon-wrap"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="q" data-t-ph="search.ph" autocomplete="off"></div></div>
-        <div class="row" style="margin:8px 0;gap:12px;align-items:center;flex-wrap:wrap">
-          
-          <button class="btn danger" id="bulkDel" disabled><svg class="ic xs" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="users.delSel">حذف انتخاب‌شده‌ها</span> (<span id="selCnt">0</span>)</button>
-        </div>
-        <div id="uList" class="table-wrap"></div>
-         <div class="row" style="justify-content:center;margin-top:10px;gap:10px"><select id="luSize" data-t-title="pg.size" aria-label="page size"><option>10</option><option>25</option><option>50</option><option>100</option></select><button id="luPrev" data-t="audit.prev">قبلی</button><span id="luPage" class="muted small"></span><button id="luNext" data-t="audit.next">بعدی</button></div>
+        </section>
+        <div class="kpi-grid" id="stats" style="margin-top:14px"></div>
+        <section class="card hide" id="bulkBar" style="margin-top:14px">
+          <div class="row" style="justify-content:space-between">
+            <span style="font-size:13px;font-weight:600"><span id="selCnt">0</span> <span data-t="users.selOf">انتخاب شده</span></span>
+            <button class="btn btn-danger" id="bulkDel" disabled><svg class="icon icon-xs" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="users.delSel">حذف انتخاب‌شده‌ها</span></button>
+          </div>
+        </section>
+        <section class="card" style="margin-top:14px">
+          <div id="uList"></div>
+          <div class="pagination">
+            <span id="luPage" class="muted"></span>
+            <div class="pagination-controls">
+              <select id="luSize" class="select" style="min-height:34px;width:auto;min-width:74px" data-t-title="pg.size"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+              <button id="luPrev" class="btn btn-ghost btn-sm" data-t="audit.prev">قبلی</button>
+              <button id="luNext" class="btn btn-ghost btn-sm" data-t="audit.next">بعدی</button>
+            </div>
+          </div>
+        </section>
       </section>
-      <section id="tOrders" class="hide"><div class="glass" id="oStats" style="margin-bottom:12px"></div><div id="oList"></div></section>
+      <section id="tOrders" class="hide">
+        <section class="card">
+          <div class="card-header"><div><h2 class="card-title" data-t="nav.orders">سفارش‌ها</h2></div></div>
+          <div id="oStats"></div>
+          <div id="oList"></div>
+        </section>
+      </section>
       <section id="tCodes" class="hide">
-        <div class="row" style="margin-bottom:10px">
-          <div class="seg" id="cf"><button data-cf="free" class="on" data-t="cf.free">آزاد</button><button data-cf="used" data-t="cf.used">استفاده‌شده</button><button data-cf="all" data-t="cf.all">همه</button></div>
-          <button id="copyFree" style="margin-inline-start:auto"><svg class="ic xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="codes.copyFree">کپی کدهای آزاد</span></button>
-        </div>
-        <div id="cList"></div>
+        <section class="card">
+          <div class="toolbar" style="margin-bottom:6px">
+            <div class="segmented" id="cf"><button data-cf="free" class="active" data-t="cf.free">آزاد</button><button data-cf="used" data-t="cf.used">استفاده‌شده</button><button data-cf="all" data-t="cf.all">همه</button></div>
+            <div class="toolbar-spacer"></div>
+            <button id="copyFree" class="btn btn-ghost btn-sm"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="codes.copyFree">کپی کدهای آزاد</span></button>
+          </div>
+          <div id="cList"></div>
+        </section>
       </section>
       <section id="tAudit" class="hide">
-        <div class="glass">
-          <div class="row" style="justify-content:space-between"><h3 data-t="audit.title">گزارش رویدادها</h3><button id="auClear" class="danger"><svg class="ic xs" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="audit.clear">پاک کردن لاگ</span></button></div>
-          <p class="muted small" data-t="audit.localNote">لاگ محلی همین مرورگر</p>
-          <div class="row">
-            <div class="input-icon-wrap" style="flex:1;min-width:180px"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="auQ" data-t-ph="audit.searchPh" autocomplete="off"></div>
-            <select id="auAction">
+        <section class="card">
+          <div class="card-header">
+            <div><h2 class="card-title" data-t="audit.title">گزارش رویدادها</h2><p class="card-sub" data-t="audit.localNote">لاگ محلی همین مرورگر</p></div>
+            <button id="auClear" class="btn btn-danger btn-sm"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="audit.clear">پاک کردن لاگ</span></button>
+          </div>
+          <div class="toolbar">
+            <div class="input-icon-wrap search-box">
+              <span class="leading-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg></span>
+              <input id="auQ" class="input" dir="auto" data-t-ph="audit.searchPh" autocomplete="off">
+            </div>
+            <select id="auAction" class="select">
               <option value="" data-t="audit.allActions">همهٔ عملیات</option>
               <option value="a.login" data-t="a.login">ورود</option><option value="a.logout" data-t="a.logout">خروج</option>
               <option value="a.gen" data-t="a.gen">ساخت کد</option><option value="a.user" data-t="a.user">ساخت کاربر</option>
@@ -177,168 +260,221 @@
               <option value="a.pass" data-t="a.pass">تغییر رمز</option><option value="a.delUser" data-t="a.delUser">حذف کاربر</option>
               <option value="a.orderOk" data-t="a.orderOk">تأیید سفارش</option><option value="a.delOrder" data-t="a.delOrder">حذف سفارش</option>
               <option value="a.delCode" data-t="a.delCode">حذف کد</option><option value="a.cfg" data-t="a.cfg">ذخیره تنظیمات</option>
-              <option value="a.export" data-t="a.export">خروجی گرفتن</option><option value="a.patch" data-t="a.patch">ویرایش اطلاعات</option><option value="a.unsuspend" data-t="a.unsuspend">رفع تعلیق</option><option value="a.unlimited" data-t="a.unlimited">نامحدود</option><option value="a.limit" data-t="a.limit">محدودکردن</option><option value="a.rdev" data-t="a.rdev">ریست دستگاه‌ها</option><option value="a.auditClear" data-t="a.auditClear">پاک‌کردن لاگ</option><option value="a.loginFail" data-t="a.loginFail">ورود ناموفق</option>
+              <option value="a.export" data-t="a.export">خروجی گرفتن</option><option value="a.patch" data-t="a.patch">ویرایش اطلاعات</option>
+              <option value="a.unsuspend" data-t="a.unsuspend">رفع تعلیق</option><option value="a.unlimited" data-t="a.unlimited">نامحدود</option>
+              <option value="a.limit" data-t="a.limit">محدودکردن</option><option value="a.rdev" data-t="a.rdev">ریست دستگاه‌ها</option>
+              <option value="a.auditClear" data-t="a.auditClear">پاک‌کردن لاگ</option><option value="a.loginFail" data-t="a.loginFail">ورود ناموفق</option>
             </select>
-            <select id="auOut">
+            <select id="auOut" class="select">
               <option value="" data-t="audit.allOutcomes">همهٔ نتایج</option>
-              <option value="ok" data-t="audit.ok">موفق</option><option value="fail" data-t="audit.fail">ناموفق</option>
+              <option value="ok" data-t="audit.ok">موفق</option>
+              <option value="fail" data-t="audit.fail">ناموفق</option>
             </select>
           </div>
-          <div class="table-wrap"><table class="tbl" id="auTbl"></table></div>
-          <div class="row" style="justify-content:center;margin-top:10px"><button id="auPrev" data-t="audit.prev">قبلی</button><span id="auPage" class="muted small"></span><button id="auNext" data-t="audit.next">بعدی</button></div>
-        </div>
+          <div class="table-wrap" style="margin-top:12px"><table class="table" id="auTbl"></table></div>
+          <div class="pagination">
+            <span id="auPage" class="muted"></span>
+            <div class="pagination-controls">
+              <button id="auPrev" class="btn btn-ghost btn-sm" data-t="audit.prev">قبلی</button>
+              <button id="auNext" class="btn btn-ghost btn-sm" data-t="audit.next">بعدی</button>
+            </div>
+          </div>
+        </section>
       </section>
       <section id="tSet" class="hide">
-        <div class="glass">
-          <h3 data-t="set.maintT">حالت تعمیرات</h3>
-          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" class="sw" id="s_maint"><span data-t="set.maintOn">فعال‌سازی حالت تعمیرات</span></label>
-          <p class="muted small" style="margin:0 0 12px" data-t="set.maintNote">فعال‌سازی کد و لایسنس موقتاً با پاسخ ۵۰۳ متوقف می‌شود؛ بقیهٔ بخش‌ها باز می‌مانند.</p>
-          <div class="field"><label for="s_maintMsg" data-t="set.maintMsg">پیام تعمیرات</label><input id="s_maintMsg" maxlength="300" placeholder="سرویس موقتاً در دسترس نیست"></div>
-        </div><div class="glass">
-          <h3 data-t="set.prefs">ترجیحات</h3>
-          <div class="field"><label for="sGenDays" data-t="set.genDefault">مدت پیش‌فرض ساخت کد (روز)</label><input id="sGenDays" type="number" min="1" max="3650" value="30"></div>
-        </div><div class="glass">
-          <h3 data-t="set.limitsT">امنیت و محدودیت‌ها</h3>
-          <div class="grid3">
-            <div class="field"><label for="s_soonDays" data-t="set.soonDays">هشدار انقضا (روز قبل)</label><input id="s_soonDays" type="number" min="1" max="90" value="7"></div>
-            <div class="field"><label for="s_ttl" data-t="set.sessTtl">اعتبار نشست ادمین (ساعت)</label><input id="s_ttl" type="number" min="1" max="720" value="12"></div>
-            <div class="field"><label for="s_maxLogin" data-t="set.maxLogin">سقف تلاش ورود</label><input id="s_maxLogin" type="number" min="1" max="50" value="5"></div>
+        <section class="card">
+          <h2 class="card-title" data-t="set.maintT">حالت تعمیرات</h2>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title" data-t="set.maintOn">فعال‌سازی حالت تعمیرات</div>
+              <div class="switch-desc" data-t="set.maintNote">فعال‌سازی کد و لایسنس موقتاً با پاسخ ۵۰۳ متوقف می‌شود؛ بقیهٔ بخش‌ها باز می‌مانند.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="s_maint"><span class="switch-slider"></span></label>
           </div>
-          <div class="field"><label for="s_checkRate" data-t="set.checkRate">سقف بررسی لایسنس در دقیقه</label><input id="s_checkRate" type="number" min="1" max="600" value="60"></div>
-        </div><div class="glass">
-          <h3 data-t="set.brandTitle">نام و متن‌های برنامه</h3>
-          <p class="muted small" style="margin-bottom:10px" data-t="set.help1"></p>
+          <div class="field" style="margin-top:12px"><label for="s_maintMsg" data-t="set.maintMsg">پیام تعمیرات</label><input id="s_maintMsg" class="input" maxlength="300" placeholder="سرویس موقتاً در دسترس نیست"></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.prefs">ترجیحات</h2>
+          <div class="field"><label for="sGenDays" data-t="set.genDefault">مدت پیش‌فرض ساخت کد (روز)</label><input id="sGenDays" class="input" type="number" min="1" max="3650" value="30"></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.limitsT">امنیت و محدودیت‌ها</h2>
+          <div class="grid3">
+            <div class="field"><label for="s_soonDays" data-t="set.soonDays">هشدار انقضا (روز قبل)</label><input id="s_soonDays" class="input" type="number" min="1" max="90" value="7"></div>
+            <div class="field"><label for="s_ttl" data-t="set.sessTtl">اعتبار نشست ادمین (ساعت)</label><input id="s_ttl" class="input" type="number" min="1" max="720" value="12"></div>
+            <div class="field"><label for="s_maxLogin" data-t="set.maxLogin">سقف تلاش ورود</label><input id="s_maxLogin" class="input" type="number" min="1" max="50" value="5"></div>
+          </div>
+          <div class="field"><label for="s_checkRate" data-t="set.checkRate">سقف بررسی لایسنس در دقیقه</label><input id="s_checkRate" class="input" type="number" min="1" max="600" value="60"></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.brandTitle">نام و متن‌های برنامه</h2>
+          <p class="field-help" style="margin-bottom:10px" data-t="set.help1"></p>
           <div class="prev"><b id="pvB">ESMAIRO Admin Ledger</b><span id="pvP">قدرت گرفته از اسمایرو</span></div>
           <div class="sub" data-t="set.nameT">نام برنامه</div>
           <div class="grid3">
-            <div class="field"><label for="s_brand">فارسی</label><input id="s_brand" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
-            <div class="field"><label for="s_brandEn">English</label><input id="s_brandEn" dir="ltr" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
-            <div class="field"><label for="s_brandAr">عربي</label><input id="s_brandAr" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
+            <div class="field"><label for="s_brand">فارسی</label><input id="s_brand" class="input" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
+            <div class="field"><label for="s_brandEn">English</label><input id="s_brandEn" class="input" dir="ltr" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
+            <div class="field"><label for="s_brandAr">عربي</label><input id="s_brandAr" class="input" maxlength="30" placeholder="ESMAIRO Admin Ledger"></div>
           </div>
           <div class="sub" data-t="set.powerT">متن «قدرت گرفته از …»</div>
           <div class="grid3">
-            <div class="field"><label for="s_power">فارسی</label><input id="s_power" maxlength="80" placeholder="قدرت گرفته از اسمایرو"></div>
-            <div class="field"><label for="s_powerEn">English</label><input id="s_powerEn" dir="ltr" maxlength="80" placeholder="Powered by ESMAIRO"></div>
-            <div class="field"><label for="s_powerAr">عربي</label><input id="s_powerAr" maxlength="80" placeholder="مدعوم من ESMAIRO"></div>
+            <div class="field"><label for="s_power">فارسی</label><input id="s_power" class="input" maxlength="80" placeholder="قدرت گرفته از اسمایرو"></div>
+            <div class="field"><label for="s_powerEn">English</label><input id="s_powerEn" class="input" dir="ltr" maxlength="80" placeholder="Powered by ESMAIRO"></div>
+            <div class="field"><label for="s_powerAr">عربي</label><input id="s_powerAr" class="input" maxlength="80" placeholder="مدعوم من ESMAIRO"></div>
           </div>
           <div class="sub" data-t="set.plansT">قیمت پلن‌ها (تومان و تتر)</div>
           <div class="grid3" id="priceGrid" style="gap:8px"></div>
           <div class="sub" data-t="set.other">متن‌های دیگر</div>
-          <div class="field"><label for="s_contact" data-t="set.contact">متن تماس</label><input id="s_contact" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
-          <div class="field"><label for="s_site" data-t="set.site">آدرس سایت</label><input id="s_site" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
-          <button class="btn" id="sSave" data-t="set.save">ذخیره</button>
-        </div><div class="glass">
-          <h3 data-t="set.commerce">خرید و دسترسی</h3>
-          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" class="sw" id="s_buy"><span data-t="set.buyOn">خرید اشتراک فعال باشد</span></label>
-          <p class="muted small" style="margin:0 0 12px" data-t="set.buyNote">وقتی غیرفعال شود، دکمه‌های خرید (ایمیلی و تتر) در برنامه و سایت پنهان می‌شوند.</p>
-          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" class="sw" id="s_pass"><span data-t="set.passOn">محدودیت‌ها موقتاً برداشته شود (حالت رایگان)</span></label>
-          <p class="muted small" style="margin:0 0 12px" data-t="set.passNote">برای چند روز اول یا دورهٔ تبلیغاتی: بدون نیاز به اشتراک، همهٔ امکانات باز است. با «خرید غیرفعال» ترکیب کنید.</p>
-          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" class="sw" id="s_emailOrders"><span data-t="set.emailOrders">سفارش ایمیلی فعال باشد</span></label>
-          <p class="muted small" style="margin:0 0 12px" data-t="set.emailOrdersNote">کاربران بتوانند سفارش خرید با ایمیل ثبت کنند (سقف یک سفارش در ۲۴ ساعت).</p>
-          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" class="sw" id="s_usdtAuto"><span data-t="set.usdtAuto">صدور خودکار لایسنس با تتر</span></label>
-          <p class="muted small" style="margin:0 0 12px" data-t="set.usdtAutoNote">پس از تأیید انتقال TRC20، کلید به‌صورت خودکار صادر شود.</p>
-          <label class="row" style="gap:8px;margin-bottom:6px;cursor:pointer"><input type="checkbox" class="sw" id="s_trial"><span data-t="set.trialOn">ترایال رایگان هنگام غیرفعال بودن خرید</span></label>
-          <div class="field"><label for="s_trialDays" data-t="set.trialDays">مدت ترایال (روز)</label><input id="s_trialDays" type="number" min="1" max="30" value="3"></div>
-        </div><div class="glass">
-          <h3 data-t="set.security">امنیت</h3>
+          <div class="field"><label for="s_contact" data-t="set.contact">متن تماس</label><input id="s_contact" class="input" maxlength="300" placeholder="مثلاً: برای خرید به @آیدی پیام بده"></div>
+          <div class="field"><label for="s_site" data-t="set.site">آدرس سایت</label><input id="s_site" class="input" dir="ltr" maxlength="200" placeholder="https://example.com"></div>
+          <button class="btn btn-primary" id="sSave" data-t="set.save">ذخیره</button>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.commerce">خرید و دسترسی</h2>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title" data-t="set.buyOn">خرید اشتراک فعال باشد</div>
+              <div class="switch-desc" data-t="set.buyNote">وقتی غیرفعال شود، دکمه‌های خرید (ایمیلی و تتر) در برنامه و سایت پنهان می‌شوند.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="s_buy"><span class="switch-slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title" data-t="set.passOn">محدودیت‌ها موقتاً برداشته شود (حالت رایگان)</div>
+              <div class="switch-desc" data-t="set.passNote">برای چند روز اول یا دورهٔ تبلیغاتی: بدون نیاز به اشتراک، همهٔ امکانات باز است. با «خرید غیرفعال» ترکیب کنید.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="s_pass"><span class="switch-slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title" data-t="set.emailOrders">سفارش ایمیلی فعال باشد</div>
+              <div class="switch-desc" data-t="set.emailOrdersNote">کاربران بتوانند سفارش خرید با ایمیل ثبت کنند (سقف یک سفارش در ۲۴ ساعت).</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="s_emailOrders"><span class="switch-slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title" data-t="set.usdtAuto">صدور خودکار لایسنس با تتر</div>
+              <div class="switch-desc" data-t="set.usdtAutoNote">پس از تأیید انتقال TRC20، کلید به‌صورت خودکار صادر شود.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="s_usdtAuto"><span class="switch-slider"></span></label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-title" data-t="set.trialOn">ترایال رایگان هنگام غیرفعال بودن خرید</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="s_trial"><span class="switch-slider"></span></label>
+          </div>
+          <div class="field" style="max-width:220px;margin-top:10px"><label for="s_trialDays" data-t="set.trialDays">مدت ترایال (روز)</label><input id="s_trialDays" class="input" type="number" min="1" max="30" value="3"></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.security">امنیت</h2>
           <ul class="sec-list">
             <li data-t="set.sec1"></li><li data-t="set.sec2"></li><li data-t="set.sec3"></li><li data-t="set.sec4"></li>
           </ul>
-        </div>
-        <div class="glass">
-          <h3 data-t="set.sessionsT">جلسه‌ها</h3>
-          <div class="row" style="gap:12px;flex-wrap:wrap" id="sessInfo"></div>
-          <p class="muted small" data-t="set.sessNote">مدیریت جلسهٔ همین مرورگر؛ خروج، جلسه را کامل پاک می‌کند.</p>
-          <button class="btn btn-ghost" id="sessOut" data-t="side.logout">خروج</button>
-        </div>
-        <div class="glass">
-          <h3 data-t="set.serverT">اطلاعات سرور</h3>
-          <div class="row" style="gap:12px;flex-wrap:wrap" id="srvInfo"></div>
-        </div>
-        <div class="glass">
-          <h3 data-t="set.appear">ظاهر این پنل</h3>
-          <p class="muted small" style="margin-bottom:10px" data-t="set.appearNote"></p>
-          <div class="field"><label data-t="set.theme">تم</label><div class="seg" id="lTh"><button data-v="dark" data-t="set.tDark">تیره</button><button data-v="light" data-t="set.tLight">روشن</button></div></div>
-          <div class="field"><label data-t="set.color">رنگ اصلی</label><div class="sw" id="lAc"></div></div>
-          <div class="grid2">
-            <div class="field"><label for="lFt" data-t="set.font">فونت</label><select id="lFt"></select></div>
-            <div class="field"><label data-t="set.size">اندازهٔ نوشته</label><div class="seg" id="lSz"><button data-v="0" data-t="set.sSmall">کوچک</button><button data-v="1" data-t="set.sMid">متوسط</button><button data-v="2" data-t="set.sBig">بزرگ</button></div></div>
+        </section>
+        <section class="card">
+          <div class="card-header">
+            <div><h2 class="card-title" data-t="set.sessionsT">جلسه‌ها</h2><p class="card-sub" data-t="set.sessNote">مدیریت جلسهٔ همین مرورگر؛ خروج، جلسه را کامل پاک می‌کند.</p></div>
+            <button class="btn btn-danger btn-sm" id="sessOut" data-t="side.logout">خروج</button>
           </div>
-          <button id="lReset" data-t="set.reset">بازگشت به پیش‌فرض</button>
-        </div><div class="glass">
-          <h3 data-t="set.install">نصب مثل برنامه</h3>
-          <p class="muted small" style="margin-bottom:10px" data-t="set.installNote"></p>
-          <button class="btn" id="inst" hidden data-t="set.instBtn">نصب پنل</button>
-          <p class="muted small" id="instHelp" data-t="set.instHelp"></p>
-        </div>
+          <div class="item-list" id="sessInfo"></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.serverT">اطلاعات سرور</h2>
+          <dl class="detail-kv" id="srvInfo" style="margin-top:10px"></dl>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.appear">ظاهر این پنل</h2>
+          <p class="field-help" style="margin-bottom:10px" data-t="set.appearNote"></p>
+          <div class="field"><label data-t="set.theme">تم</label><div class="segmented" id="lTh"><button data-v="dark" data-t="set.tDark">تیره</button><button data-v="light" data-t="set.tLight">روشن</button></div></div>
+          <div class="field"><label data-t="set.color">رنگ اصلی</label><div class="swatches" id="lAc"></div></div>
+          <div class="grid-2">
+            <div class="field"><label for="lFt" data-t="set.font">فونت</label><select id="lFt" class="select"></select></div>
+            <div class="field"><label data-t="set.size">اندازهٔ نوشته</label><div class="segmented" id="lSz"><button data-v="0" data-t="set.sSmall">کوچک</button><button data-v="1" data-t="set.sMid">متوسط</button><button data-v="2" data-t="set.sBig">بزرگ</button></div></div>
+          </div>
+          <button id="lReset" class="btn btn-ghost btn-sm" data-t="set.reset">بازگشت به پیش‌فرض</button>
+        </section>
+        <section class="card">
+          <h2 class="card-title" data-t="set.install">نصب مثل برنامه</h2>
+          <p class="field-help" style="margin-bottom:10px" data-t="set.installNote"></p>
+          <button class="btn btn-primary" id="inst" hidden data-t="set.instBtn">نصب پنل</button>
+          <p class="field-help" id="instHelp" data-t="set.instHelp"></p>
+        </section>
       </section>
     </main>
-    <footer class="app-foot"><span class="bn">ESMAIRO Admin Ledger</span><span class="hide-sm" data-t="foot.tag">مدیریت لایسنس، کدها و اشتراک‌ها</span></footer>
+    <footer class="app-footer"><span class="bn">ESMAIRO Admin Ledger</span><span class="hide-sm" data-t="foot.tag">مدیریت لایسنس، کدها و اشتراک‌ها</span></footer>
   </div>
  </div>
 </div>
 <div id="modalCreate" class="overlay hide" role="dialog" aria-modal="true">
   <div class="modal wide">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 data-t="make.newTitle">ساخت لایسنس جدید</h3><button class="ib" id="mcClose" data-t-title="m.close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div id="tMake">
-      <div class="glass">
-        <h3 data-t="make.t1">ساخت کد فعال‌سازی</h3>
+    <div class="modal-head">
+      <h2 data-t="make.newTitle">ساخت لایسنس جدید</h2>
+      <button class="btn btn-ghost btn-icon btn-sm" id="mcClose" data-t-title="m.close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body" id="tMake">
+      <section class="card">
+        <h3 class="card-title" data-t="make.t1">ساخت کد فعال‌سازی</h3>
         <div class="field"><label for="gMode" data-t="make.mode">نوع کد</label>
-          <select id="gMode">
+          <select id="gMode" class="select">
             <option value="sign" selected data-t="make.modeSign">ESMA2 — امضاشده (فعال‌سازی آفلاین)</option>
             <option value="db" data-t="make.modeDb">ESM — دیتابیسی (نیازمند اینترنت، قابل لغو)</option>
           </select>
-          <div class="hint" id="gSignHint" data-t="make.signHint" style="font-size:11px;opacity:.75">کد امضاشده بدون اینترنت فعال می‌شود؛ در لایسنس‌ها دیده نمی‌شود و قابل لغو نیست.</div>
+          <div class="hint" id="gSignHint" data-t="make.signHint">کد امضاشده بدون اینترنت فعال می‌شود؛ در لایسنس‌ها دیده نمی‌شود و قابل لغو نیست.</div>
         </div>
-        <div class="grid2">
-          <div class="field"><label for="gMonths" data-t="set.mo">ماه</label><select id="gMonths"><option value="">—</option><option value="1">1</option><option value="3">3</option><option value="6">6</option><option value="9">9</option><option value="12">12</option></select></div>
-          <div class="field"><label for="gDays" data-t="make.days">تعداد روز اشتراک</label><input id="gDays" type="number" value="30" min="1" max="365000">
-            <div class="hint" data-t="make.unl" style="font-size:11px;opacity:.75">برای لایسنس نامحدود: 36500 روز یا بیشتر</div></div>
-          <div class="field"><label for="gCount" data-t="make.count">تعداد کد</label><input id="gCount" type="number" value="1" min="1" max="100"></div>
+        <div class="grid-2">
+          <div class="field"><label for="gMonths" data-t="set.mo">ماه</label><select id="gMonths" class="select"><option value="">—</option><option value="1">1</option><option value="3">3</option><option value="6">6</option><option value="9">9</option><option value="12">12</option></select></div>
+          <div class="field"><label for="gDays" data-t="make.days">تعداد روز اشتراک</label><input id="gDays" class="input" type="number" value="30" min="1" max="365000">
+            <div class="hint" data-t="make.unl">برای لایسنس نامحدود: 36500 روز یا بیشتر</div></div>
+          <div class="field"><label for="gCount" data-t="make.count">تعداد کد</label><input id="gCount" class="input" type="number" value="1" min="1" max="100"></div>
         </div>
-        <div class="grid2">
-          <div class="field"><label for="gUser" data-t="make.gUser">نام کاربری لایسنس (خالی = خودکار)</label><input id="gUser" dir="ltr" autocomplete="off" placeholder="lic-a1b2c3"></div>
-          <div class="field"><label for="gPass" data-t="make.gPass">رمز (خالی = تصادفی)</label><input id="gPass" dir="ltr" autocomplete="off"></div>
+        <div class="grid-2">
+          <div class="field"><label for="gUser" data-t="make.gUser">نام کاربری لایسنس (خالی = خودکار)</label><input id="gUser" class="input" dir="ltr" autocomplete="off" placeholder="lic-a1b2c3"></div>
+          <div class="field"><label for="gPass" data-t="make.gPass">رمز (خالی = تصادفی)</label><input id="gPass" class="input" dir="ltr" autocomplete="off"></div>
         </div>
-        <button class="btn" id="gGo" data-t="make.go">ساخت لایسنس</button>
+        <button class="btn btn-primary" id="gGo" data-t="make.go">ساخت لایسنس</button>
         <div class="err" id="gErr"></div>
-        <textarea id="gOut" class="hide" readonly style="margin-top:10px"></textarea>
-        <button id="gCopy" class="hide" style="margin-top:8px"><svg class="ic xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="make.copyAll">کپی همه</span></button>
+        <textarea id="gOut" class="hide textarea" readonly style="margin-top:10px"></textarea>
+        <button id="gCopy" class="hide btn btn-ghost btn-sm" style="margin-top:8px"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="make.copyAll">کپی همه</span></button>
         <div id="gCred" class="hide" style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)">
-          <div style="font-size:13px;color:var(--muted)" data-t="make.credT">اطلاعات ورود لایسنس (در تب لایسنس‌ها قابل مدیریت است)</div>
+          <div class="field-help" data-t="make.credT">اطلاعات ورود لایسنس (در تب لایسنس‌ها قابل مدیریت است)</div>
           <div dir="ltr" style="unicode-bidi:isolate;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px">
             <code id="gCredUser"></code><code id="gCredPass"></code>
-            <button id="gCredCopy"><svg class="ic xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="c.copy">کپی</span></button>
+            <button id="gCredCopy" class="btn btn-ghost btn-sm"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="c.copy">کپی</span></button>
           </div>
         </div>
-      </div>
-      <div class="glass">
-        <h3 data-t="make.t2">ساخت کاربر</h3>
-        <div class="grid2">
-          <div class="field"><label for="cName" data-t="make.name">نام کاربری</label><input id="cName" dir="ltr" autocomplete="off"></div>
-          <div class="field"><label for="cPass" data-t="make.pass">رمز</label><input id="cPass" dir="ltr" autocomplete="off"></div>
+      </section>
+      <section class="card">
+        <h3 class="card-title" data-t="make.t2">ساخت کاربر</h3>
+        <div class="grid-2">
+          <div class="field"><label for="cName" data-t="make.name">نام کاربری</label><input id="cName" class="input" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="cPass" data-t="make.pass">رمز</label><input id="cPass" class="input" dir="ltr" autocomplete="off"></div>
         </div>
-        <div class="field"><label for="cDays" data-t="make.cdays">روز اشتراک</label><input id="cDays" type="number" value="30" min="0"></div>
-        <button class="btn" id="cGo" data-t="make.cgo">ساخت کاربر</button>
+        <div class="field"><label for="cDays" data-t="make.cdays">روز اشتراک</label><input id="cDays" class="input" type="number" value="30" min="0"></div>
+        <button class="btn btn-primary" id="cGo" data-t="make.cgo">ساخت کاربر</button>
         <div class="err" id="cErr"></div>
-      </div>
+      </section>
     </div>
   </div>
 </div>
 <div id="overlayAsk" class="overlay hide" role="dialog" aria-modal="true">
   <div class="modal">
-    <h3 id="askTitle"></h3>
-    <p class="muted" id="askText"></p>
-    <div class="field hide" id="askInputWrap"><input id="askInput" autocomplete="off"></div>
-    <div class="row" style="justify-content:flex-end;margin-top:8px">
-      <button id="askCancel" data-t="m.cancel">انصراف</button>
-      <button id="askOk" class="btn" data-t="m.ok">تأیید</button>
+    <div class="modal-head"><h2 id="askTitle"></h2></div>
+    <div class="modal-body">
+      <p class="muted" id="askText" style="margin:0"></p>
+      <div class="field hide" id="askInputWrap"><input id="askInput" class="input" autocomplete="off"></div>
+    </div>
+    <div class="modal-foot">
+      <button id="askCancel" class="btn btn-ghost" data-t="m.cancel">انصراف</button>
+      <button id="askOk" class="btn btn-primary" data-t="m.ok">تأیید</button>
     </div>
   </div>
 </div>
-<div id="drawerBack" class="overlay hide"></div>
-<aside id="drawer" class="hide" role="dialog" aria-modal="true"></aside>
-<div id="toast"><span role="status" aria-live="polite"></span><button class="toast-x" data-t-title="c.close">✕</button></div>
+<div id="drawerBack" class="drawer-overlay hide">
+  <aside id="drawer" class="drawer hide" role="dialog" aria-modal="true"></aside>
+</div>
+<div id="toast-root" class="toast-stack" role="status" aria-live="polite"></div>
 
 <script src="/js/i18n.js"></script>
 <script src="/js/api.js"></script>

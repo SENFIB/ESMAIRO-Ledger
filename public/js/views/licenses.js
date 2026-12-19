@@ -16,12 +16,12 @@ export function renderStats() {
   box.textContent = '';
   KP.forEach(([k, lk, nk, icon, cc]) => {
     box.appendChild(hl('div', {
-      class: 'stat' + (S.flt === k ? ' on' : ''), dataset: { f: k }, role: 'button', tabindex: '0',
+      class: 'kpi-card' + (S.flt === k ? ' active' : ''), dataset: { f: k }, role: 'button', tabindex: '0',
       on: { click: () => { S.flt = k; S.page = 0; renderStats(); renderUsers(); } }
     },
-      hl('div', { class: 'kpi-top' }, hl('span', { class: 'kpi-lbl', text: L(lk) }), hl('span', { class: 'kpi-icon ' + cc }, ic(icon, 'sm'))),
-      hl('b', { text: num(c[k]) }),
-      hl('span', { class: 'kpi-note', text: L(nk) })));
+      hl('div', { class: 'kpi-top' }, hl('span', { class: 'kpi-label', text: L(lk) }), hl('span', { class: 'kpi-icon ' + cc }, ic(icon, 'sm'))),
+      hl('div', { class: 'kpi-value', text: num(c[k]) }),
+      hl('div', { class: 'kpi-foot', text: L(nk) })));
   });
 }
 function hl(tag, props) {
@@ -57,6 +57,7 @@ function filtered() {
 export function updSel() {
   const el = $('#selCnt'); if (el) el.textContent = num(S.usel.size);
   const bd = $('#bulkDel'); if (bd) bd.disabled = !S.usel.size;
+  const bb = $('#bulkBar'); if (bb) bb.classList.toggle('hide', !S.usel.size);
 }
 
 export function renderUsers() {
@@ -71,53 +72,85 @@ export function renderUsers() {
   const sa = $('#selAll');
   if (sa) { sa.checked = S.uselVis.length > 0 && S.uselVis.every((n) => S.usel.has(n)); sa.indeterminate = sa.checked === false && S.uselVis.some((n) => S.usel.has(n)); }
   if (!all.length) { box.appendChild(emptyBox(L('users.none'))); updatePageInfo(0, 0); return; }
-  const tbl = hl('table', { class: 'tbl' });
+  const tbl = hl('table', { class: 'table' });
   tbl.appendChild(hl('thead', {}, hl('tr', {},
     hl('th', {}, (() => { const c = hl('input', { type: 'checkbox', id: 'selAll' }); return c; })()),
-    ['users.name', 'u.status', 'u.exp', 'u.left', 'u.created', 'u.lic'].map((k) => hl('th', { text: L(k) })),
-    hl('th', { text: L('dr.actions') }))));
+    ['users.name', 'dr.holder', 'u.status', 'u.exp', 'u.left', 'u.created', 'u.lic'].map((k) => hl('th', { text: L(k) })))));
   const tb = hl('tbody', {});
   page.forEach(({ u, i }) => {
     const cs = codesOf(u);
     const cb = hl('input', { type: 'checkbox', class: 'uSel', dataset: { su: u.name } });
     cb.checked = S.usel.has(u.name);
-    const tr = hl('tr', {},
+    const tr = hl('tr', { class: 'clickable', dataset: { u: u.name } },
       hl('td', {}, cb),
       hl('td', {}, hl('b', { attrs: { dir: 'auto' }, text: u.name }), (u.tr && !u.paid) ? badge('b-warn', 'i-gift', L('u.trial')) : null),
+      hl('td', { class: 'muted', attrs: { dir: 'auto' }, text: u.holder || '—' }),
       hl('td', {}, badge(i.st === 'active' ? 'b-ok' : i.st === 'soon' ? 'b-warn' : i.st === 'unl' ? 'b-unl' : 'b-bad', stIcon(i.st), stTxt(i.st))),
-      hl('td', { attrs: { dir: 'ltr' }, class: 'mono' }, (i.st === 'unl' || u.exp <= 0) ? '—' : dateF(u.exp)),
-      hl('td', {}, i.st === 'unl' ? '∞' : i.st === 'expired' ? '—' : num(Math.ceil(i.days))),
-      hl('td', {}, dateF(u.created)),
-      hl('td', {}, cs.length ? hl('span', { class: 'cd' }, hl('code', { text: cs[0].code }), ' ', hl('button', { dataset: { cc: cs[0].code } }, ic('i-copy', 'xs'), L('c.copy'))) : hl('span', { class: 'muted', text: '—' })),
-      hl('td', {}, hl('button', { dataset: { dr: u.name } }, ic('i-info', 'xs'), L('act.details'))));
+      hl('td', { class: 'tabular' }, (i.st === 'unl' || u.exp <= 0) ? '—' : dateF(u.exp)),
+      hl('td', { class: 'tabular' }, i.st === 'unl' ? '∞' : i.st === 'expired' ? '—' : num(Math.ceil(i.days))),
+      hl('td', { class: 'tabular' }, dateF(u.created)),
+      hl('td', {}, cs.length ? hl('span', { class: 'key-cell' }, hl('span', { class: 'key-text', text: cs[0].code }), hl('button', { class: 'btn btn-ghost btn-sm', dataset: { cc: cs[0].code } }, ic('i-copy', 'xs'), L('c.copy'))) : hl('span', { class: 'muted', text: '—' })));
     tb.appendChild(tr);
   });
   tbl.appendChild(tb);
-  box.appendChild(tbl);
-  updatePageInfo(all.length, pages);
+  const tw = hl('div', { class: 'table-wrap responsive-table' });
+  tw.appendChild(tbl);
+  box.appendChild(tw);
+  /* mobile stacked cards (spec بخش۳) */
+  const cards = hl('div', { class: 'mobile-cards' });
+  page.forEach(({ u, i }) => {
+    const cs = codesOf(u);
+    cards.appendChild(hl('div', { class: 'lic-card', dataset: { u: u.name }, on: { click: (e) => { if (e.target.closest('button')) return; openDrawerUser(u.name); } } },
+      hl('div', { class: 'lic-card-top' },
+        hl('span', { class: 'key-text', attrs: { dir: 'auto' }, text: u.name }),
+        cs.length ? hl('button', { class: 'btn btn-ghost btn-sm', dataset: { cc: cs[0].code }, style: 'min-height:32px' }, ic('i-copy', 'xs')) : null),
+      hl('div', { class: 'row', style: 'gap:8px' },
+        badge(i.st === 'active' ? 'b-ok' : i.st === 'soon' ? 'b-warn' : i.st === 'unl' ? 'b-unl' : 'b-bad', stIcon(i.st), stTxt(i.st)),
+        (u.tr && !u.paid) ? badge('b-warn', 'i-gift', L('u.trial')) : null),
+      hl('dl', { class: 'lic-card-meta' },
+        hl('dt', { text: L('dr.holder') }), hl('dd', { text: u.holder || '—' }),
+        hl('dt', { text: L('dr.exp') }), hl('dd', { class: 'tabular', text: (i.st === 'unl' || u.exp <= 0) ? '—' : dateF(u.exp) }),
+        hl('dt', { text: L('dr.left') }), hl('dd', { class: 'tabular', text: i.st === 'unl' ? '∞' : i.st === 'expired' ? '—' : num(Math.ceil(i.days)) }))));
+  });
+  box.appendChild(cards);
+  updatePageInfo(all.length, pages, start + 1, Math.min(all.length, start + S.pageSize));
 }
-function updatePageInfo(total, pages) {
+function updatePageInfo(total, pages, a, b) {
   const p = $('#luPage');
-  if (p) p.textContent = pages ? (S.page + 1) + ' / ' + pages : '—';
+  if (p) p.textContent = pages ? L('pg.range', { a: num(a || 1), b: num(b || 0), t: num(total) }) : '—';
   const pv = $('#luPrev'); if (pv) pv.disabled = S.page <= 0 || !pages;
   const nx = $('#luNext'); if (nx) nx.disabled = S.page >= pages - 1 || !pages;
   const sz = $('#luSize'); if (sz) sz.value = String(S.pageSize);
 }
 
-/* ---------- drawer + actions ---------- */
-function drawerActs(u, i) {
-  return hl('div', { class: 'acts', dataset: { u: u.name } },
-    hl('button', { dataset: { a: 'add30' }, text: L('act.add30') }),
-    hl('button', { dataset: { a: 'custom' }, text: L('act.custom') }),
-    hl('button', { dataset: { a: 'exact' } }, ic('i-clock', 'xs'), i.st === 'unl' ? L('act.toLimited') : L('act.exact')),
-    hl('button', { dataset: { a: 'unl' } }, ic('i-infinity', 'xs'), L('act.unl')),
-    hl('button', { dataset: { a: 'pass' }, text: L('act.pass') }),
-    hl('button', { dataset: { a: 'revoke' }, class: 'danger', text: L('act.revoke') }),
-    hl('button', { dataset: { a: 'del' }, class: 'danger', text: L('act.del') }),
-    hl('button', { dataset: { a: 'edit' }, text: L('act.edit') }),
-    ...(u.susp ? [hl('button', { dataset: { a: 'unsusp' }, text: L('act.unsusp') })] : []),
-    hl('button', { dataset: { a: 'rdev' }, text: L('act.rdev') }),
-    hl('button', { dataset: { a: 'verify' }, text: L('act.verify') }));
+/* ---------- drawer + actions (spec بخش۳: action-sections + danger-zone) ---------- */
+function drawerBtn(a, label, cls, icon) {
+  return hl('button', { dataset: { a: a }, class: cls || 'btn btn-ghost btn-sm' }, icon ? ic(icon, 'xs') : null, label);
+}
+function drawerSections(u, i) {
+  const ops = hl('div', { class: 'action-section', dataset: { u: u.name } },
+    hl('h3', {}, ic('i-gear', 'xs'), L('dr.actions')),
+    hl('div', { class: 'inline-row' },
+      drawerBtn('add30', L('act.add30'), null, 'i-clock'),
+      drawerBtn('custom', L('act.custom')),
+      drawerBtn('exact', i.st === 'unl' ? L('act.toLimited') : L('act.exact')),
+      drawerBtn('unl', L('act.unl'), null, 'i-infinity'),
+      drawerBtn('pass', L('act.pass'), null, 'i-key'),
+      drawerBtn('edit', L('act.edit'), null, 'i-user'),
+      drawerBtn('rdev', L('act.rdev'), null, 'i-refresh-cw'),
+      drawerBtn('verify', L('act.verify'), null, 'i-check-c')));
+  const statusKids = [
+    drawerBtn('revoke', L('act.revoke'), 'btn btn-danger btn-sm', 'i-ban')
+  ];
+  if (u.susp) statusKids.push(drawerBtn('unsusp', L('act.unsusp'), 'btn btn-ok btn-sm', 'i-refresh-cw'));
+  const status = hl('div', { class: 'action-section', dataset: { u: u.name } },
+    hl('h3', {}, ic('i-shield', 'xs'), L('u.status')),
+    hl('div', { class: 'inline-row' }, statusKids));
+  const del = hl('div', { class: 'action-section danger-zone', dataset: { u: u.name } },
+    hl('h3', {}, ic('i-trash', 'xs'), L('act.del')),
+    hl('div', { class: 'inline-row' },
+      drawerBtn('del', L('act.del'), 'btn btn-danger-solid btn-sm', 'i-trash')));
+  return [ops, status, del];
 }
 
 export function openDrawerUser(name) {
@@ -125,28 +158,28 @@ export function openDrawerUser(name) {
   const i = info(u), cs = codesOf(u);
   const dr = openDrawer();
   if (!dr) return;
-  const kv = (k, v) => hl('div', { class: 'dr-kv' }, hl('span', { class: 'muted', text: k }), hl('b', { text: v }));
-  dr.appendChild(hl('div', { class: 'dr-head' },
-    hl('h3', { text: L('dr.title') }),
-    hl('button', { class: 'ib', on: { click: closeDrawer } }, ic('i-x'))));
-  dr.appendChild(hl('div', { class: 'uh', style: 'margin-bottom:8px' },
-    hl('span', { class: 'un', attrs: { dir: 'auto' }, text: u.name }),
-    badge(i.st === 'active' ? 'b-ok' : i.st === 'soon' ? 'b-warn' : i.st === 'unl' ? 'b-unl' : 'b-bad', stIcon(i.st), stTxt(i.st))));
-  dr.appendChild(hl('div', {},
-    kv(L('dr.created'), dateF(u.created)),
-    kv(L('dr.exp'), (i.st === 'unl' || u.exp <= 0) ? '—' : dateF(u.exp)),
-    kv(L('dr.left'), i.st === 'unl' ? L('st_unl') : i.st === 'expired' ? '—' : num(Math.ceil(i.days)) + ' ' + L('u.days'))));
-  dr.appendChild(hl('div', {},
-    kv(L('dr.holder'), u.holder || '—'),
-    kv(L('dr.contact'), u.contact || '—'),
-    kv(L('dr.note'), u.note || '—')));
-  dr.appendChild(hl('div', { class: 'dr-sec' }, hl('h4', { text: L('dr.codesT') }),
+  dr.appendChild(hl('div', { class: 'drawer-head' },
+    hl('div', { class: 'row', style: 'gap:8px;min-width:0;flex-wrap:wrap' },
+      hl('h2', { class: 'key-text', style: 'font-size:16px;font-weight:700;margin:0;word-break:break-all', text: u.name }),
+      badge(i.st === 'active' ? 'b-ok' : i.st === 'soon' ? 'b-warn' : i.st === 'unl' ? 'b-unl' : 'b-bad', stIcon(i.st), stTxt(i.st))),
+    hl('button', { class: 'btn btn-ghost btn-icon btn-sm', on: { click: closeDrawer } }, ic('i-x'))));
+  const body = hl('div', { class: 'drawer-body' });
+  body.appendChild(hl('dl', { class: 'detail-kv' },
+    hl('dt', { text: L('dr.created') }), hl('dd', { class: 'tabular', text: dateF(u.created) }),
+    hl('dt', { text: L('dr.exp') }), hl('dd', { class: 'tabular', text: (i.st === 'unl' || u.exp <= 0) ? '—' : dateF(u.exp) }),
+    hl('dt', { text: L('dr.left') }), hl('dd', { class: 'tabular', text: i.st === 'unl' ? L('st_unl') : i.st === 'expired' ? '—' : num(Math.ceil(i.days)) + ' ' + L('u.days') }),
+    hl('dt', { text: L('dr.holder') }), hl('dd', { text: u.holder || '—' }),
+    hl('dt', { text: L('dr.contact') }), hl('dd', { text: u.contact || '—' }),
+    hl('dt', { text: L('dr.note') }), hl('dd', { text: u.note || '—' })));
+  body.appendChild(hl('div', { class: 'action-section', dataset: { u: u.name } },
+    hl('h3', {}, ic('i-key', 'xs'), L('dr.codesT')),
     cs.length
-      ? hl('div', { class: 'cd' }, hl('code', { text: cs[0].code }),
-        hl('button', { dataset: { cc: cs[0].code } }, ic('i-copy', 'xs'), L('c.copy')))
-      : hl('span', { class: 'muted', text: L('dr.noCodes') })));
-  dr.appendChild(hl('div', { class: 'dr-sec' }, hl('h4', { text: L('dr.actions') }), drawerActs(u, i)));
-  const back = $('#drawerBack'); if (back) back.classList.remove('hide');
+      ? hl('div', { class: 'key-cell', style: 'margin-top:8px' },
+        hl('span', { class: 'key-text', text: cs[0].code }),
+        hl('button', { class: 'btn btn-ghost btn-sm', dataset: { cc: cs[0].code } }, ic('i-copy', 'xs'), L('c.copy')))
+      : hl('p', { class: 'muted', style: 'margin:8px 0 0', text: L('dr.noCodes') })));
+  drawerSections(u, i).forEach((s) => body.appendChild(s));
+  dr.appendChild(body);
 }
 
 async function setDays(name, N) {
@@ -323,7 +356,21 @@ export function wire() {
   if (luSize) luSize.onchange = (e) => { S.pageSize = parseInt(e.target.value) || 10; S.page = 0; renderUsers(); };
   const luPrev = $('#luPrev'); if (luPrev) luPrev.onclick = () => { if (S.page > 0) { S.page--; renderUsers(); } };
   const luNext = $('#luNext'); if (luNext) luNext.onclick = () => { S.page++; renderUsers(); };
-  const closeMenu = () => { const m = $('#expMenu'); if (m) m.open = false; };
+  const closeMenu = () => {
+    const m = $('#expMenu'); if (m) m.classList.add('hide');
+    const b = $('#expBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+  };
+  const expBtn = $('#expBtn');
+  if (expBtn) expBtn.onclick = (e) => {
+    e.stopPropagation();
+    const m = $('#expMenu'); if (!m) return;
+    const open = m.classList.toggle('hide');
+    expBtn.setAttribute('aria-expanded', String(!open));
+  };
+  document.addEventListener('click', (e) => {
+    const m = $('#expMenu'); if (!m || m.classList.contains('hide')) return;
+    if (!e.target.closest('.menu-wrap')) closeMenu();
+  });
   const expCsv = $('#expCsv'); if (expCsv) expCsv.onclick = () => { exportCsv(); closeMenu(); };
   const expJson = $('#expJson'); if (expJson) expJson.onclick = () => { exportJson(); closeMenu(); };
   const newLic = $('#newLicBtn'); if (newLic) newLic.onclick = openCreate;
@@ -369,8 +416,8 @@ export function wire() {
     if (s) { s.checked ? S.usel.add(s.dataset.su) : S.usel.delete(s.dataset.su); updSel(); return; }
     const c = e.target.closest('button[data-cc]');
     if (c) { copy(c.dataset.cc); return; }
-    const d = e.target.closest('button[data-dr]');
-    if (d) { openDrawerUser(d.dataset.dr); return; }
+    const tr = e.target.closest('tr.clickable[data-u]');
+    if (tr) { openDrawerUser(tr.dataset.u); return; }
   });
   // select-all in header (delegated — the checkbox is re-created every render)
   const tableHost = $('#uList');
@@ -386,7 +433,7 @@ export function wire() {
     const c = e.target.closest('button[data-cc]');
     if (c) { copy(c.dataset.cc); return; }
     const b = e.target.closest('button[data-a]');
-    if (b) act(b.dataset.a, b.closest('.acts').dataset.u);
+    if (b) { const sec = b.closest('[data-u]'); if (sec) act(b.dataset.a, sec.dataset.u); }
   });
   const drawerBack = $('#drawerBack'); if (drawerBack) drawerBack.onclick = closeDrawer;
   // second create form (classic user modal) if present

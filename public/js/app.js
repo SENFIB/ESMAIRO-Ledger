@@ -19,7 +19,7 @@ let cur = 'overview';
 export function setTab(name) {
   if (!TABS[name]) name = 'overview';
   cur = name;
-  $$('.tabs button').forEach((x) => x.classList.toggle('on', x.dataset.tab === name));
+  $$('.nav-item').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
   Object.keys(TABS).forEach((k) => { const el = $(TABS[k]); if (el) el.classList.toggle('hide', k !== name); });
   if (name === 'audit') VAudit.render();
   if (name === 'overview') VOverview.render();
@@ -66,7 +66,7 @@ export async function enter() {
   const k = inp ? inp.value.trim() : '';
   if (!k) return;
   S.key = k;
-  const err = $('#keyErr'); if (err) err.textContent = '';
+  const err = $('#keyErr'); if (err) { err.textContent = ''; err.classList.add('hide'); }
   if (await load()) {
     sessSave(k);
     showMain(true);
@@ -75,8 +75,8 @@ export async function enter() {
     VLic.logLoginOk();
   } else {
     S.key = '';
-    if (S.lastErr === 'rate') { VLogin.rateCountdown(30); if (err) err.textContent = errT('rate'); }
-    else if (err) err.textContent = errT('unauthorized');
+    if (S.lastErr === 'rate') { VLogin.rateCountdown(30); if (err) { err.textContent = errT('rate'); err.classList.remove('hide'); } }
+    else if (err) { err.textContent = errT('unauthorized'); err.classList.remove('hide'); }
     VLic.logLoginFail();
   }
 }
@@ -111,7 +111,7 @@ export function applyLang() {
   $$('[data-t]').forEach((e) => { e.textContent = L(e.dataset.t); });
   $$('[data-t-ph]').forEach((e) => { e.placeholder = L(e.dataset.tPh); });
   $$('[data-t-title]').forEach((e) => { e.title = L(e.dataset.tTitle); e.setAttribute('aria-label', L(e.dataset.tTitle)); });
-  $$('.lang-sw button').forEach((b) => b.classList.toggle('on', b.dataset.lang === S.LANG));
+  $$('.lang-select').forEach((s) => { s.value = S.LANG; });
   try { localStorage.setItem(K.lang, S.LANG); } catch (e) {}
   showBrand();
   const main = $('#vMain');
@@ -125,21 +125,20 @@ export function setLang(l) {
 
 /* ---------- shell wiring ---------- */
 function wireShell() {
-  const sbO = (v) => document.body.classList.toggle('sb-open', v);
+  const appShell = $('#appShell');
+  const sbO = (v) => { if (appShell) appShell.classList.toggle('nav-open', v); };
   const menuBtn = $('#menuBtn'); if (menuBtn) menuBtn.onclick = () => sbO(true);
   const sbClose = $('#sbClose'); if (sbClose) sbClose.onclick = () => sbO(false);
   const sbBack = $('#sbBack'); if (sbBack) sbBack.onclick = () => sbO(false);
-  const tabs = $('.tabs');
-  if (tabs) tabs.addEventListener('click', (e) => {
+  const sideNav = $('.sidebar-nav');
+  if (sideNav) sideNav.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-tab]');
     if (b) setTab(b.dataset.tab);
     sbO(false);
   });
-  const tx = $('.toast-x'); if (tx) tx.onclick = () => { const s = $('#toast span'); if (s) s.classList.remove('on'); };
-  $$('.lang-sw').forEach((g) => g.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-lang]');
-    if (b) setLang(b.dataset.lang);
-  }));
+  $$('.lang-select').forEach((sel) => {
+    sel.onchange = () => setLang(sel.value);
+  });
   const toggleTheme = () => setLook({ th: themeNow() === 'dark' ? 'light' : 'dark' });
   const thm = $('#thm'); if (thm) thm.onclick = toggleTheme;
   const thmL = $('#thmLogin'); if (thmL) thmL.onclick = toggleTheme;
@@ -163,17 +162,29 @@ function wireShell() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/admin-sw.js', { scope: '/admin' }).catch(() => {});
 }
 
-/* ---------- auto-refresh (spec §6: every 60s, only valid session + visible page) ---------- */
+/* ---------- auto-refresh (spec §6: every 60s, toggleable, only valid session + visible page) ---------- */
+let autoOn = true;
+let autoT = null;
+function autoTick() {
+  if (!S.key) return;
+  if (document.visibilityState !== 'visible') return;
+  reload();
+  loadCfg();
+}
 function startAutoRefresh() {
-  setInterval(() => {
-    if (!S.key) return;
-    if (document.visibilityState !== 'visible') return;
-    reload();
-    loadCfg();
-  }, 60000);
+  autoT = setInterval(autoTick, 60000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && S.key) reload();
+    if (document.visibilityState === 'visible' && S.key && autoOn) reload();
   });
+  const b = $('#autoRef');
+  if (b) b.onclick = () => {
+    autoOn = !autoOn;
+    b.setAttribute('aria-pressed', String(autoOn));
+    b.classList.toggle('btn-primary', autoOn);
+    b.classList.toggle('btn-ghost', !autoOn);
+    if (autoOn) { autoT = setInterval(autoTick, 60000); toast(L('top.auto') + ' ✓'); }
+    else { clearInterval(autoT); autoT = null; toast(L('top.auto') + ' ✗', 'info'); }
+  };
 }
 
 /* ---------- boot ---------- */
