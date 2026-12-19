@@ -1739,3 +1739,12 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .login-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .modal.wide { width: min(680px, 100%); }
 .bn { }
+
+/* ESMAIRO compat — icon stroke (doc بخش۵: fill none / stroke currentColor / 1.9 round) */
+svg.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

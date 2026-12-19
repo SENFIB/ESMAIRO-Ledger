@@ -26,6 +26,7 @@ export function wire({ enter, recheck: rc }) {
   };
   const statusRe = $('#statusRe');
   if (statusRe) statusRe.onclick = () => { setChip('checking'); if (recheck) recheck(); };
+  setTimeout(() => { const i = $('#keyIn'); if (i) i.focus(); }, 40);
 }
 
 async function submit() {
@@ -70,11 +71,16 @@ export function rateCountdown(sec) {
   if (!btn) return;
   clearInterval(rateT);
   let n = sec || 30;
-  const lbl = btn.querySelector('span');
+  const err = $('#keyErr');
   btn.disabled = true;
   const tick = () => {
-    if (lbl) lbl.textContent = L('err.rate') + ' (' + n + ')';
-    if (n <= 0) { clearInterval(rateT); btn.disabled = false; if (lbl) lbl.textContent = L('login.go'); return; }
+    if (err) { err.textContent = L('err.rate') + ' (' + n + ')'; err.classList.remove('hide'); }
+    if (n <= 0) {
+      clearInterval(rateT);
+      btn.disabled = false;
+      if (err) { err.textContent = ''; err.classList.add('hide'); }
+      return;
+    }
     n--;
   };
   tick();
