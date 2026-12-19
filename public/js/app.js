@@ -145,6 +145,21 @@ function wireShell() {
   const out = $('#out'); if (out) out.onclick = logout;
   const refresh = $('#refresh');
   if (refresh) refresh.onclick = () => { reload(); loadCfg().then(() => VSet.fillCfg()); toast(L('msg.refreshed')); };
+  // '/' focuses the visible search box (doc بخش۸)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || !S.key) return;
+    const t = e.target;
+    const tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    e.preventDefault();
+    let inp = null;
+    for (const i of $$('input[type="search"]')) {
+      const sec = i.closest('section');
+      if (sec && !sec.classList.contains('hide')) { inp = i; break; }
+    }
+    if (!inp) { setTab('users'); inp = $('#q'); }
+    if (inp) { inp.focus(); if (inp.select) inp.select(); }
+  });
   // esc closes overlays (spec §2.3)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

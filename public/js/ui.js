@@ -12,7 +12,7 @@ export function toast(m, kind) {
   if (!root) return;
   const k = TOAST_ICON[kind] ? kind : 'ok';
   const el = h('div', { class: TOAST_CLS[k] },
-    ic(TOAST_ICON[k], 'sm'),
+    h('span', { class: 'toast-icon' }, ic(TOAST_ICON[k], 'sm')),
     h('span', { text: String(m) }),
     h('button', {
       class: 'toast-close', 'aria-label': 'close', title: L('c.close'),
