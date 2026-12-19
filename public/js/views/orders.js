@@ -52,11 +52,11 @@ export function render() {
     const right = document.createElement('div'); right.className = 'row';
     right.appendChild(b);
     if (o.st !== 'paid') {
-      const okB = document.createElement('button'); okB.dataset.ok = o.id;
+      const okB = document.createElement('button'); okB.dataset.ok = o.id; okB.className = 'btn btn-ghost btn-sm';
       okB.appendChild(ic('i-check', 'xs')); okB.appendChild(document.createTextNode(L('ord.ok')));
       right.appendChild(okB);
     }
-    const delB = document.createElement('button'); delB.dataset.od = o.id; delB.className = 'danger';
+    const delB = document.createElement('button'); delB.dataset.od = o.id; delB.className = 'btn btn-danger btn-sm';
     delB.appendChild(ic('i-trash', 'xs')); delB.appendChild(document.createTextNode(L('ord.del')));
     right.appendChild(delB);
     card.appendChild(left); card.appendChild(right);

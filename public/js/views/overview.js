@@ -44,9 +44,16 @@ async function loadWatch() {
       w.textContent = '';
       const list = r.expiring || [];
       if (!list.length) w.appendChild(hp('span', { class: 'muted', text: L('c.emptySub') }));
-      list.forEach((e) => w.appendChild(hp('div', { class: 'dist-row' },
-        hp('span', { class: 'muted', attrs: { dir: 'auto' }, text: e.name }),
-        hp('b', { text: dateF(e.exp) }))));
+      const soonD = Math.min(90, Math.max(1, parseInt(S.cfg.expiringSoonDays) || 7));
+      list.forEach((e) => {
+        const d = Math.ceil((e.exp - Date.now()) / 86400000);
+        w.appendChild(hp('div', { class: 'item-row', style: 'cursor:pointer', on: { click: () => { S.flt = 'soon'; setTab('users'); } } },
+          hp('div', { class: 'item-row-main' },
+            hp('div', { class: 'item-row-title', text: e.name, attrs: { dir: 'auto' } }),
+            hp('div', { class: 'item-row-sub' }, hp('bdi', { class: 'mono tabular', text: dateF(e.exp) }))),
+          hp('span', { class: d <= soonD ? 'badge badge-warn' : 'badge badge-info' },
+            ic('i-clock', 'xs'), hp('span', { text: num(d) + ' ' + L('u.days') }))));
+      });
     }
     // recent audit (existing feature)
     const rec = $('#ovRecent');
@@ -54,10 +61,18 @@ async function loadWatch() {
       rec.textContent = '';
       const recent = r.recent || [];
       if (!recent.length) rec.appendChild(hp('span', { class: 'muted', text: L('audit.none') }));
-      recent.forEach((e) => rec.appendChild(hp('div', { class: 'dist-row' },
-        hp('span', { class: 'muted', text: dtF(e.ts) }),
-        hp('b', { text: L(AMAP[e.a] || e.a) }),
-        hp('span', { attrs: { dir: 'auto' }, class: 'muted', text: e.tg || '—' }))));
+      recent.forEach((e) => {
+        const ok = e.o === 1 || e.o === 'ok';
+        rec.appendChild(hp('div', { class: 'item-row' },
+          hp('div', { class: 'item-row-main' },
+            hp('div', { class: 'item-row-title', text: L(AMAP[e.a] || e.a) }),
+            hp('div', { class: 'item-row-sub' },
+              hp('bdi', { class: 'mono', attrs: { dir: 'auto' }, text: e.tg || '—' }),
+              hp('span', { class: 'muted', text: ' · ' }),
+              hp('bdi', { class: 'mono tabular', text: dtF(e.ts) }))),
+          hp('span', { class: ok ? 'badge badge-ok' : 'badge badge-danger' },
+            ic(ok ? 'i-check-c' : 'i-x-c', 'xs'), hp('span', { text: ok ? L('m.ok') : L('m.bad') }))));
+      });
     }
     renderKpis();
     renderDist();
@@ -91,6 +106,7 @@ function hp(tag, props) {
     const c = arguments[i];
     if (c == null || c === false) continue;
     if (Array.isArray(c)) c.forEach((x) => e.appendChild(x));
+    else if (typeof c === 'string' || typeof c === 'number') e.appendChild(document.createTextNode(String(c)));
     else e.appendChild(c);
   }
   return e;
@@ -101,7 +117,7 @@ function renderKpis() {
   box.textContent = '';
   kpiData().forEach((k) => {
     box.appendChild(hp('div', {
-      class: 'stat', role: 'button', tabindex: '0',
+      class: 'kpi-card', role: 'button', tabindex: '0',
       on: {
         click: () => {
           if (k.go[1] && k.go[0] === 'users') { S.flt = k.go[1]; }
@@ -110,9 +126,9 @@ function renderKpis() {
         }
       }
     },
-      hp('div', { class: 'kpi-top' }, hp('span', { class: 'kpi-lbl', text: L(k.l) }), hp('span', { class: 'kpi-icon ' + k.cc }, ic(k.ic, 'sm'))),
-      hp('b', { text: num(k.v) }),
-      hp('span', { class: 'kpi-note', text: L(k.n) })));
+      hp('div', { class: 'kpi-top' }, hp('span', { class: 'kpi-label', text: L(k.l) }), hp('span', { class: 'kpi-icon ' + k.cc }, ic(k.ic, 'sm'))),
+      hp('div', { class: 'kpi-value', text: num(k.v) }),
+      hp('div', { class: 'kpi-foot', text: L(k.n) })));
   });
 }
 
@@ -124,10 +140,12 @@ function renderDist() {
   const total = Math.max(1, S.users.length);
   [['active', 'ok'], ['soon', 'warn'], ['unl', 'violet'], ['expired', 'danger']].forEach(([k, cc]) => {
     const v = cnt[k] || 0, pct = Math.round(v / total * 100);
-    dist.appendChild(hp('div', { class: 'dist-row' },
-      hp('span', { class: 'muted', text: L('st_' + k) }),
-      hp('div', { class: 'dist-bar' }, hp('div', { class: 'dist-fill ' + cc, style: 'width:' + pct + '%' })),
-      hp('b', { text: num(v) })));
+    dist.appendChild(hp('div', {},
+      hp('div', { class: 'bar-item-head' },
+        hp('span', { class: 'muted', text: L('st_' + k) }),
+        hp('strong', { class: 'tabular', text: num(v) })),
+      hp('div', { class: 'bar-track' },
+        hp('div', { class: 'bar-fill ' + cc, style: 'width:' + Math.max(v ? 4 : 0, pct) + '%' }))));
   });
 }
 
@@ -137,10 +155,9 @@ function renderBanner() {
   b.classList.toggle('hide', !on);
   if (!on) return;
   b.textContent = '';
-  b.appendChild(hp('div', { class: 'info' },
-    hp('span', {}, ic('i-alert', 'xs'), ' ' + L('set.maintOn') + ': '),
-    hp('b', { attrs: { dir: 'auto' }, text: S.cfg.maintenanceMessage || '—' }),
-    hp('button', { class: 'btn btn-ghost btn-sm', text: L('nav.set'), on: { click: () => setTab('set') } })));
+  b.appendChild(ic('i-alert', 'sm'));
+  b.appendChild(hp('span', { attrs: { dir: 'auto', style: 'flex:1' }, text: L('set.maintOn') + ': ' + (S.cfg.maintenanceMessage || '—') }));
+  b.appendChild(hp('button', { class: 'btn btn-warn btn-sm', text: L('nav.set'), on: { click: () => setTab('set') } }));
 }
 
 async function quickVerify() {
@@ -151,9 +168,9 @@ async function quickVerify() {
   if (!val) return;
   const show = (cls, icon, lines) => {
     out.textContent = '';
-    out.className = 'verdict ' + cls;
-    out.appendChild(ic(icon));
-    out.appendChild(hp('div', {}, lines.map((x) => hp('div', { text: x }))));
+    out.className = 'alert alert-' + ({ good: 'ok', bad: 'danger', warn: 'warn' }[cls] || 'info');
+    out.appendChild(ic(icon, 'sm'));
+    out.appendChild(hp('div', { attrs: { style: 'flex:1' } }, lines.map((x) => hp('div', { text: x }))));
   };
   // spec §6: quick check via GET /check (server), ESMA2 local verify as offline fallback
   let res = null;
@@ -184,14 +201,14 @@ async function quickVerify() {
 }
 
 export function wire() {
-  const go = $('#ovVerifyGo'); if (go) go.onclick = quickVerify;
-  const inp = $('#ovVerifyIn');
-  if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') quickVerify(); });
+  const form = $('#ovVerifyForm');
+  if (form) form.onsubmit = (e) => { e.preventDefault(); quickVerify(); };
   const qNew = $('#qNew'); if (qNew) qNew.onclick = () => import('./licenses.js').then((m) => m.openCreate());
   const qLic = $('#qLic'); if (qLic) qLic.onclick = () => setTab('users');
   const qExp = $('#qExp'); if (qExp) qExp.onclick = () => import('./licenses.js').then((m) => m.exportJson());
   const qSet = $('#qSet'); if (qSet) qSet.onclick = () => setTab('set');
-  const seeAll = $('#ovWatchAll'); if (seeAll) seeAll.onclick = () => setTab('users');
+  const seeAll = $('#ovWatchAll'); if (seeAll) seeAll.onclick = () => setTab('audit');
+  const recAll = $('#ovRecentAll'); if (recAll) recAll.onclick = () => setTab('audit');
 }
 
 export function render() {

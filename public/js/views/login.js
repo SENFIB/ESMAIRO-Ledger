@@ -11,9 +11,9 @@ export function wire({ enter, recheck: rc }) {
   enterFn = enter;
   recheck = rc;
   const go = $('#keyGo');
-  if (go) go.onclick = submit;
-  const inp = $('#keyIn');
-  if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  const form = go && go.closest('form');
+  if (form) form.onsubmit = (e) => { e.preventDefault(); submit(); };
+  else if (go) go.onclick = submit;
   const eyeB = $('#keyEye');
   if (eyeB) eyeB.onclick = () => {
     const i = $('#keyIn'); if (!i) return;
@@ -32,12 +32,15 @@ async function submit() {
   const btn = $('#keyGo');
   const err = $('#keyErr');
   if (btn && btn.disabled) return;
-  if (err) err.textContent = '';
-  if (btn) { btn.disabled = true; btn.textContent = L('login.go') + '…'; }
+  if (err) { err.textContent = ''; err.classList.add('hide'); }
+  const lbl = btn && btn.querySelector('span');
+  if (btn) btn.disabled = true;
+  if (lbl) lbl.textContent = L('login.go') + '…';
   try {
     await enterFn();
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = L('login.go'); }
+    if (btn) btn.disabled = false;
+    if (lbl) lbl.textContent = L('login.go');
   }
 }
 
@@ -45,7 +48,9 @@ async function submit() {
 function setChip(state) {
   const dot = $('#loginDot'), txt = $('#loginTxt');
   if (!dot || !txt) return;
-  dot.className = 'dot ' + (state === 'online' ? 'on' : state === 'maintenance' ? 'warn' : state === 'offline' ? 'off' : 'checking');
+  dot.className = 'dot ' + (state === 'online' ? 'ok' : state === 'maintenance' ? 'warn' : state === 'offline' ? 'bad' : '');
+  if (state === 'checking') dot.removeAttribute('data-icon');
+  else dot.setAttribute('data-icon', state === 'online' ? 'i-check-c' : state === 'maintenance' ? 'i-alert' : 'i-x-c');
   txt.textContent = state === 'checking' ? L('login.checking')
     : state === 'maintenance' ? L('set.maintOn')
     : state === 'online' ? L('login.on')
@@ -65,10 +70,11 @@ export function rateCountdown(sec) {
   if (!btn) return;
   clearInterval(rateT);
   let n = sec || 30;
+  const lbl = btn.querySelector('span');
   btn.disabled = true;
   const tick = () => {
-    btn.textContent = L('err.rate') + ' (' + n + ')';
-    if (n <= 0) { clearInterval(rateT); btn.disabled = false; btn.textContent = L('login.go'); return; }
+    if (lbl) lbl.textContent = L('err.rate') + ' (' + n + ')';
+    if (n <= 0) { clearInterval(rateT); btn.disabled = false; if (lbl) lbl.textContent = L('login.go'); return; }
     n--;
   };
   tick();

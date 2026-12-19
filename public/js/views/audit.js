@@ -1,6 +1,6 @@
 /* ESMAIRO Admin — audit view (spec §6): search + action/outcome filters,
    table time/action/target/details/actor/outcome, prev/next + pageOf, empty/error states. */
-import { S, $, L, call, AMAP, AMAPR, logAClear } from '../utils.js';
+import { S, $, L, num, call, AMAP, AMAPR, logAClear } from '../utils.js';
 import { toast, askConfirm, emptyBox } from '../ui.js';
 import { badge, dtF } from '../utils.js';
 
@@ -39,7 +39,13 @@ export async function render() {
   tbl.appendChild(tb);
   const pages = Math.max(1, r.totalPages || 1), page = Math.min(Math.max(1, r.page || 1), pages);
   S.auPage = page - 1;
-  const pg = $('#auPage'); if (pg) pg.textContent = page + ' / ' + pages;
+  const pg = $('#auPage');
+  if (pg) {
+    const total = r.total || 0;
+    const a = Math.min((page - 1) * AU_PS + 1, Math.max(total, 1));
+    const b = Math.min(page * AU_PS, total);
+    pg.textContent = L('pg.range', { a: num(a), b: num(b), t: num(total) });
+  }
   const pv = $('#auPrev'); if (pv) pv.disabled = page <= 1;
   const nx = $('#auNext'); if (nx) nx.disabled = page >= pages;
 }

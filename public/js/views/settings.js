@@ -23,13 +23,13 @@ export function fillPrices() {
     const mkIn = (id, val, ph, step) => {
       const i = document.createElement('input');
       i.id = id; i.type = 'number'; i.min = '0'; if (step) i.step = step;
-      i.value = String(val); i.placeholder = ph; i.style.flex = '1'; i.style.minWidth = '0';
+      i.value = String(val); i.placeholder = ph; i.className = 'input'; i.style.flex = '1'; i.style.minWidth = '0';
       return i;
     };
     const lab = document.createElement('label');
     lab.textContent = m + ' ' + L('set.mo');
     const row = document.createElement('div');
-    row.style.display = 'flex'; row.style.gap = '6px';
+    row.className = 'inline-row';
     row.appendChild(mkIn('pTm_' + m, tm, L('set.tm')));
     row.appendChild(mkIn('pUsd_' + m, usd, L('set.usd'), '0.01'));
     const f = document.createElement('div'); f.className = 'field';
@@ -85,20 +85,20 @@ function fillSessions() {
 export async function fillServerInfo() {
   const box = $('#srvInfo'); if (!box) return;
   box.textContent = '';
+  /* dl.detail-kv rows (spec بخش۳) */
   const row = (k, v) => {
-    const w = document.createElement('span'); w.className = 'row'; w.style.gap = '6px';
-    const a = document.createElement('span'); a.className = 'muted'; a.textContent = k;
-    const b = document.createElement('b'); b.textContent = v;
-    w.appendChild(a); w.appendChild(b); return w;
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    box.appendChild(dt); box.appendChild(dd);
   };
   let ver = '—';
   try { const r = await fetch('/health', { cache: 'no-store' }); const j = await r.json(); if (j && j.version) ver = String(j.version); } catch (e) {}
-  box.appendChild(row('service', 'ESMAIRO Ledger'));
-  box.appendChild(row('version', ver));
-  box.appendChild(row(L('st.connOn'), S.connOk ? L('login.on') : L('login.off')));
-  box.appendChild(row(L('top.stamp'), S.cfg.updatedAt ? new Date(S.cfg.updatedAt).toLocaleString() : '—'));
+  row('service', 'ESMAIRO Ledger');
+  row('version', ver);
+  row(L('st.connOn'), S.connOk ? L('login.on') : L('login.off'));
+  row(L('top.stamp'), S.cfg.updatedAt ? new Date(S.cfg.updatedAt).toLocaleString() : '—');
   const maint = Number(S.cfg.maintenanceMode) === 1;
-  box.appendChild(row(L('set.maintT'), maint ? L('set.maintOn') : '—'));
+  row(L('set.maintT'), maint ? L('set.maintOn') : '—');
 }
 
 /* ---------- save (spec: saving state + toast) ---------- */

@@ -110,7 +110,9 @@ function ap(e, c) {
   e.appendChild(c);
 }
 export function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
-export const badge = (cls, icon, text) => h('span', { class: 'badge ' + cls }, icon ? ic(icon, 'xs') : null, text);
+/* legacy badge codes → v2.2 badge-* classes */
+const BM = { 'b-ok': 'badge-ok', 'b-warn': 'badge-warn', 'b-bad': 'badge-danger', 'b-unl': 'badge-violet', 'b-info': 'badge-info' };
+export const badge = (cls, icon, text) => h('span', { class: 'badge ' + (BM[cls] || cls) }, icon ? ic(icon, 'xs') : null, text);
 
 /* ---------- license helpers ---------- */
 export function info(u) {
@@ -169,9 +171,9 @@ export function applyLook() {
   }
   s.setProperty('--font', FONTS[look.ft || 0][1]);
   s.setProperty('--fs', [14, 15, 17][look.sz == null ? 1 : look.sz] + 'px');
-  const on = (id, v) => $$(id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(v)));
+  const on = (id, v) => $$(id + ' button').forEach((b) => b.classList.toggle('active', b.dataset.v === String(v)));
   on('#lTh', th); on('#lSz', look.sz == null ? 1 : look.sz);
-  $$('#lAc i').forEach((i) => i.classList.toggle('on', i.dataset.c === look.ac));
+  $$('#lAc i').forEach((i) => i.classList.toggle('active', i.dataset.c === look.ac));
   const lf = $('#lFt'); if (lf) lf.value = look.ft || 0;
 }
 export function setLook(o) {

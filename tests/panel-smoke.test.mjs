@@ -124,19 +124,19 @@ test('panel smoke: boot → login → all views render, zero page errors', { ski
   assert.ok(JSON.parse(w.sessionStorage.getItem('esmairo_hub_admin_session')).key === 'smoke-admin-key', 'session key stored per spec');
 
   // overview: 8 KPI cards + dist rows + watchlist + recent
-  assert.equal($$('#ovKpi .stat').length, 8, '8 KPI cards');
-  assert.equal($$('#ovDist .dist-row').length, 4, 'plan distribution rows');
-  assert.ok($$('#ovWatchList .dist-row').length >= 1, 'watchlist rows');
-  assert.ok($$('#ovRecent .dist-row').length >= 1, 'recent rows');
+  assert.equal($$('#ovKpi .kpi-card').length, 8, '8 KPI cards');
+  assert.equal($$('#ovDist .bar-fill').length, 4, 'plan distribution bars');
+  assert.ok($$('#ovWatchList .item-row').length >= 1, 'watchlist rows');
+  assert.ok($$('#ovRecent .item-row').length >= 1, 'recent rows');
   assert.ok($('#ovMaint').classList.contains('hide'), 'no maintenance banner when off');
 
   // licenses: stats strip + table rows + pagination text + export menu + select-all
-  assert.equal($$('#stats .stat').length, 5, 'stats strip KPIs');
+  assert.equal($$('#stats .kpi-card').length, 5, 'stats strip KPIs');
   const rows = () => $$('#uList tbody tr');
   assert.equal(rows().length, 4, 'table shows all users (page 1 of 10)');
-  assert.ok($('#uList table.tbl'), 'rendered as .tbl table');
+  assert.ok($('#uList table.table'), 'rendered as v2 table');
   assert.ok($('#uList thead #selAll'), 'select-all lives in the header');
-  assert.ok($('#luPage').textContent.includes('/'), 'pageOf rendered');
+  assert.ok($('#luPage').textContent.length > 0, 'pg.range rendered');
   assert.ok($('#expMenu'), 'export menu present');
   assert.ok($$('#uList .badge').length >= 4, 'status badges rendered');
 
@@ -148,10 +148,10 @@ test('panel smoke: boot → login → all views render, zero page errors', { ski
   assert.equal(rows().length, 4, 'pageSize 25 still shows all');
 
   // drawer with full actions
-  rows()[0].querySelector('button[data-dr]').click();
+  rows()[0].click();
   await sleep(20);
   assert.ok(!$('#drawer').classList.contains('hide'), 'drawer opens');
-  assert.equal($$('#drawer .acts button').length, 10, 'drawer has the full action set');
+  assert.equal($$('#drawer button[data-a]').length, 10, 'drawer has the full action set');
   $('#drawerBack').click();
   await sleep(10);
   assert.ok($('#drawer').classList.contains('hide'), 'drawer closes');
@@ -173,7 +173,7 @@ test('panel smoke: boot → login → all views render, zero page errors', { ski
   assert.equal($$('#cList .code').length, 2, 'both codes rendered');
 
   // audit view via tab
-  $('.tabs button[data-tab="audit"]').click();
+  $('.nav-item[data-tab="audit"]').click();
   await sleep(30);
   assert.ok(!$('#tAudit').classList.contains('hide'), 'audit tab shown');
   assert.ok($('#auTbl thead th'), 'audit table header');
@@ -181,23 +181,23 @@ test('panel smoke: boot → login → all views render, zero page errors', { ski
   assert.ok(w.location.hash.includes('audit'), 'hash route = #/audit');
 
   // settings via tab
-  $('.tabs button[data-tab="set"]').click();
+  $('.nav-item[data-tab="set"]').click();
   await sleep(40);
   assert.ok(!$('#tSet').classList.contains('hide'), 'settings tab shown');
   assert.ok(w.location.hash.includes('settings'), 'hash route = #/settings');
   assert.equal($('#s_brand').value, 'SmokeLedger', 'brand filled');
   assert.ok($$('#priceGrid .field').length >= 1, 'price grid filled');
   assert.ok($$('#sessInfo span').length >= 1, 'sessions card filled');
-  assert.ok($$('#srvInfo span').length >= 1, 'server info card filled');
+  assert.ok($$('#srvInfo dt').length >= 1, 'server info dl filled');
   assert.equal($('#s_maint').checked, false, 'maintenance switch reflects cfg');
   // card order: Public first (set.maintT heading), Security before Sessions
-  const heads = $$('#tSet h3').map((h) => h.getAttribute('data-t'));
+  const heads = $$('#tSet h2.card-title').map((h) => h.getAttribute('data-t'));
   assert.equal(heads[0], 'set.maintT', 'first card = Public (maintenance)');
   assert.ok(heads.indexOf('set.sessionsT') > heads.indexOf('set.security'), 'Sessions after Security');
   assert.ok(heads.indexOf('set.serverT') > heads.indexOf('set.sessionsT'), 'Server Info after Sessions');
 
   // create modal + month presets
-  $('.tabs button[data-tab="users"]').click();
+  $('.nav-item[data-tab="users"]').click();
   await sleep(20);
   $('#newLicBtn').click();
   await sleep(10);
@@ -209,13 +209,14 @@ test('panel smoke: boot → login → all views render, zero page errors', { ski
   $('#mcClose').click();
 
   // language switch (en → ltr) and back
-  const enBtn = $$('.topbar .lang-sw button').find((b) => b.dataset.lang === 'en');
-  enBtn.click();
+  const langSel = $('#langSel');
+  langSel.value = 'en';
+  langSel.dispatchEvent(new w.Event('change'));
   await sleep(30);
   assert.equal(w.document.documentElement.dir, 'ltr', 'en = ltr');
   assert.ok(w.document.title.includes('SmokeLedger'), 'title uses brand');
-  const faBtn = $$('.topbar .lang-sw button').find((b) => b.dataset.lang === 'fa');
-  faBtn.click();
+  langSel.value = 'fa';
+  langSel.dispatchEvent(new w.Event('change'));
   await sleep(30);
   assert.equal(w.document.documentElement.dir, 'rtl', 'back to fa = rtl');
 

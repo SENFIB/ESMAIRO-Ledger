@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var I18N = {
-    fa: {
+    fa: {'u.status':'وضعیت','m.bad':'نادرست','top.auto':'بروزرسانی خودکار','login.h2':'ورود به پنل','login.keyL':'کلید ادمین','pg.range':'{a}–{b} از {t}','users.selOf':'{n} انتخاب شده',
       'k.susp':'معلّق','n.susp':'دارای محدودیت','k.chk24':'چک ۲۴ ساعته','n.chk24':'اعتبارسنجی‌های امروز','k.sess':'جلسه‌های فعال','n.sess':'دستگاه‌های متصل','ov.watchT':'انقضاهای پیش رو','ov.seeAll':'دیدن همه','pg.size':'تعداد در صفحه','set.sessionsT':'جلسه‌ها','set.serverT':'اطلاعات سرور','set.sessNote':'مدیریت جلسهٔ همین مرورگر؛ خروج، جلسه را کامل پاک می‌کند.','exp.contact':'شامل اطلاعات تماس',
       'login.sub': 'پنل مدیریت', 'login.checking': 'در حال بررسی سرور…', 'login.on': 'سرور متصل', 'login.off': 'اتصال برقرار نیست',
       'login.keyPh': 'کلید مدیریت (ADMIN_KEY)', 'login.go': 'ورود',
@@ -90,7 +90,7 @@
       'dr.codesT': 'کدهای این کاربر', 'dr.noCodes': 'کدی ندارد', 'dr.actions': 'اکشن‌ها',
       'font0': 'استداد (پیش‌فرض)', 'font1': 'وزیرمتن', 'font2': 'تاهوما', 'font3': 'سیستم'
     },
-    en: {
+    en: {'u.status':'Status','m.bad':'Fail','top.auto':'Auto-refresh','login.h2':'Sign in','login.keyL':'Admin key','pg.range':'{a}–{b} of {t}','users.selOf':'{n} selected',
       'k.susp':'Suspended','n.susp':'Access limited','k.chk24':'Checks 24h','n.chk24':'Validations today','k.sess':'Active sessions','n.sess':'Connected devices','ov.watchT':'Expiring watchlist','ov.seeAll':'See all','pg.size':'Rows per page','set.sessionsT':'Sessions','set.serverT':'Server info','set.sessNote':'This browser session; signing out clears it completely.','exp.contact':'Include contact info',
       'login.sub': 'Admin panel', 'login.checking': 'Checking server…', 'login.on': 'Server connected', 'login.off': 'No connection',
       'login.keyPh': 'Admin key (ADMIN_KEY)', 'login.go': 'Sign in',
@@ -178,7 +178,7 @@
       'dr.codesT': 'Codes of this user', 'dr.noCodes': 'No codes', 'dr.actions': 'Actions',
       'font0': 'Estedad (default)', 'font1': 'Vazirmatn', 'font2': 'Tahoma', 'font3': 'System'
     },
-    ar: {
+    ar: {'u.status':'الحالة','m.bad':'فشل','top.auto':'التحديث التلقائي','login.h2':'تسجيل الدخول','login.keyL':'مفتاح المسؤول','pg.range':'{a}–{b} من {t}','users.selOf':'تم اختيار {n}',
       'k.susp':'معلّق','n.susp':'به محدودية وصول','k.chk24':'فحوصات ٢٤ ساعة','n.chk24':'فحوصات اليوم','k.sess':'جلسات نشطة','n.sess':'الأجهزة المتصلة','ov.watchT':'استحقاقات قادمة','ov.seeAll':'عرض الكل','pg.size':'عدد في الصفحة','set.sessionsT':'الجلسات','set.serverT':'معلومات الخادم','set.sessNote':'جلسة هذا المتصفح؛ تسجيل الخروج يمسحها بالكامل.','exp.contact':'بما في ذلك بيانات الاتصال',
       'login.sub': 'لوحة الإدارة', 'login.checking': 'جارٍ فحص الخادم…', 'login.on': 'الخادم متصل', 'login.off': 'لا يوجد اتصال',
       'login.keyPh': 'مفتاح الإدارة (ADMIN_KEY)', 'login.go': 'دخول',
